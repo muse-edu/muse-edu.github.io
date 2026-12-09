@@ -820,14 +820,19 @@ function authNote(text) {
 
 function watchedStats() {
 const local = readWatched();
-let total = 0, done = 0, sum = 0, withVideo = 0, videoDone = 0;
+let total = 0, done = 0, started = 0, sum = 0, withVideo = 0, videoDone = 0, videoStarted = 0;
 subjects.forEach((subject) => subject.chapters.forEach((chapter) => {
 const key = subject.slug + '/' + chapter.slug;
-const pct = local[key] || 0;
-total += 1; sum += pct; if (pct >= 90) done += 1;
-if (videoFor(subject.slug, chapter.slug)) { withVideo += 1; if (pct >= 90) videoDone += 1; }
+const pct = Number(local[key] || 0);
+total += 1; sum += pct;
+if (pct >= 90) done += 1; else if (pct > 0) started += 1;
+if (videoFor(subject.slug, chapter.slug)) {
+withVideo += 1;
+if (pct >= 90) videoDone += 1; else if (pct > 0) videoStarted += 1;
+}
 }));
-return { total: total, done: done, notDone: total - done, avg: total ? Math.round(sum / total) : 0, withVideo: withVideo, videoDone: videoDone };
+const avg = total ? sum / total : 0;
+return { total: total, done: done, started: started, notStarted: total - done - started, avg: avg, avgText: (avg >= 10 ? Math.round(avg) : Math.round(avg * 10) / 10) + '%', withVideo: withVideo, videoDone: videoDone, videoStarted: videoStarted, videoLeft: withVideo - videoDone - videoStarted };
 }
 function avatarHtml(cls) {
 const photo = currentUser && currentUser.photoURL ? String(currentUser.photoURL) : '';
@@ -840,15 +845,15 @@ function accountPanelHtml() {
 if (!currentUser) return '';
 const st = watchedStats();
 const name = (currentUser.displayName || currentUser.email || 'طالب').trim();
-const left = st.withVideo - st.videoDone;
 return '<div class="ls-acc-card" role="dialog" aria-modal="true" aria-label="حسابك">'
 + '<div class="ls-acc-head">' + avatarHtml('ls-acc-photo') + '<div><div class="ls-acc-name">' + esc(name) + '</div><div class="ls-acc-mail">' + esc(currentUser.email || '') + '</div></div></div>'
-+ '<div style="margin-top:14px"><div class="ls-acc-row" style="border-top:0;padding:0 0 2px"><span>التقدم الكلي</span><b>' + st.avg + '%</b></div><div class="ls-acc-bar"><span class="ls-acc-fill" style="width:' + st.avg + '%"></span></div></div>'
-+ '<div class="ls-acc-row"><span>فصول اتفرجت عليها</span><b>' + st.done + ' من ' + st.total + '</b></div>'
-+ '<div class="ls-acc-row"><span>فصول لسه متفرجتش</span><b>' + st.notDone + '</b></div>'
++ '<div style="margin-top:14px"><div class="ls-acc-row" style="border-top:0;padding:0 0 2px"><span>التقدم الكلي</span><b>' + st.avgText + '</b></div><div class="ls-acc-bar"><span class="ls-acc-fill" style="width:' + Math.max(st.avg, 1) + '%"></span></div></div>'
++ '<div class="ls-acc-row"><span>فصول خلصتها</span><b>' + st.done + ' من ' + st.total + '</b></div>'
++ '<div class="ls-acc-row"><span>فصول بدأتها</span><b>' + st.started + '</b></div>'
++ '<div class="ls-acc-row"><span>فصول لسه</span><b>' + st.notStarted + '</b></div>'
 + '<div class="ls-acc-row"><span>فيديوهات متاحة</span><b>' + st.withVideo + '</b></div>'
-+ '<div class="ls-acc-row"><span>فيديوهات اتفرجت عليها</span><b>' + st.videoDone + '</b></div>'
-+ '<div class="ls-acc-row"><span>فيديوهات لسه</span><b>' + (left > 0 ? left : 0) + '</b></div>'
++ '<div class="ls-acc-row"><span>فيديوهات خلصتها</span><b>' + st.videoDone + '</b></div>'
++ '<div class="ls-acc-row"><span>فيديوهات بدأتها / لسه</span><b>' + st.videoStarted + ' / ' + st.videoLeft + '</b></div>'
 + '<div class="ls-acc-actions"><button class="ls-auth-out" type="button" data-auth="out">خروج من الحساب</button><button class="ls-acc-x" type="button" data-auth="close">إغلاق</button></div>'
 + '</div>';
 }
