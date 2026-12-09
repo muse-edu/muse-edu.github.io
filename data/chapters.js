@@ -57,12 +57,12 @@ slug: 'arabiyya',
 name: 'قواعد الموسيقى العربية (١)',
 chapters: [
 { slug: 'ch1', title: 'تمهيد وعلامات التحويل' },
-{ slug: 'ch2', title: 'الموسيقى العربية: الأبعاد الصوتية' },
-{ slug: 'ch3', title: 'تقسيم البعد الصوتي إلى أرباع الدرجات' },
-{ slug: 'ch4', title: 'الأجناس الموسيقية العربية' },
-{ slug: 'ch5', title: 'المقام والجمع' },
-{ slug: 'ch6', title: 'المقامات الأساسية في الموسيقى العربية' },
-{ slug: 'ch7', title: 'الأوزان (الضروب أو الأصول)' },
+{ slug: 'ch2', title: 'الموسيقى العربية: الأبعاد الصوتية', from: 10, to: 15 },
+{ slug: 'ch3', title: 'تقسيم البعد الصوتي إلى أرباع الدرجات', from: 16, to: 22 },
+{ slug: 'ch4', title: 'الأجناس الموسيقية العربية', from: 26, to: 37 },
+{ slug: 'ch5', title: 'المقام والجمع', from: 38, to: 43 },
+{ slug: 'ch6', title: 'المقامات الأساسية في الموسيقى العربية', from: 44, to: 67 },
+{ slug: 'ch7', title: 'الأوزان (الضروب أو الأصول)', from: 68, to: 84 },
 ],
 },
 {
@@ -88,6 +88,42 @@ function notesFor(subject, chapter) {
 return notes[`${subject}/${chapter}`] ?? [];
 }
 const videos = {
+'arabiyya/ch2': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch2.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch2-720.mp4' },
+],
+},
+'arabiyya/ch3': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch3.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch3-720.mp4' },
+],
+},
+'arabiyya/ch4': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch4.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch4-720.mp4' },
+],
+},
+'arabiyya/ch5': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch5.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch5-720.mp4' },
+],
+},
+'arabiyya/ch6': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch6.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch6-720.mp4' },
+],
+},
+'arabiyya/ch7': {
+captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch7.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch7-720.mp4' },
+],
+},
 'madkhal/ch1': {
 captions: 'https://muse-edu.github.io/videos/captions/madkhal-ch1.vtt',
 sources: [
@@ -269,6 +305,12 @@ arabiyya: 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
 urud: 'https://muse-edu.github.io/files/notes-urud.pdf',
 };
 const chapterNotes = {
+'arabiyya/ch2': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch3': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch4': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch5': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch6': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch7': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
 'nazariya/ch9': 'https://muse-edu.github.io/files/notes-nazariya.pdf',
 'urud/ch1': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'urud/ch2': 'https://muse-edu.github.io/files/notes-urud.pdf',
@@ -280,6 +322,12 @@ const chapterNotes = {
 'madkhal/ch6': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
 };
 const chapterBoards = {
+'arabiyya/ch2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch2.pdf',
+'arabiyya/ch3': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch3.pdf',
+'arabiyya/ch4': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch4.pdf',
+'arabiyya/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch5.pdf',
+'arabiyya/ch6': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch6.pdf',
+'arabiyya/ch7': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch7.pdf',
 'madkhal/ch1': 'https://muse-edu.github.io/files/board-madkhal-ch1.pdf',
 'madkhal/ch2': 'https://muse-edu.github.io/files/board-madkhal-ch2.pdf',
 'madkhal/ch3': 'https://muse-edu.github.io/files/board-madkhal-ch3.pdf',
