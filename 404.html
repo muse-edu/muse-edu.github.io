@@ -286,6 +286,30 @@ html[data-aistyle] .ai-voice-note{margin:10px 2px 2px;padding:9px 11px;border-ra
 html[data-aistyle] .ai-spk.is-load{opacity:.55;animation:aiBlink 1s ease-in-out infinite}
 html[data-aistyle] .ai-spk.is-dead{opacity:.3;cursor:default}
 @keyframes aiBlink{0%,100%{opacity:.35}50%{opacity:.85}}
+
+/* ===== motion (additive only) ===== */
+@media (prefers-reduced-motion: no-preference){
+  .nb-reveal{opacity:0;transform:translateY(10px);transition:opacity .26s cubic-bezier(.2,.7,.3,1),transform .26s cubic-bezier(.2,.7,.3,1)}
+  .nb-reveal.nb-in{opacity:1;transform:none}
+  .nb-card,.ls-card,.nb-btn,.nb-gold,.nb-ghost,.ls-file,.ls-back,.ai-fab,.ai-send{transition:transform .15s ease-out,box-shadow .15s ease-out,border-color .15s ease-out,background-color .15s ease-out}
+  .nb-card:active,.ls-card:active{transform:translateY(1px) scale(.996)}
+  .nb-btn:active,.ls-file:active,.ai-send:active{transform:translateY(1px)}
+  .nb-score .nb-run{animation:nbRun 7.5s linear infinite}
+  .nb-score path.nb-base{animation:nbDraw 1.5s ease-out forwards,nbGlow 7.5s ease-in-out 1.5s infinite}
+  .ai-fab{animation:fabBreath 5s ease-in-out infinite}
+  .ai-sheet:not([hidden]){animation:aiRise .18s ease-out both}
+}
+@keyframes nbRun{from{stroke-dashoffset:740}to{stroke-dashoffset:0}}
+@keyframes nbGlow{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes fabBreath{0%,100%{box-shadow:0 0 0 1px rgba(248,231,189,.35),0 14px 32px rgba(0,0,0,.5),0 0 22px rgba(220,178,107,.18)}50%{box-shadow:0 0 0 1px rgba(248,231,189,.5),0 16px 36px rgba(0,0,0,.56),0 0 30px rgba(220,178,107,.3)}}
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .nb-card:hover,.ls-card:hover{transform:translateY(-2px);border-color:rgba(220,178,107,.42);box-shadow:0 10px 26px rgba(0,0,0,.38)}
+  .nb-btn:hover,.ls-file:hover{filter:brightness(1.05)}
+  .nb-card:hover .nb-wave i{opacity:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .nb-reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -1611,7 +1635,7 @@ return brandBarHome
 + '<p class="nb-who">Ahmed hassan</p>'
 + '<div class="nb-row"><a class="nb-btn nb-gold" href="' + startHref + '" data-link>' + (last ? 'كمّل آخر فصل' : 'ابدأ من أول فصل') + '</a>'
 + '<a class="nb-btn nb-ghost" href="#subjects">كل المواد</a></div>'
-+ '<div class="nb-score" aria-hidden="true"><svg viewBox="0 0 720 90" preserveAspectRatio="none"><defs><linearGradient id="nbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e0b96a"/></linearGradient></defs><path d="M0 60 Q40 60 60 40 T120 30 T180 55 T240 20 T300 48 T360 34 T420 62 T480 26 T540 44 T600 30 T660 52 T720 36"/></svg></div></section>'
++ '<div class="nb-score" aria-hidden="true"><svg viewBox="0 0 720 90" preserveAspectRatio="none"><defs><linearGradient id="nbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e0b96a"/></linearGradient></defs><path class="nb-base" d="M0 60 Q40 60 60 40 T120 30 T180 55 T240 20 T300 48 T360 34 T420 62 T480 26 T540 44 T600 30 T660 52 T720 36"/><path class="nb-run" d="M0 60 Q40 60 60 40 T120 30 T180 55 T240 20 T300 48 T360 34 T420 62 T480 26 T540 44 T600 30 T660 52 T720 36" stroke="#f0cd8a" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="26 714"/></svg></div></section>'
 + nbResume()
 + '<div class="nb-sec" id="subjects"><h2>المواد</h2><span>' + subjects.length + ' مواد · ' + chapterCount + ' فصل</span></div>'
 + '<div class="nb-grid">' + subjects.map(function (subject) {
@@ -2014,9 +2038,30 @@ path = path.replace(/index\.html$/, '');
 if (!path.startsWith('/')) path = '/' + path;
 return path.replace(/\/+$/, '') || '/';
 }
+function motionInit() {
+  try {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = document.querySelectorAll('.nb-card, .nb-now, .nb-sec, .ls-card, .ls-files a, .file-group');
+    if (!els.length) return;
+    const io = new IntersectionObserver(function (entries) {
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { entries[i].target.classList.add('nb-in'); io.unobserve(entries[i].target); }
+      }
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    const vh = window.innerHeight || 800;
+    els.forEach(function (el, idx) {
+      el.classList.add('nb-reveal');
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92 || idx < 2) el.classList.add('nb-in');
+      else io.observe(el);
+    });
+  } catch (e) {}
+}
+
 function render() {
 const html = viewFor(currentPath());
-const paint = () => { root.innerHTML = page(html); bindPlayer(); bindAssist(); syncAuthUI(); };
+const paint = () => { root.innerHTML = page(html); bindPlayer(); bindAssist(); syncAuthUI(); motionInit(); };
 if (document.startViewTransition && !reducedMotion) document.startViewTransition(paint);
 else paint();
 window.scrollTo(0, 0);
@@ -2503,4 +2548,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
- </html>
+  </html>
