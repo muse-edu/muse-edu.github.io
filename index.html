@@ -224,6 +224,12 @@ sources: [
 { label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch4-480.mp4' },
 ],
 },
+'tarikh/ch5': {
+sources: [
+{ label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch5-720.mp4' },
+{ label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch5-480.mp4' },
+],
+},
 };
 function videoFor(subject, chapter) {
 return videos[`${subject}/${chapter}`];
@@ -255,6 +261,7 @@ const chapterBoards = {
 'tarikh/ch2': 'https://muse-edu.github.io/files/board-tarikh-ch2.pdf',
 'tarikh/ch3': 'https://muse-edu.github.io/files/board-tarikh-ch3.pdf',
 'tarikh/ch4': 'https://muse-edu.github.io/files/board-tarikh-ch4.pdf',
+'tarikh/ch5': 'https://muse-edu.github.io/files/board-tarikh-ch5.pdf',
 };
 function boardPdfFor(subject, chapter) {
 return chapterBoards[`${subject}/${chapter}`] || '';
