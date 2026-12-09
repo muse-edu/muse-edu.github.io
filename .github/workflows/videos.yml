@@ -110,6 +110,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1Iy3iXXl8siCHUbaCR4kcihsl6ofvzc7l" files/notes-urud.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh" files/notes-madkhal.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2" files/board-madkhal-ch1.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1Jk_oxdwn29YfLzZ8ei47Xt_iMiTXg38g" files/board-tarikh-ch5-v3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP" files/board-madkhal-ch2.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD" files/board-madkhal-ch3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX" files/board-madkhal-ch4.pdf
