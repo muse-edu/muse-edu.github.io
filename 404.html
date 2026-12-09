@@ -883,11 +883,11 @@ function aiAskRemote(key, q) {
   });
 }
 
-function aiSend(q) {
+function aiSend(q, skipMe) {
   const sheet = document.getElementById('aiSheet');
   if (!sheet || !q) return;
   const key = sheet.getAttribute('data-key');
-  aiPush('me', q);
+  if (!skipMe) aiPush('me', q);
   const small = aiSmallTalk(q);
   if (small) {
     aiRemember(key, 'user', q);
@@ -990,7 +990,7 @@ function bindAssist() {
 
   const openSheet = function () {
     if (log && !log.childNodes.length) {
-      if (aiPaintSaved(key)) { aiPaintChips(key); return; }
+      if (aiPaintSaved(key)) { aiPaintChips(key); aiLoad(key); return; }
       aiPush('bot', AI_LOADING);
       aiLoad(key).then(function (ok) {
         if (!log) return;
@@ -1034,9 +1034,8 @@ function bindAssist() {
     input.value = '';
     if (!ASSIST[key]) {
       aiPush('me', q);
-      aiPush('bot', AI_LOADING);
       aiLoad(key).then(function (ok) {
-        if (ok) { aiSend(q); } else { aiPush('bot', AI_FAIL); }
+        if (ok) { aiSend(q, true); } else { aiPush('bot', AI_FAIL); }
       });
       return;
     }
@@ -2050,4 +2049,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-  </html>
+                </html>
