@@ -911,7 +911,7 @@ if (!video) return pendingHtml();
 if (typeof video === 'string') {
 return video.indexOf('http') === 0
 ? '<iframe class="ls-frame" src="' + video + '" allow="autoplay; fullscreen" allowfullscreen title="فيديو الفصل"></iframe>'
-: '<video class="ls-video" controls playsinline preload="metadata" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
+: '<video class="ls-video" controls playsinline preload="none" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
 }
 if (video.embed) {
 return '<div class="ls-stage-embed"><iframe class="ls-frame" src="' + esc(video.embed) + '" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="فيديو الفصل" loading="lazy"></iframe></div>';
@@ -920,8 +920,8 @@ const sources = (video.sources || []).filter((source) => source && source.src);
 if (!sources.length) return pendingHtml();
 const first = sources[startIndexFor(sources)] || sources[0];
 return '<div class="mp" data-key="' + esc(key) + '">'
-+ '<video class="mp-video" playsinline preload="metadata" data-key="' + esc(key) + '"'
-+ (video.poster ? ' poster="' + esc(video.poster) + '"' : '') + '>'
++ '<video class="mp-video" playsinline preload="none" data-key="' + esc(key) + '"'
++ ' poster="' + esc(video.poster || fileUrl('art/' + key.replace('/', '-') + '.jpg')) + '"' + '>'
 + '<source src="' + esc(first.src) + '" type="video/mp4" />'
 + (video.captions ? '<track kind="captions" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" default />' : '')
 + '</video>'
@@ -964,6 +964,15 @@ if (!video) return;
 box.dataset.bound = '1';
 const key = box.dataset.key;
 const list = (videos[key] && videos[key].sources) || [];
+const primeMedia = () => {
+if (video.dataset.primed || box.classList.contains('has-started')) return;
+video.dataset.primed = '1';
+box.classList.add('is-buffering');
+video.addEventListener('loadeddata', () => box.classList.remove('is-buffering'), { once: true });
+try { video.preload = 'auto'; video.load(); } catch (e) {}
+};
+box.addEventListener('pointerdown', primeMedia, { passive: true });
+box.addEventListener('touchstart', primeMedia, { passive: true });
 const cur = box.querySelector('.mp-cur');
 const dur = box.querySelector('.mp-dur');
 const seek = box.querySelector('.mp-seek');
