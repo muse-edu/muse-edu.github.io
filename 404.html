@@ -156,6 +156,13 @@ sources: [
 { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/tarikh-ch1-480.mp4' },
 ],
 },
+'tarikh/ch2': {
+captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/tarikh-ch2.vtt',
+sources: [
+{ label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/tarikh-ch2-720.mp4' },
+{ label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/tarikh-ch2-480.mp4' },
+],
+},
 };
 function videoFor(subject, chapter) {
 return videos[`${subject}/${chapter}`];
@@ -184,6 +191,7 @@ const chapterBoards = {
 'madkhal/ch5': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch5.pdf',
 'madkhal/ch6': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch6.pdf',
 'tarikh/ch1': 'https://ahmed-harmonix.github.io/lessons/files/board-tarikh-ch1.pdf',
+'tarikh/ch2': 'https://ahmed-harmonix.github.io/lessons/files/board-tarikh-ch2.pdf',
 };
 function boardPdfFor(subject, chapter) {
 return chapterBoards[`${subject}/${chapter}`] || '';
