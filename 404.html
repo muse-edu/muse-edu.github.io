@@ -84,6 +84,7 @@
 .ai-send{padding:0 14px;border-radius:12px;border:1px solid rgba(200,164,92,.4);background:rgba(200,164,92,.18);color:#e3c489;font:inherit;font-size:12.5px;cursor:pointer}
 .ai-note{margin:0;padding:2px 14px 12px;font-size:10.5px;color:#8d8073;text-align:center}
 @media(min-width:760px){.ai-sheet{inset-inline-start:20px;inset-inline-end:auto;width:400px;bottom:calc(88px + env(safe-area-inset-bottom))}.ai-fab{inset-inline-start:20px}}
+.ai-top{margin:0;padding:6px 14px;border-bottom:1px solid #2a2320;background:#1b1613;font-size:10.5px;color:#9b8d7d;text-align:center}
 </style>
 </head>
 <body>
@@ -439,7 +440,7 @@ function arAsk(key, q) {
   if (!scored) return { ok: false, text: 'اكتب سؤالك بصيغة أوضح وأنا أدور في الفصل.' };
   const top = scored[0];
   if (top.cov < 0.45 || top.score < 2.2) {
-    return { ok: false, text: 'السؤال ده مش في الفصل. أقرب حاجة فيه: «' + top.doc.u.s + '»، اسألني عنها لو تحب.' };
+    return { ok: false, text: 'السؤال ده برة الفصل شوية، ومش لاقيه في الملخص. بس أقرب حاجة ليه في الفصل: «' + top.doc.u.s + '» — تحب أسألك عنها؟' };
   }
   const parts = ['الملخص بيقول في قسم «' + top.doc.u.s + '»:\n' + arClip(top.doc.u.a, 240)];
   const second = scored[1];
@@ -491,6 +492,7 @@ function assistPanel(key) {
     + '<div class="ai-sheet" id="aiSheet" data-key="' + key + '" hidden>'
     + '<div class="ai-head"><span class="ai-title">مساعد الفصل</span>'
     + '<button class="ai-x" id="aiClose" type="button" aria-label="إغلاق">×</button></div>'
+    + '<p class="ai-top">بيجاوب من ملخص الفصل ده</p>'
     + '<div class="ai-log" id="aiLog" aria-live="polite"></div>'
     + '<div class="ai-chips" id="aiChips"></div>'
     + '<form class="ai-form" id="aiForm"><input class="ai-in" id="aiInput" type="text" placeholder="اكتب سؤالك في الفصل…" autocomplete="off" enterkeyhint="send" />'
@@ -523,10 +525,49 @@ function aiPaintChips(key) {
   });
 }
 
+
+// ---- small talk layer (swap this module for a real model later) ----
+const AI_SMALL = [
+  { re: /^(اهلا|أهلا|هلا|مرحبا|مرحب|السلام عليكم|سلام عليكم|صباح الخير|صباح النور|مساء الخير|مساء النور|هاي|hi|hello|هالو)/,
+    r: ['أهلا وسهلا! \u0623\u0646\u0627 \u0645\u0639\u0627\u0643 \u0641\u064A \u0627\u0644\u0641\u0635\u0644 \u062F\u0647\u060C \u0627\u0633\u0623\u0644\u0646\u064A \u0623\u064A \u062D\u0627\u062C\u0629.',
+        'أهلاً بيك! \u062A\u062D\u0628 \u0646\u0628\u062F\u0623 \u0628\u0625\u064A\u0647 \u0641\u064A \u0627\u0644\u0641\u0635\u0644\u061F',
+        '\u0623\u0647\u0644\u0627\u064B \u0648\u0633\u0647\u0644\u0627\u064B\u060C \u0648\u0623\u0646\u0627 \u0645\u0639\u0627\u0643 \u0644\u0648 \u062D\u0628\u064A\u062A \u062A\u0633\u0623\u0644 \u0641\u064A \u0627\u0644\u0645\u0644\u062E\u0635.'] },
+  { re: /(ازيك|إزيك|ازايك|عامل ايه|عاملة ايه|اخبارك|أخبارك|ازاي حالك|كيف حالك|عامل إيه)/,
+    r: ['\u0623\u0646\u0627 \u062A\u0645\u0627\u0645 \u0648\u0627\u0644\u0644\u0647\u060C \u0631\u0628\u0646\u0627 \u064A\u062E\u0644\u064A\u0643. \u062A\u062D\u0628 \u0623\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u062D\u0627\u062C\u0629 \u0645\u0646 \u0627\u0644\u0641\u0635\u0644\u061F',
+        '\u0628\u062E\u064A\u0631 \u0648\u0627\u0644\u062D\u0645\u062F \u0644\u0644\u0647\u060C \u0625\u0646\u062A \u0639\u0627\u0645\u0644 \u0625\u064A\u0647\u061F \u0648\u0623\u0646\u0627 \u062A\u062D\u062A \u0623\u0645\u0631\u0643 \u0641\u064A \u0623\u064A \u0633\u0624\u0627\u0644 \u0645\u0646 \u0627\u0644\u0641\u0635\u0644.'] },
+  { re: /(شكرا|شكرًا|متشكر|تسلم|ميرسي|thanks)/,
+    r: ['\u0627\u0644\u0639\u0641\u0648\u060C \u0623\u064A \u0648\u0642\u062A. \u0644\u0648 \u0641\u064A \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629 \u0641\u064A \u0627\u0644\u0641\u0635\u0644 \u0623\u0646\u0627 \u0645\u0648\u062C\u0648\u062F.',
+        '\u062A\u0633\u0644\u0645\u060C \u0648\u0623\u0646\u0627 \u0645\u0628\u0633\u0648\u0637 \u0625\u0646\u064A \u0633\u0627\u0639\u062F\u062A.'] },
+  { re: /(انت مين|أنت مين|مين انت|مين أنت|اسمك ايه|اسمك إيه|مين عاملك|مين عملك|انت ايه|إنت مين)/,
+    r: ['\u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0641\u0635\u0644 \u0641\u064A Muse\u060C \u0628\u062C\u0627\u0648\u0628 \u0645\u0646 \u0645\u0644\u062E\u0635 \u0627\u0644\u0641\u0635\u0644 \u062F\u0647 \u0628\u0633.',
+        '\u0623\u0646\u0627 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0644\u064A \u062C\u0648\u0647 \u0627\u0644\u0645\u0648\u0642\u0639\u060C \u0634\u063A\u0644\u062A\u064A \u0623\u0634\u0631\u062D \u0644\u0643 \u0645\u0646 \u0645\u0644\u062E\u0635 \u0627\u0644\u0641\u0635\u0644.'] },
+  { re: /(سلام|باي|مع السلامة|تصبح على خير|الى اللقاء|إلى اللقاء|bye)/,
+    r: ['\u0633\u0644\u0627\u0645\u060C \u0648\u0623\u064A \u0648\u0642\u062A \u062A\u0631\u062C\u0639 \u0623\u0646\u0627 \u0647\u0646\u0627.',
+        '\u0645\u0639 \u0627\u0644\u0633\u0644\u0627\u0645\u0629\u060C \u0628\u0627\u0644\u062A\u0648\u0641\u064A\u0642 \u0641\u064A \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629.'] },
+  { re: /(تمام|حلو|جميل|ماشي|اوك|أوك|ok|برافو|عاش)/,
+    r: ['\u062A\u0645\u0627\u0645. \u0644\u0648 \u062D\u0628\u064A\u062A \u062A\u0633\u0623\u0644 \u0641\u064A \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629 \u0645\u0646 \u0627\u0644\u0641\u0635\u0644 \u0623\u0646\u0627 \u0645\u0648\u062C\u0648\u062F.',
+        '\u062D\u0628\u064A\u0628\u064A\u060C \u0623\u064A \u0633\u0624\u0627\u0644 \u062A\u0627\u0646\u064A\u061F'] }
+];
+
+function aiSmallTalk(q) {
+  const n = arN(q);
+  if (!n || n.length > 40) return null;
+  for (let i = 0; i < AI_SMALL.length; i++) {
+    if (AI_SMALL[i].re.test(n)) {
+      const list = AI_SMALL[i].r;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+  }
+  return null;
+}
+// ---- end small talk layer ----
+
 function aiSend(q) {
   const sheet = document.getElementById('aiSheet');
   if (!sheet || !q) return;
   aiPush('me', q);
+  const small = aiSmallTalk(q);
+  if (small) { aiPush('bot', small); return; }
   const res = arAsk(sheet.getAttribute('data-key'), q);
   aiPush('bot', res.text || '');
 }
