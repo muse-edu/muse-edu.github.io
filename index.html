@@ -194,6 +194,60 @@ html[data-aistyle="4"] .ai-in{background:none;border:0;border-bottom:1px solid r
 html[data-aistyle="4"] .ai-in:focus{outline:none;border-bottom-color:rgba(200,164,92,.85)}
 html[data-aistyle="4"] .ai-send{background:none;border:0;color:#c8a45c;font-family:inherit;font-size:13px;padding:0 6px;text-decoration:underline;text-underline-offset:4px}
 html[data-aistyle="4"] .ai-note{padding:4px 16px 12px;font-size:10px;color:#7f7365;font-style:italic}
+/* ---------- نبض theme ---------- */
+body{background:#100c14;color:#f3ecf7}
+.file-card{background:transparent;box-shadow:none;border:0}
+.ls-page{max-width:1080px;margin:0 auto;padding:0 16px}
+.ls-brand{padding:16px 0;border-bottom:0}
+.ls-brand-mark{color:#f3ecf7;font-weight:700;font-size:17px}
+.ls-brand-mark::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:9px;background:linear-gradient(140deg,#e0b96a,#7c5cff);vertical-align:middle}
+.ls-brand-tag{color:#a89ab6;font-size:12px}
+.ls-auth{color:#f3ecf7}
+.ls-auth-row{color:#f3ecf7}
+.nb-hero{position:relative;border-radius:26px;padding:26px 22px 24px;overflow:hidden;margin-top:14px;background:radial-gradient(120% 120% at 85% 0%,rgba(124,92,255,.32) 0%,rgba(124,92,255,0) 55%),radial-gradient(100% 120% at 0% 100%,rgba(224,185,106,.20) 0%,rgba(224,185,106,0) 60%),#1b1522;border:1px solid #2e2438}
+.nb-tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#d9c9f0;background:rgba(124,92,255,.18);border:1px solid rgba(124,92,255,.35);border-radius:999px;padding:4px 11px}
+.nb-h1{margin:16px 0 0;font-size:30px;line-height:1.22;font-weight:700;color:#f3ecf7;letter-spacing:0}
+.nb-lede{margin:12px 0 0;font-size:14.5px;line-height:1.85;color:#cfc3dd;max-width:32ch}
+.nb-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.nb-btn{border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700;display:inline-block}
+.nb-gold{background:linear-gradient(120deg,#f0cd8a,#d8a94f);color:#231a0c}
+.nb-ghost{border:1px solid #3b2f4a;color:#efe6f7}
+.nb-score{margin-top:22px;height:64px}
+.nb-score svg{width:100%;height:100%}
+.nb-score path{stroke:url(#nbg);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;animation:nbDraw 1.6s ease-out forwards}
+@keyframes nbDraw{to{stroke-dashoffset:0}}
+.nb-now{display:flex;align-items:center;gap:14px;background:#221a2b;border:1px solid #2e2438;border-radius:20px;padding:14px;margin-top:14px;color:inherit}
+.nb-disc{width:52px;height:52px;border-radius:50%;flex:0 0 auto;background:conic-gradient(#7c5cff 0 40%,#2a2136 40% 100%);display:grid;place-items:center}
+.nb-disc::after{content:"";width:14px;height:14px;border-radius:50%;background:#221a2b;border:2px solid #e0b96a}
+.nb-now-t{font-size:14px;font-weight:700;display:block;color:#f3ecf7}
+.nb-now-s{font-size:11.5px;color:#a89ab6;display:block;margin-top:2px}
+.nb-play{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;background:linear-gradient(120deg,#f0cd8a,#d8a94f);display:grid;place-items:center;color:#231a0c;font-size:15px;flex:0 0 auto}
+.nb-sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.nb-sec h2{margin:0;font-size:16px;font-weight:700;color:#f3ecf7}
+.nb-sec span{font-size:11.5px;color:#7b6d8a}
+.nb-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.nb-card{background:#1b1522;border:1px solid #2e2438;border-radius:20px;padding:16px;display:block;color:inherit;transition:transform .18s ease-out,box-shadow .18s ease-out}
+.nb-card:active{transform:translateY(1px)}
+.nb-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.nb-name{font-size:15.5px;font-weight:700;line-height:1.45;color:#f3ecf7}
+.nb-cnt{font-size:11px;color:#e0b96a;background:rgba(224,185,106,.12);border:1px solid rgba(224,185,106,.28);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.nb-wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:14px;opacity:.9}
+.nb-wave i{display:block;width:3px;border-radius:2px;background:linear-gradient(180deg,#e0b96a,#7c5cff);opacity:.75}
+.file-title{color:#f3ecf7}
+.file-fact,.file-intro{color:#a89ab6}
+.ls-back{color:#e0b96a}
+.ls-card{background:#1b1522;border:1px solid #2e2438;border-radius:20px;color:#f3ecf7}
+.ls-files a,.ls-files button{background:#1b1522;border:1px solid #2e2438;border-radius:18px;color:#f3ecf7}
+.file-closing{color:#7b6d8a}
+.ls-stage{background:#1b1522;border:1px solid #2e2438;border-radius:20px}
+@media(min-width:760px){
+.nb-hero{padding:40px 38px 34px;border-radius:32px}
+.nb-h1{font-size:44px;line-height:1.16;max-width:16ch}
+.nb-lede{font-size:16px}
+.nb-score{height:90px}
+.nb-grid{grid-template-columns:repeat(3,1fr)}
+.nb-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+}
 </style>
 </head>
 <body>
@@ -1177,16 +1231,66 @@ return '<a class="ls-card" href="' + to('/chapter/' + subject.slug + '/' + chapt
 + (progress > 0 ? '<span class="ls-track"><span class="ls-fill" style="width:' + progress + '%"></span></span><span class="ls-progress-text">' + progress + '%</span>' : '')
 + '</span></a>';
 }
+function nbWave(seed) {
+let h = 0;
+for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
+let out = '';
+for (let i = 0; i < 12; i++) {
+h = (h * 1103515245 + 12345) % 2147483648;
+out += '<i style="height:' + (30 + (h % 55)) + '%"></i>';
+}
+return out;
+}
+
+function lastSeen() {
+const pos = readPos();
+let best = null;
+Object.keys(pos).forEach(function (key) {
+const rec = pos[key];
+if (!rec || !rec.t || !rec.p) return;
+if (!best || rec.t > best.t) best = { key: key, t: rec.t, p: rec.p };
+});
+return best;
+}
+
+function nbResume() {
+const last = lastSeen();
+if (!last) return '';
+const parts = last.key.split('/');
+const subject = findSubject(parts[0]);
+const chapter = subject ? findChapter(subject, parts[1]) : undefined;
+if (!subject || !chapter) return '';
+const mm = Math.floor(last.p / 60);
+const ss = ('0' + (last.p % 60)).slice(-2);
+return '<a class="nb-now" href="' + to('/chapter/' + subject.slug + '/' + chapter.slug) + '" data-link>'
++ '<span class="nb-disc" aria-hidden="true"></span>'
++ '<span><span class="nb-now-t">' + esc(chapter.title) + '</span>'
++ '<span class="nb-now-s">' + esc(subject.name) + ' · الفصل ' + (chapterIndex(subject, chapter) + 1) + ' · وقفت عند ' + mm + ':' + ss + '</span></span>'
++ '<span class="nb-play" aria-hidden="true">▶</span></a>';
+}
+
 function homeView() {
-return '<div class="ls-auth-row"><span class="ls-auth" data-auth-slot></span></div><header class="file-header"><h1 class="file-title ls-wordmark">Muse</h1>'
-+ '<p class="ls-tagline">تلخيص مواد الفرقة الأولى</p>'
-+ '<p class="file-fact">' + subjects.length + ' مواد · ' + chapterCount + ' فصل</p>'
-+ '<p class="file-intro">اختار المادة، وبعدها الفصل، وتلاقي شرحه على السبورة بالفيديو.</p></header>'
-+ '<div class="ls-home"><section class="file-group"><h2 class="file-group-heading">المواد</h2><div class="ls-grid">'
-+ subjects.map((subject) => '<a class="ls-subject" href="' + to('/subject/' + subject.slug) + '" data-link>'
-+ '<span class="ls-subject-name">' + esc(subject.name) + '</span>'
-+ '<span class="ls-subject-count">' + subject.chapters.length + ' فصول</span></a>').join('')
-+ '</div></section></div>' + closing;
+const last = lastSeen();
+const first = subjects[0];
+const startHref = last ? to('/chapter/' + last.key)
+: (first && first.chapters[0] ? to('/chapter/' + first.slug + '/' + first.chapters[0].slug) : to('/'));
+return '<div class="ls-auth-row"><span class="ls-auth" data-auth-slot></span></div>'
++ brandBar
++ '<section class="nb-hero"><span class="nb-tag">نبض — الفصل بيلعب دلوقتي</span>'
++ '<h1 class="nb-h1">شرحك الصوتي، واقف عندك في أي وقت.</h1>'
++ '<p class="nb-lede">كل فصل فيديو وسبورة وملخص، والمساعد يجاوبك من الملخص. كمّل من المكان اللي وقفت فيه.</p>'
++ '<div class="nb-row"><a class="nb-btn nb-gold" href="' + startHref + '" data-link>' + (last ? 'كمّل آخر فصل' : 'ابدأ من أول فصل') + '</a>'
++ '<a class="nb-btn nb-ghost" href="#subjects">كل المواد</a></div>'
++ '<div class="nb-score" aria-hidden="true"><svg viewBox="0 0 720 90" preserveAspectRatio="none"><defs><linearGradient id="nbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e0b96a"/></linearGradient></defs><path d="M0 60 Q40 60 60 40 T120 30 T180 55 T240 20 T300 48 T360 34 T420 62 T480 26 T540 44 T600 30 T660 52 T720 36"/></svg></div></section>'
++ nbResume()
++ '<div class="nb-sec" id="subjects"><h2>المواد</h2><span>' + subjects.length + ' مواد · ' + chapterCount + ' فصل</span></div>'
++ '<div class="nb-grid">' + subjects.map(function (subject) {
+return '<a class="nb-card" href="' + to('/subject/' + subject.slug) + '" data-link>'
++ '<span class="nb-card-top"><span class="nb-name">' + esc(subject.name) + '</span>'
++ '<span class="nb-cnt">' + subject.chapters.length + ' فصول</span></span>'
++ '<span class="nb-wave" aria-hidden="true">' + nbWave(subject.slug) + '</span></a>';
+}).join('') + '</div>'
++ closing;
 }
 function subjectView(subject) {
 const pages = subject.chapters.reduce((total, chapter) => total + (chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0), 0);
