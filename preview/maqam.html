@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مقام — Muse</title>
+<style>
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/tajawal-400-ar.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/tajawal-700-ar.woff2) format('woff2')}
+:root{
+--bg:#0b0a09; --panel:#14110e; --line:#241f1a; --line-2:#332b23;
+--ink:#f2e9da; --muted:#9a8c7b; --dim:#6f6455;
+--gold:#c8a45c; --gold-2:#e3c489;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
+body{line-height:1.9;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:0}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(200,164,92,.7);display:block}
+.nav nav{display:none;gap:22px;font-size:13.5px;color:var(--muted)}
+.nav .cta{border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--ink)}
+
+/* hero */
+.hero{position:relative;padding:54px 0 40px;overflow:hidden}
+.staff{position:absolute;inset-inline:0;top:26px;height:150px;pointer-events:none;opacity:.55}
+.staff span{position:absolute;inset-inline:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,164,92,.28),transparent)}
+.staff span:nth-child(1){top:0}.staff span:nth-child(2){top:37px}.staff span:nth-child(3){top:74px}
+.staff span:nth-child(4){top:111px}.staff span:nth-child(5){top:148px}
+.eyebrow{font-size:11.5px;color:var(--gold);margin:0 0 14px;letter-spacing:.4px}
+h1{margin:0;font-size:34px;line-height:1.18;font-weight:700;letter-spacing:0;max-width:16ch}
+h1 em{font-style:normal;color:var(--gold-2)}
+.sub{margin:16px 0 0;color:var(--muted);font-size:14.5px;max-width:34ch}
+.hero-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 18px;font-size:13.5px;font-weight:700;background:linear-gradient(160deg,#e8c884,#b98f43);color:#22190a;border:0}
+.btn.ghost{background:none;border:1px solid var(--line-2);color:var(--ink);font-weight:400}
+.meta{display:flex;gap:18px;margin-top:22px;font-size:11.5px;color:var(--dim)}
+.meta b{color:var(--gold-2);font-weight:700}
+
+/* subjects */
+.section{padding:34px 0 10px;border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.section-head h2{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.section-head span{font-size:11.5px;color:var(--dim)}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding:18px 2px;border-bottom:1px solid var(--line);position:relative}
+.row::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:inline-start;transition:transform .18s ease-out}
+.row:hover::after{transform:scaleX(1)}
+.row .n{font-size:11px;color:var(--dim);min-width:22px}
+.row .name{font-size:17px;font-weight:700;flex:1;min-width:0}
+.row .wave{display:flex;align-items:flex-end;gap:2px;height:18px;opacity:.5}
+.row .wave i{width:2px;background:var(--gold);border-radius:1px}
+.row .count{font-size:11.5px;color:var(--muted);min-width:56px;text-align:end}
+.row.soon .name{color:var(--muted)}
+.row.soon .wave{opacity:.18}
+
+/* chapter */
+.chapter{margin-top:34px;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.stage{position:relative;aspect-ratio:16/9;background:radial-gradient(120% 100% at 30% 10%,#221a12,#0e0c0a 70%);display:grid;place-items:center}
+.stage .ring{width:64px;height:64px;border-radius:50%;border:1px solid rgba(200,164,92,.5);display:grid;place-items:center;background:rgba(200,164,92,.10)}
+.stage .ring::after{content:"";border-inline-start:14px solid var(--gold-2);border-block:9px solid transparent;margin-inline-start:4px}
+.stage .badge{position:absolute;inset-block-start:12px;inset-inline-start:12px;font-size:10.5px;color:var(--gold);border:1px solid rgba(200,164,92,.3);border-radius:999px;padding:3px 9px}
+.chapter-body{padding:16px}
+.chapter-body h3{margin:0;font-size:19px;font-weight:700}
+.chapter-body p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.dl{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}
+.dl a{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dl a span{color:var(--dim);font-size:11px}
+.assist{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fbf0d2,#d9b76c 45%,#7d5f28 100%);box-shadow:0 0 18px rgba(200,164,92,.45);animation:breath 5.6s ease-in-out infinite}
+@keyframes breath{0%,100%{box-shadow:0 0 0 1px rgba(251,240,210,.25),0 0 14px rgba(200,164,92,.35)}50%{box-shadow:0 0 0 1px rgba(251,240,210,.5),0 0 28px rgba(200,164,92,.75)}}
+
+/* account */
+.account{margin-top:26px;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.account p{margin:0;font-size:12.5px;color:var(--muted)}
+.account .btn{padding:10px 16px;font-size:12.5px}
+footer{padding:28px 0 40px;border-top:1px solid var(--line);margin-top:30px;font-size:11.5px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+@media(min-width:880px){
+  .nav nav{display:flex}
+  .hero{padding:80px 0 56px}
+  h1{font-size:56px;line-height:1.08;max-width:20ch}
+  .sub{font-size:16px;max-width:44ch}
+  .staff{top:34px;height:190px}
+  .staff span:nth-child(1){top:0}.staff span:nth-child(2){top:47px}.staff span:nth-child(3){top:94px}
+  .staff span:nth-child(4){top:141px}.staff span:nth-child(5){top:188px}
+  .row .name{font-size:22px}
+  .row{padding:22px 4px}
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;margin-top:10px}
+  .chapter{margin-top:0}
+  .chapter-body{padding:20px}
+  .chapter-body h3{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="#"><i></i>Muse</a>
+    <nav>
+      <a href="#subjects">المواد</a>
+      <a href="#chapter">الفصل</a>
+      <a href="#account">حسابك</a>
+    </nav>
+    <a class="cta" href="#account">دخول</a>
+  </header>
+
+  <section class="hero">
+    <div class="staff" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p class="eyebrow">منصة مذاكرة لموسيقى الجامعة</p>
+    <h1>شروح فصولك، <em>على مسرح واحد</em>.</h1>
+    <p class="sub">فيديو لكل فصل، سبورة الفصل، وملخص تسأله أي حاجة. من غير ما تلف على الملفات.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#subjects">ابدأ من أول فصل</a>
+      <a class="btn ghost" href="#chapter">شوف شكل الفصل</a>
+    </div>
+    <div class="meta">
+      <span><b>٦</b> مواد</span>
+      <span><b>٤٠</b> فصل</span>
+      <span>فيديو + سبورة + ملخص</span>
+    </div>
+  </section>
+
+  <section class="section" id="subjects">
+    <div class="section-head"><h2>المواد</h2><span>الشرح بيتجهز فصل ورا فصل</span></div>
+    <div class="rows">
+      <a class="row" href="#chapter"><span class="n">٠١</span><span class="name">تاريخ الموسيقى العالمية</span><span class="wave"><i style="height:6px"></i><i style="height:13px"></i><i style="height:9px"></i><i style="height:17px"></i><i style="height:7px"></i><i style="height:12px"></i></span><span class="count">٨ فصول</span></a>
+      <a class="row" href="#chapter"><span class="n">٠٢</span><span class="name">المناهج وتنظيماتها</span><span class="wave"><i style="height:9px"></i><i style="height:15px"></i><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i></span><span class="count">٤ فصول</span></a>
+      <a class="row" href="#chapter"><span class="n">٠٣</span><span class="name">قواعد الموسيقى النظرية</span><span class="wave"><i style="height:12px"></i><i style="height:6px"></i><i style="height:16px"></i><i style="height:9px"></i></span><span class="count">١٠ فصول</span></a>
+      <a class="row" href="#chapter"><span class="n">٠٤</span><span class="name">مدخل العلوم التربوية والنفسية</span><span class="wave"><i style="height:7px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:6px"></i></span><span class="count">٦ فصول</span></a>
+      <a class="row" href="#chapter"><span class="n">٠٥</span><span class="name">قواعد الموسيقى العربية (١)</span><span class="wave"><i style="height:10px"></i><i style="height:6px"></i><i style="height:13px"></i></span><span class="count">٧ فصول</span></a>
+      <a class="row soon" href="#chapter"><span class="n">٠٦</span><span class="name">عروض موسيقى</span><span class="wave"><i style="height:6px"></i><i style="height:9px"></i><i style="height:6px"></i></span><span class="count">قريبًا</span></a>
+    </div>
+  </section>
+
+  <section class="section" id="chapter">
+    <div class="section-head"><h2>شكل الفصل</h2><span>من هنا بتذاكر</span></div>
+    <div class="split">
+      <article class="chapter">
+        <div class="stage">
+          <span class="badge">الفصل الثالث</span>
+          <span class="ring" aria-hidden="true"></span>
+        </div>
+        <div class="chapter-body">
+          <h3>أنواع المناهج الدراسية</h3>
+          <p>المناهج وتنظيماتها · ١٨ دقيقة</p>
+          <div class="dl">
+            <a href="#">تحميل التلخيص <span>PDF · ملخص الفصل</span></a>
+            <a href="#">تحميل صفحات السبورة <span>PDF · سبورة الفصل</span></a>
+          </div>
+          <div class="assist"><span class="orb" aria-hidden="true"></span> مساعد الفصل بيجاوب من ملخص الفصل ده</div>
+        </div>
+      </article>
+      <div class="side">
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px">كل فصل بيوصلك بثلاث حاجات، وكلها على نفس الصفحة:</p>
+        <div class="dl" style="border-top:1px solid var(--line)">
+          <a href="#">فيديو الفصل <span>يشتغل أول ما تدوس</span></a>
+          <a href="#">سبورة الفصل <span>نفس اللي بيشرح عليه</span></a>
+          <a href="#">ملخص تسأله <span>بيجاوب من الفصل بس</span></a>
+        </div>
+        <div class="account" id="account">
+          <p>سجّل دخولك عشان تقدمك يتحفظ وتفضل من نفس المكان على أي جهاز.</p>
+          <a class="btn" href="#">دخول بجوجل</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Muse · الشرح بيتجهز فصل ورا فصل.</span>
+    <span>مقام — نسخة معاينة</span>
+  </footer>
+</div>
+</body>
+</html>
