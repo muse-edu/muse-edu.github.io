@@ -57,16 +57,23 @@ jobs:
           dl() {
             url="$1"; out="$2"
             if [ -s "$out" ]; then echo "already have $out"; return 0; fi
-            echo "downloading $out"
-            curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$url"
-            if head -c 300 "$out.part" | grep -qiE '<!doctype html|<html'; then
-              echo "::error::Drive returned an HTML page instead of video for $out"
-              head -c 500 "$out.part" || true
-              rm -f "$out.part"
-              return 1
-            fi
-            mv "$out.part" "$out"
-            ls -l "$out"
+            id=$(printf '%s' "$url" | sed -n 's/.*id=\([A-Za-z0-9_-]\{10,\}\).*/\1/p')
+            for u in "$url" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"; do
+              echo "downloading $out <- $u"
+              curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$u" || continue
+              if head -c 300 "$out.part" | grep -qiE '<!doctype html|<html'; then
+                echo "warn: Drive returned an HTML page for $out, trying next route"
+                rm -f "$out.part"
+                continue
+              fi
+              if [ -s "$out.part" ]; then
+                mv "$out.part" "$out"
+                ls -l "$out"
+                return 0
+              fi
+            done
+            echo "::error::could not download $out"
+            return 1
           }
           dl "https://drive.google.com/uc?export=download&id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84" videos/madkhal-ch1-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1ihHvMM25gYUtibKKZTsTRKg59u5C1TTW" videos/madkhal-ch1-480.mp4
@@ -96,14 +103,20 @@ jobs:
           dlpdf() {
             url="$1"; out="$2"
             if [ -s "$out" ]; then echo "already have $out"; return 0; fi
-            curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$url"
-            if ! head -c 5 "$out.part" | grep -q '%PDF'; then
-              echo "::error::Drive did not return a PDF for $out"
+            id=$(printf '%s' "$url" | sed -n 's/.*id=\([A-Za-z0-9_-]\{10,\}\).*/\1/p')
+            for u in "$url" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"; do
+              echo "downloading $out <- $u"
+              curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$u" || continue
+              if head -c 5 "$out.part" | grep -q '%PDF'; then
+                mv "$out.part" "$out"
+                ls -l "$out"
+                return 0
+              fi
+              echo "warn: Drive did not return a PDF for $out, trying next route"
               rm -f "$out.part"
-              return 1
-            fi
-            mv "$out.part" "$out"
-            ls -l "$out"
+            done
+            echo "::error::could not download $out"
+            return 1
           }
           dlpdf "https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu" files/notes-tarikh.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh" files/notes-manahij.pdf
