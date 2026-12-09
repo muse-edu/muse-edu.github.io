@@ -544,7 +544,7 @@ video.addEventListener('playing', () => box.classList.remove('is-buffering'));
 video.addEventListener('loadedmetadata', () => {
 dur.textContent = fmtTime(video.duration);
 const saved = readPos()[key];
-if (saved && saved.p > 8 && (readWatched()[key] || 0) < 95 && !video.dataset.resumed) {
+if (saved && saved.p > 3 && (readWatched()[key] || 0) < 95 && !video.dataset.resumed) {
 video.dataset.resumed = '1';
 video.currentTime = Math.min(saved.p, Math.max(0, (video.duration || 0) - 2));
 }
