@@ -747,11 +747,7 @@ function subjectView(subject) {
 
 function chapterView(subject, chapter) {
     const video = videoFor(subject.slug, chapter.slug);
-    const points = notesFor(subject.slug, chapter.slug);
     const stage = playerHtml(video, subject.slug + '/' + chapter.slug);
-    const pointsHtml = points.length
-        ? '<ul class="file-bullets">' + points.map((point) => '<li>' + esc(point) + '</li>').join('') + '</ul>'
-        : '<p class="file-p">النقط هتظهر هنا مع الفيديو.</p>';
     return brandBar + header(chapter.title, subject.name)
         + backLink(to('/subject/' + subject.slug), 'كل الفصول')
         + '<div class="ls-stage">' + stage + '</div>'
@@ -760,7 +756,6 @@ function chapterView(subject, chapter) {
         + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل التلخيص', 'PDF · ملخص المادة')
         + pdfButton(boardPdfFor(subject.slug, chapter.slug), 'تحميل صفحات السبورة', 'PDF · سبورة الفصل')
         + '</div>'
-        + '<section class="file-group"><h2 class="file-group-heading">النقط اللي اتشرحت</h2>' + pointsHtml + '</section>'
         + closing;
 }
 
