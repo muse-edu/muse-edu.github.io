@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>نبض — Muse</title>
+<style>
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/tajawal-400-ar.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/tajawal-700-ar.woff2) format('woff2')}
+:root{
+--bg:#100c14; --card:#1b1522; --card-2:#221a2b; --line:#2e2438;
+--ink:#f3ecf7; --muted:#a89ab6; --dim:#7b6d8a;
+--gold:#e0b96a; --violet:#7c5cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
+body{line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.brand i{width:11px;height:11px;border-radius:50%;background:linear-gradient(140deg,var(--gold),var(--violet));display:block}
+.nav nav{display:none;gap:20px;font-size:13px;color:var(--muted)}
+.nav .cta{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:12.5px}
+
+/* hero card */
+.hero{position:relative;border-radius:26px;padding:26px 22px 24px;overflow:hidden;
+background:radial-gradient(120% 120% at 85% 0%,rgba(124,92,255,.32) 0%,rgba(124,92,255,0) 55%),radial-gradient(100% 120% at 0% 100%,rgba(224,185,106,.20) 0%,rgba(224,185,106,0) 60%),#1b1522;
+border:1px solid var(--line)}
+.hero .tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#d9c9f0;background:rgba(124,92,255,.18);border:1px solid rgba(124,92,255,.35);border-radius:999px;padding:4px 11px}
+.hero h1{margin:16px 0 0;font-size:30px;line-height:1.22;font-weight:700;letter-spacing:0}
+.hero p{margin:12px 0 0;font-size:14.5px;color:#cfc3dd;max-width:32ch}
+.hero .row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700}
+.btn-gold{background:linear-gradient(120deg,#f0cd8a,#d8a94f);color:#231a0c}
+.btn-ghost{border:1px solid #3b2f4a;color:#efe6f7}
+.score{margin-top:22px;height:64px}
+.score svg{width:100%;height:100%}
+.score path{stroke:url(#g1);stroke-width:2.2;fill:none;stroke-linecap:round;
+stroke-dasharray:520;stroke-dashoffset:520;animation:draw 1.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* subject cards */
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.sec-title h2{margin:0;font-size:16px;font-weight:700}
+.sec-title span{font-size:11.5px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:block;transition:transform .18s ease-out,box-shadow .18s ease-out}
+.card:active{transform:translateY(1px)}
+.card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card .name{font-size:15.5px;font-weight:700;line-height:1.45}
+.card .cnt{font-size:11px;color:var(--gold);background:rgba(224,185,106,.12);border:1px solid rgba(224,185,106,.28);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.card .wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:14px;opacity:.9}
+.card .wave i{display:block;width:3px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--violet));opacity:.75}
+
+/* continue listening */
+.now{display:flex;align-items:center;gap:14px;background:var(--card-2);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:14px}
+.disc{width:52px;height:52px;border-radius:50%;flex:0 0 auto;background:conic-gradient(var(--violet) 0 40%,#2a2136 40% 100%);display:grid;place-items:center}
+.disc::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--card-2);border:2px solid var(--gold)}
+.now .t{font-size:14px;font-weight:700}
+.now .s{font-size:11.5px;color:var(--muted)}
+.now .play{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;background:linear-gradient(120deg,#f0cd8a,#d8a94f);display:grid;place-items:center;color:#231a0c;font-size:15px}
+
+footer{padding:26px 0 34px;text-align:center;color:var(--dim);font-size:11.5px}
+
+@media(min-width:760px){
+.nav nav{display:flex}
+.hero{padding:40px 38px 34px;border-radius:32px}
+.hero h1{font-size:44px;line-height:1.16;max-width:16ch}
+.hero p{font-size:16px}
+.score{height:90px}
+.grid{grid-template-columns:repeat(3,1fr)}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="brand"><i></i> Muse</div>
+    <nav><a href="/">المواد</a><a href="/">الفصل</a><a href="/">حسابك</a></nav>
+    <a class="cta" href="/">دخول</a>
+  </div>
+
+  <section class="hero">
+    <span class="tag">نبض — الفصل بيلعب دلوقتي</span>
+    <h1>شرحك الصوتي، واقف عندك في أي وقت.</h1>
+    <p>كل فصل فيديو وسبورة وملخص، والمساعد يجاوبك من الملخص. كمّل من المكان اللي وقفت فيه.</p>
+    <div class="row">
+      <a class="btn btn-gold" href="/">كمّل آخر فصل</a>
+      <a class="btn btn-ghost" href="/">كل المواد</a>
+    </div>
+    <div class="score" aria-hidden="true">
+      <svg viewBox="0 0 720 90" preserveAspectRatio="none">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e0b96a"/>
+        </linearGradient></defs>
+        <path d="M0 60 Q40 60 60 40 T120 30 T180 55 T240 20 T300 48 T360 34 T420 62 T480 26 T540 44 T600 30 T660 52 T720 36"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="now">
+    <div class="disc"></div>
+    <div>
+      <div class="t">السلالم الكبيرة والصغيرة</div>
+      <div class="s">قواعد الموسيقى النظرية · الفصل ٣ · ٤:١٢ / ١٢:٣٠</div>
+    </div>
+    <div class="play">▶</div>
+  </div>
+
+  <div class="sec-title"><h2>المواد</h2><span>٦ مواد · ٤٠ فصل</span></div>
+  <div class="grid">
+    <a class="card" href="/">
+      <div class="top"><div class="name">تاريخ الموسيقى العالمية</div><div class="cnt">٨ فصول</div></div>
+      <div class="wave"><i style="height:40%"></i><i style="height:70%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:34%"></i><i style="height:64%"></i><i style="height:46%"></i><i style="height:78%"></i><i style="height:30%"></i><i style="height:58%"></i><i style="height:42%"></i><i style="height:66%"></i></div>
+    </a>
+    <a class="card" href="/">
+      <div class="top"><div class="name">المناهج وتنظيماتها</div><div class="cnt">٤ فصول</div></div>
+      <div class="wave"><i style="height:34%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:44%"></i><i style="height:62%"></i><i style="height:30%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:38%"></i><i style="height:56%"></i><i style="height:46%"></i><i style="height:68%"></i></div>
+    </a>
+    <a class="card" href="/">
+      <div class="top"><div class="name">قواعد الموسيقى النظرية</div><div class="cnt">١٠ فصول</div></div>
+      <div class="wave"><i style="height:66%"></i><i style="height:38%"></i><i style="height:84%"></i><i style="height:50%"></i><i style="height:72%"></i><i style="height:34%"></i><i style="height:60%"></i><i style="height:44%"></i><i style="height:76%"></i><i style="height:30%"></i><i style="height:52%"></i><i style="height:62%"></i></div>
+    </a>
+    <a class="card" href="/">
+      <div class="top"><div class="name">مدخل العلوم التربوية والنفسية</div><div class="cnt">٦ فصول</div></div>
+      <div class="wave"><i style="height:42%"></i><i style="height:64%"></i><i style="height:36%"></i><i style="height:74%"></i><i style="height:48%"></i><i style="height:58%"></i><i style="height:32%"></i><i style="height:70%"></i><i style="height:44%"></i><i style="height:54%"></i><i style="height:38%"></i><i style="height:60%"></i></div>
+    </a>
+    <a class="card" href="/">
+      <div class="top"><div class="name">قواعد الموسيقى العربية (١)</div><div class="cnt">٧ فصول</div></div>
+      <div class="wave"><i style="height:52%"></i><i style="height:36%"></i><i style="height:68%"></i><i style="height:42%"></i><i style="height:78%"></i><i style="height:30%"></i><i style="height:56%"></i><i style="height:46%"></i><i style="height:64%"></i><i style="height:34%"></i><i style="height:50%"></i><i style="height:72%"></i></div>
+    </a>
+    <a class="card" href="/">
+      <div class="top"><div class="name">عروض موسيقى</div><div class="cnt">٥ فصول</div></div>
+      <div class="wave"><i style="height:44%"></i><i style="height:70%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:32%"></i><i style="height:66%"></i><i style="height:48%"></i><i style="height:74%"></i><i style="height:36%"></i><i style="height:58%"></i><i style="height:42%"></i><i style="height:64%"></i></div>
+    </a>
+  </div>
+
+  <footer>الشرح بيتحفظ فور ما توصل — <b style="color:#cbb6e6">Muse</b></footer>
+</div>
+</body>
+</html>
