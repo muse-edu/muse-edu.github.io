@@ -39,9 +39,9 @@ jobs:
             mv "$out.part" "$out"
             ls -l "$out"
           }
-          dl "https://drive.google.com/uc?export=download&id=1QRlxNx5fkTKB2WuXBCo6AuLVjB9LwunU" assist/manahij-ch1.json
-          dl "https://drive.google.com/uc?export=download&id=1bLKVY36sDeqIKh42ub30o-FbNfO14wNh" assist/manahij-ch2.json
-          dl "https://drive.google.com/uc?export=download&id=15SGrwhemKUQKV6S_OixdiRHlFawT-j1k" assist/manahij-ch3.json
+          dl "https://drive.google.com/uc?export=download&id=1DWI_VUbKR8TobIeTOLSy15ZBGmAjJjEK" assist/manahij-ch1.json
+          dl "https://drive.google.com/uc?export=download&id=1Z66B4Yr9wXcKGnbdomfXwYnY8keEPBRq" assist/manahij-ch2.json
+          dl "https://drive.google.com/uc?export=download&id=1cwl7rwJVlD2aOu9fzAtepK3gUaT3sqQs" assist/manahij-ch3.json
           dl "https://drive.google.com/uc?export=download&id=1pYUKeJ669I8_7wYZMQNKAd0o5pQa2Z92" assist/tarikh-ch1.json
           dl "https://drive.google.com/uc?export=download&id=1uNawkQdPt3YW60h0hRiZN188O-fuNhz-" assist/tarikh-ch2.json
           dl "https://drive.google.com/uc?export=download&id=1h8aOafp3jbSUVa_RUPDu3ZcecHtCzO8V" assist/tarikh-ch3.json
