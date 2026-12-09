@@ -6,6 +6,12 @@
 <meta name="color-scheme" content="dark" />
 <title>Muse</title>
 <meta name="description" content="Muse — شرح مواد الفرقة الأولى، كلية التربية النوعية، قسم التربية الموسيقية." />
+<meta name="theme-color" content="#14100e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" />
+<link rel="preconnect" href="https://drive.google.com" />
+<link rel="preconnect" href="https://drive.usercontent.google.com" crossorigin />
 <style>
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: #14100e; }
@@ -269,6 +275,163 @@ a { color: inherit; }
 
 .ls-frame { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:16px; background:#000; }
 
+
+/* player */
+.ls-stage { position: relative; }
+.mp { position: relative; border-radius: 16px; overflow: hidden; background: #0b0908; border: 1px solid #2a2320; }
+.mp-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; object-fit: contain; }
+.mp-big { position: absolute; inset: 0; margin: auto; width: 74px; height: 74px; border-radius: 50%; border: 0; background: rgba(200, 164, 92, 0.94); color: #14100e; display: grid; place-items: center; cursor: pointer; }
+.mp.is-playing .mp-big { display: none; }
+.mp-badge { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(200, 164, 92, 0.94); color: #14100e; font-size: 12px; font-weight: 700; display: none; }
+.mp.is-holding .mp-badge { display: block; }
+.mp-spin { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; width: 18px; height: 18px; border: 2px solid #c8a45c; border-top-color: transparent; border-radius: 50%; animation: mpspin 0.8s linear infinite; display: none; }
+.mp.is-buffering .mp-spin { display: block; }
+@keyframes mpspin { to { transform: rotate(360deg); } }
+.mp-bar { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 6px; background: #17120f; }
+.mp-row { display: flex; align-items: center; gap: 2px; }
+.mp-gap { flex: 1; }
+.mp-btn { appearance: none; background: transparent; border: 0; color: #e8dcc8; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.mp-btn:active { background: #2a2320; }
+.mp-btn[aria-expanded="true"] { background: #2a2320; color: #f4d79a; }
+.mp-seek { -webkit-appearance: none; appearance: none; flex: 1; height: 26px; background: transparent; margin: 0 6px; }
+.mp-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a3129; }
+.mp-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #c8a45c; }
+.mp-seek::-moz-range-track { height: 4px; border-radius: 2px; background: #3a3129; }
+.mp-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #c8a45c; }
+.mp-time { font-size: 11px; color: #9b8e7e; min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
+.mp-vol { -webkit-appearance: none; appearance: none; width: 64px; height: 26px; background: transparent; }
+.mp-vol::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a3129; }
+.mp-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #c8a45c; }
+.mp-vol::-moz-range-track { height: 4px; border-radius: 2px; background: #3a3129; }
+.mp-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #c8a45c; }
+.mp-menu { position: absolute; bottom: 88px; inset-inline-end: 8px; background: #1e1916; border: 1px solid #322a25; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; min-width: 116px; z-index: 5; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.mp-menu[hidden] { display: none; }
+.mp-opt { appearance: none; border: 0; background: transparent; color: #e8dcc8; text-align: start; font: inherit; font-size: 13px; padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; gap: 10px; cursor: pointer; }
+.mp-opt[aria-checked="true"] { color: #f4d79a; }
+.mp-opt[aria-checked="true"]::after { content: "✓"; }
+@media (max-width: 520px) {
+    .mp-btn { min-width: 44px; height: 44px; }
+    .mp-vol { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
+}
+
+
+/* ---------- polish pass: tokens ---------- */
+.ls-page {
+    --gold: #c8a45c;
+    --gold-soft: #e3c489;
+    --ink: #14100e;
+    --ink-2: #1b1613;
+    --ink-3: #201a16;
+    --line: #2a2320;
+    --line-soft: #241d19;
+    --text: #f4ece0;
+    --text-2: #b3a493;
+    --text-3: #8d8073;
+    --radius: 16px;
+    --file-font-text: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    --file-font-display: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: var(--file-font-text);
+    font-size: 16px;
+    line-height: 1.7;
+    background: radial-gradient(1100px 520px at 50% -12%, #1d1712 0%, #14100e 62%) no-repeat, #14100e;
+    padding: 20px;
+    margin: -20px;
+}
+
+/* ---------- layout grid ---------- */
+.file-card { max-width: 880px; padding: 22px 18px 44px; }
+.ls-stage { max-width: 100%; margin: 0 0 22px; }
+.ls-files { max-width: 100%; gap: 10px; margin: 0 0 34px; }
+.ls-page .file-group { margin-top: 30px; }
+.ls-page .file-header { margin: 0 0 26px; }
+
+/* ---------- typography ---------- */
+.ls-page .file-title { font-size: clamp(26px, 6.2vw, 33px); line-height: 1.32; font-weight: 700; color: #fff8ec; }
+.ls-page .file-title.ls-wordmark { font-size: clamp(36px, 11vw, 50px); line-height: 1.05; letter-spacing: .06em; color: var(--gold); }
+.ls-page .ls-tagline { font-size: 15px; font-weight: 500; color: var(--gold-soft); margin: 12px 0 0; }
+.ls-page .file-fact { font-size: 13px; color: var(--gold); margin: 8px 0 0; }
+.ls-page .file-intro { font-size: 15px; line-height: 1.95; color: var(--text-2); max-width: 44ch; margin: 14px 0 0; }
+.ls-page .file-group-heading { font-size: 14px; font-weight: 700; color: var(--gold); margin: 0 0 14px; }
+.ls-page .file-p { font-size: 15px; line-height: 1.9; color: #c9bcac; }
+
+/* ---------- brand + nav ---------- */
+.ls-page .ls-brand { margin: 0 0 22px; padding: 0 0 16px; border-bottom: 1px solid var(--line-soft); }
+.ls-page .ls-brand-mark { font-size: 16px; }
+.ls-nav { margin: 0 0 22px; }
+.ls-page .ls-back { border-bottom: 0; color: var(--gold); font-size: 13px; }
+.ls-page .ls-back::before { content: "›"; margin-inline-end: 6px; font-size: 16px; line-height: 1; }
+.ls-page .ls-back:hover { color: var(--gold-soft); }
+
+/* ---------- subject tiles ---------- */
+.ls-grid { gap: 10px; }
+.ls-subject {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+    padding: 17px 18px;
+    gap: 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--ink-2), #17120f);
+    transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.ls-subject:hover { border-color: var(--gold); background: var(--ink-3); transform: translateY(-1px); }
+.ls-subject:active { transform: translateY(0); }
+.ls-page .ls-subject-name { font-size: 17px; font-weight: 500; line-height: 1.5; color: #f8efe2; text-align: start; }
+.ls-page .ls-subject-count { font-size: 12px; color: var(--gold); background: rgba(200, 164, 92, 0.1); border: 1px solid rgba(200, 164, 92, 0.24); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+
+/* ---------- chapter cards ---------- */
+.ls-cards { gap: 12px; }
+.ls-card { border-radius: var(--radius); border-color: var(--line); transition: border-color .18s ease, transform .18s ease; }
+.ls-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+.ls-page .ls-title { font-size: 16px; font-weight: 500; }
+
+/* ---------- download buttons ---------- */
+.ls-file {
+    min-height: 62px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--ink-2), #17120f);
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.ls-file:hover { border-color: var(--gold); background: var(--ink-3); transform: translateY(-1px); }
+.ls-page .ls-file-label { font-size: 14px; font-weight: 500; }
+.ls-file.is-pending { opacity: 1; border-style: dashed; border-color: #3a3129; background: #17120f; }
+.ls-file.is-pending .ls-file-label { color: var(--text-2); }
+.ls-file.is-pending .ls-file-hint { color: #6f6559; }
+.ls-file-chip { background: rgba(200, 164, 92, 0.12); color: var(--gold-soft); border: 1px solid rgba(200, 164, 92, 0.3); border-radius: 999px; padding: 3px 9px; font-size: 11px; }
+
+/* ---------- focus ---------- */
+.ls-page a:focus-visible, .ls-page button:focus-visible, .ls-page input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 10px;
+}
+
+/* ---------- footer ---------- */
+.ls-page .file-closing { margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--text-3); text-align: center; }
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .ls-subject, .ls-card { animation: lsRise .3s cubic-bezier(.22, .61, .36, 1) backwards; }
+    .ls-subject:nth-child(2), .ls-card:nth-child(2) { animation-delay: .035s; }
+    .ls-subject:nth-child(3), .ls-card:nth-child(3) { animation-delay: .07s; }
+    .ls-subject:nth-child(4), .ls-card:nth-child(4) { animation-delay: .105s; }
+    .ls-subject:nth-child(5), .ls-card:nth-child(5) { animation-delay: .14s; }
+    .ls-subject:nth-child(6), .ls-card:nth-child(6) { animation-delay: .175s; }
+    @keyframes lsRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+@media (min-width: 760px) {
+    .ls-page { padding: 32px; margin: -32px; }
+    .file-card { padding: 34px 34px 54px; }
+    .ls-stage, .ls-files { margin-inline: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -368,7 +531,14 @@ function notesFor(subject, chapter) {
 }
 
 const videos = {
-    'madkhal/ch1': 'https://drive.google.com/file/d/1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84/preview',
+    'madkhal/ch1': {
+        poster: 'https://drive.google.com/thumbnail?id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84&sz=w640',
+        captions: '',
+        sources: [
+            { label: '720p', src: 'https://drive.google.com/uc?export=download&id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84' },
+            { label: '480p', src: 'https://drive.google.com/uc?export=download&id=1ihHvMM25gYUtibKKZTsTRKg59u5C1TTW' },
+        ],
+    },
 };
 
 function videoFor(subject, chapter) {
@@ -435,6 +605,7 @@ function saveWatched(key, pct) {
         if ((all[key] || 0) >= pct) return;
         all[key] = pct;
         localStorage.setItem(WATCH_KEY, JSON.stringify(all));
+        routeCache.clear();
     } catch (error) { /* التخزين مش متاح */ }
 }
 const fileUrl = (name) => BASE + '/' + name;
@@ -496,11 +667,7 @@ function subjectView(subject) {
 function chapterView(subject, chapter) {
     const video = videoFor(subject.slug, chapter.slug);
     const points = notesFor(subject.slug, chapter.slug);
-    const stage = video
-        ? (video.indexOf('http') === 0
-            ? '<iframe class="ls-frame" src="' + video + '" allow="autoplay; fullscreen" allowfullscreen title="فيديو الفصل"></iframe>'
-            : '<video class="ls-video" controls playsinline preload="metadata" src="' + fileUrl(video) + '" data-key="' + subject.slug + '/' + chapter.slug + '"></video>')
-        : '<div class="ls-pending" role="status">' + playIcon + '<span class="ls-pending-title">الفيديو بيتجهز</span><span class="ls-pending-note">هيتحط هنا أول ما يخلص.</span></div>';
+    const stage = playerHtml(video, subject.slug + '/' + chapter.slug);
     const pointsHtml = points.length
         ? '<ul class="file-bullets">' + points.map((point) => '<li>' + esc(point) + '</li>').join('') + '</ul>'
         : '<p class="file-p">النقط هتظهر هنا مع الفيديو.</p>';
@@ -530,18 +697,282 @@ function currentPath() {
     return path.replace(/\/+$/, '') || '/';
 }
 
-function bindVideo() {
-    const video = document.querySelector('video.ls-video');
-    if (!video) return;
-    video.addEventListener('timeupdate', () => {
-        if (!video.duration) return;
-        const pct = Math.min(100, Math.round((video.currentTime / video.duration) * 100));
-        saveWatched(video.dataset.key, pct);
-    });
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const MP_ICON = {
+    play: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.6v12.8L20 12z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7.2 5h3.2v14H7.2zM13.6 5h3.2v14h-3.2z" fill="currentColor"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.4L12 6v12l-4.6-3.5H4z"/><path d="M15.8 9.2a4 4 0 0 1 0 5.6"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.4L12 6v12l-4.6-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    full: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9.5 4H4v5.5M14.5 4H20v5.5M14.5 20H20v-5.5M9.5 20H4v-5.5"/></svg>'
+};
+
+function readStored(key, fallback) {
+    try { const value = parseFloat(localStorage.getItem(key)); return isNaN(value) ? fallback : value; } catch (error) { return fallback; }
+}
+function writeStored(key, value) { try { localStorage.setItem(key, String(value)); } catch (error) { /* التخزين مش متاح */ } }
+
+function fmtTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
 }
 
-function render() {
-    const parts = currentPath().split('/').filter(Boolean);
+function pendingHtml() {
+    return '<div class="ls-pending" role="status">' + playIcon + '<span class="ls-pending-title">الفيديو بيتجهز</span><span class="ls-pending-note">هيتحط هنا أول ما يخلص.</span></div>';
+}
+
+function playerHtml(video, key) {
+    if (!video) return pendingHtml();
+    if (typeof video === 'string') {
+        return video.indexOf('http') === 0
+            ? '<iframe class="ls-frame" src="' + video + '" allow="autoplay; fullscreen" allowfullscreen title="فيديو الفصل"></iframe>'
+            : '<video class="ls-video" controls playsinline preload="metadata" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
+    }
+    const sources = (video.sources || []).filter((source) => source && source.src);
+    if (!sources.length) return pendingHtml();
+    const first = sources[0];
+    return '<div class="mp" data-key="' + esc(key) + '">'
+        + '<video class="mp-video" playsinline preload="metadata" data-key="' + esc(key) + '"'
+        + (video.poster ? ' poster="' + esc(video.poster) + '"' : '') + '>'
+        + '<source src="' + esc(first.src) + '" type="video/mp4" />'
+        + (video.captions ? '<track kind="subtitles" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" />' : '')
+        + '</video>'
+        + '<div class="mp-spin" aria-hidden="true"></div>'
+        + '<div class="mp-badge" aria-hidden="true">×2</div>'
+        + '<button class="mp-big" type="button" aria-label="تشغيل الفيديو">' + MP_ICON.play + '</button>'
+        + '<div class="mp-bar">'
+        + '<div class="mp-row mp-row-seek"><span class="mp-time mp-cur">0:00</span>'
+        + '<input class="mp-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="التقديم في الفيديو" />'
+        + '<span class="mp-time mp-dur">0:00</span></div>'
+        + '<div class="mp-row">'
+        + '<button class="mp-btn mp-toggle" type="button" aria-label="تشغيل">' + MP_ICON.play + '</button>'
+        + '<button class="mp-btn mp-speed" type="button" aria-expanded="false" aria-label="سرعة التشغيل">1×</button>'
+        + (sources.length > 1 ? '<button class="mp-btn mp-quality" type="button" aria-expanded="false" aria-label="الجودة">' + esc(first.label || '') + '</button>' : '')
+        + '<button class="mp-btn mp-mute" type="button" aria-label="الصوت">' + MP_ICON.vol + '</button>'
+        + '<input class="mp-vol" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت" />'
+        + '<span class="mp-gap"></span>'
+        + '<button class="mp-btn mp-full" type="button" aria-label="ملء الشاشة">' + MP_ICON.full + '</button>'
+        + '</div></div>'
+        + '<div class="mp-menu mp-menu-speed" hidden>' + SPEEDS.map((value) => '<button class="mp-opt" type="button" data-speed="' + value + '" aria-checked="false">' + value + '×</button>').join('') + '</div>'
+        + (sources.length > 1 ? '<div class="mp-menu mp-menu-quality" hidden>' + sources.map((source, index) => '<button class="mp-opt" type="button" data-q="' + index + '" aria-checked="false">' + esc(source.label || '') + '</button>').join('') + '</div>' : '')
+        + '</div>';
+}
+
+function bindPlayer() {
+    const legacy = document.querySelector('video.ls-video');
+    if (legacy) {
+        legacy.addEventListener('timeupdate', () => {
+            if (!legacy.duration) return;
+            saveWatched(legacy.dataset.key, Math.min(100, Math.round((legacy.currentTime / legacy.duration) * 100)));
+        });
+        return;
+    }
+    const box = document.querySelector('.mp');
+    if (!box || box.dataset.bound) return;
+    const video = box.querySelector('video');
+    if (!video) return;
+    box.dataset.bound = '1';
+    const key = box.dataset.key;
+    const list = (videos[key] && videos[key].sources) || [];
+    const cur = box.querySelector('.mp-cur');
+    const dur = box.querySelector('.mp-dur');
+    const seek = box.querySelector('.mp-seek');
+    const toggle = box.querySelector('.mp-toggle');
+    const speedBtn = box.querySelector('.mp-speed');
+    const qualBtn = box.querySelector('.mp-quality');
+    const speedMenu = box.querySelector('.mp-menu-speed');
+    const qualMenu = box.querySelector('.mp-menu-quality');
+    const muteBtn = box.querySelector('.mp-mute');
+    const volume = box.querySelector('.mp-vol');
+    const big = box.querySelector('.mp-big');
+    let index = 0;
+    let dragging = false;
+    let holdTimer = 0;
+    let holdPrev = 1;
+    let holding = false;
+    let suppressClick = false;
+
+    function markMenu(menu, selector) {
+        if (!menu) return;
+        Array.prototype.forEach.call(menu.querySelectorAll('.mp-opt'), (option) => {
+            option.setAttribute('aria-checked', option.matches(selector) ? 'true' : 'false');
+        });
+    }
+
+    function applySpeed(value, persist) {
+        video.playbackRate = value;
+        speedBtn.textContent = value + '×';
+        markMenu(speedMenu, '[data-speed="' + value + '"]');
+        if (persist) writeStored('ls-speed', value);
+    }
+
+    function setQuality(next) {
+        const source = list[next];
+        if (!source || next === index) return;
+        const time = video.currentTime;
+        const playing = !video.paused;
+        index = next;
+        video.src = source.src;
+        video.load();
+        video.playbackRate = readStored('ls-speed', 1);
+        const restore = () => {
+            video.removeEventListener('loadedmetadata', restore);
+            if (time) video.currentTime = time;
+            if (playing) { const started = video.play(); if (started && started.catch) started.catch(() => {}); }
+        };
+        video.addEventListener('loadedmetadata', restore);
+        if (qualBtn) qualBtn.textContent = source.label || '';
+        markMenu(qualMenu, '[data-q="' + next + '"]');
+    }
+
+    function pickQuality() {
+        const conn = navigator.connection || {};
+        const slow = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
+        return slow && list.length > 1 ? list.length - 1 : 0;
+    }
+
+    function togglePlay() {
+        if (video.paused) { const started = video.play(); if (started && started.catch) started.catch(() => {}); }
+        else video.pause();
+    }
+
+    function toggleFullscreen() {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            return;
+        }
+        if (box.requestFullscreen) box.requestFullscreen().catch(() => { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); });
+        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    }
+
+    function closeMenus(except) {
+        [[speedMenu, speedBtn], [qualMenu, qualBtn]].forEach((pair) => {
+            const menu = pair[0];
+            const btn = pair[1];
+            if (menu && menu !== except) { menu.hidden = true; if (btn) btn.setAttribute('aria-expanded', 'false'); }
+        });
+    }
+
+    video.addEventListener('play', () => {
+        box.classList.add('is-playing');
+        toggle.innerHTML = MP_ICON.pause;
+        toggle.setAttribute('aria-label', 'إيقاف مؤقت');
+    });
+    video.addEventListener('pause', () => {
+        box.classList.remove('is-playing');
+        toggle.innerHTML = MP_ICON.play;
+        toggle.setAttribute('aria-label', 'تشغيل');
+    });
+    video.addEventListener('waiting', () => box.classList.add('is-buffering'));
+    video.addEventListener('playing', () => box.classList.remove('is-buffering'));
+    video.addEventListener('loadedmetadata', () => { dur.textContent = fmtTime(video.duration); });
+    video.addEventListener('timeupdate', () => {
+        if (!video.duration) return;
+        if (!dragging) seek.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        cur.textContent = fmtTime(video.currentTime);
+        saveWatched(key, Math.min(100, Math.round((video.currentTime / video.duration) * 100)));
+    });
+    video.addEventListener('click', () => { if (suppressClick) return; togglePlay(); });
+    video.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    seek.addEventListener('input', () => {
+        dragging = true;
+        if (video.duration) cur.textContent = fmtTime((Number(seek.value) / 1000) * video.duration);
+    });
+    seek.addEventListener('change', () => {
+        if (video.duration) video.currentTime = (Number(seek.value) / 1000) * video.duration;
+        dragging = false;
+    });
+
+    toggle.addEventListener('click', togglePlay);
+    if (big) big.addEventListener('click', togglePlay);
+
+    speedBtn.addEventListener('click', () => {
+        const open = speedMenu.hidden;
+        closeMenus(speedMenu);
+        speedMenu.hidden = !open;
+        speedBtn.setAttribute('aria-expanded', String(open));
+    });
+    if (qualBtn && qualMenu) {
+        qualBtn.addEventListener('click', () => {
+            const open = qualMenu.hidden;
+            closeMenus(qualMenu);
+            qualMenu.hidden = !open;
+            qualBtn.setAttribute('aria-expanded', String(open));
+        });
+        qualMenu.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-q]');
+            if (!option) return;
+            setQuality(parseInt(option.dataset.q, 10));
+            qualMenu.hidden = true;
+            qualBtn.setAttribute('aria-expanded', 'false');
+        });
+    }
+    speedMenu.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-speed]');
+        if (!option) return;
+        applySpeed(parseFloat(option.dataset.speed), true);
+        speedMenu.hidden = true;
+        speedBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    muteBtn.addEventListener('click', () => {
+        video.muted = !video.muted;
+        muteBtn.innerHTML = video.muted ? MP_ICON.mute : MP_ICON.vol;
+    });
+    volume.addEventListener('input', () => {
+        video.volume = Math.min(1, Math.max(0, Number(volume.value) / 100));
+        video.muted = video.volume === 0;
+        muteBtn.innerHTML = video.muted ? MP_ICON.mute : MP_ICON.vol;
+        writeStored('ls-volume', video.volume);
+    });
+    box.querySelector('.mp-full').addEventListener('click', toggleFullscreen);
+
+    const startHold = (event) => {
+        if (event.button && event.button !== 0) return;
+        window.clearTimeout(holdTimer);
+        holdTimer = window.setTimeout(() => {
+            holding = true;
+            holdPrev = video.playbackRate;
+            video.playbackRate = 2;
+            box.classList.add('is-holding');
+        }, 450);
+    };
+    const endHold = () => {
+        window.clearTimeout(holdTimer);
+        if (!holding) return;
+        video.playbackRate = holdPrev;
+        holding = false;
+        box.classList.remove('is-holding');
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 350);
+    };
+    video.addEventListener('pointerdown', startHold);
+    video.addEventListener('pointerup', endHold);
+    video.addEventListener('pointercancel', endHold);
+    video.addEventListener('pointerleave', endHold);
+
+    index = pickQuality();
+    if (index !== 0 && list[index]) {
+        video.src = list[index].src;
+        if (qualBtn) qualBtn.textContent = list[index].label || '';
+    }
+    applySpeed(readStored('ls-speed', 1), false);
+    video.volume = Math.min(1, Math.max(0, readStored('ls-volume', 1)));
+    volume.value = String(Math.round(video.volume * 100));
+    markMenu(qualMenu, '[data-q="' + index + '"]');
+}
+
+
+const routeCache = new Map();
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function viewFor(path) {
+    const cached = routeCache.get(path);
+    if (cached) return cached;
+    const parts = path.split('/').filter(Boolean);
     let html;
     if (!parts.length) html = homeView();
     else if (parts[0] === 'subject') {
@@ -552,9 +983,29 @@ function render() {
         const chapter = subject ? findChapter(subject, parts[2]) : undefined;
         html = subject && chapter ? chapterView(subject, chapter) : missingView();
     } else html = missingView();
-    root.innerHTML = page(html);
-    bindVideo();
+    routeCache.set(path, html);
+    return html;
+}
+
+function pathOf(url) {
+    let path = url.pathname;
+    if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length);
+    path = path.replace(/index\.html$/, '');
+    if (!path.startsWith('/')) path = '/' + path;
+    return path.replace(/\/+$/, '') || '/';
+}
+
+function render() {
+    const html = viewFor(currentPath());
+    const paint = () => { root.innerHTML = page(html); bindPlayer(); };
+    if (document.startViewTransition && !reducedMotion) document.startViewTransition(paint);
+    else paint();
     window.scrollTo(0, 0);
+}
+
+function warm(link) {
+    const url = new URL(link.href, location.origin);
+    if (url.origin === location.origin) viewFor(pathOf(url));
 }
 
 document.addEventListener('click', (event) => {
@@ -567,8 +1018,21 @@ document.addEventListener('click', (event) => {
     render();
 });
 
+document.addEventListener('pointerover', (event) => {
+    const link = event.target.closest && event.target.closest('a[data-link]');
+    if (link) warm(link);
+}, { passive: true });
+document.addEventListener('touchstart', (event) => {
+    const link = event.target.closest && event.target.closest('a[data-link]');
+    if (link) warm(link);
+}, { passive: true });
+document.addEventListener('focusin', (event) => {
+    const link = event.target.closest && event.target.closest('a[data-link]');
+    if (link) warm(link);
+});
+
 window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-        </html>
+</html>
