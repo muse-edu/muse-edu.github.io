@@ -70,6 +70,7 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1mZnosW8nr-xelAq9d6RPDMm2f9FwQo2H" videos/nazariya-ch3-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1Xl-I8xl1jGavjxdgCVkbOvjMc50jPdOh" videos/nazariya-ch4-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1zVf0lkQEZayZ1mkheh_K7SsoWxTxjhsp" videos/nazariya-ch5-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=1aSLVhWRUnyRY_5IoUlY3ZCBUwCjob2td" videos/nazariya-ch6-720.mp4
 
       - name: Download lesson PDFs from Drive
         run: |
@@ -108,6 +109,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=13lOm88QqGMMKWRX7Jd6LNDXiUzd0WAXz" files/board-nazariya-ch3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=18lEfpYfzKYCJMcfTs_LWTiETnRp5_zo2" files/board-nazariya-ch4.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=16PxrrVlcMgN0nutx46MYH1IKCTVjSgMz" files/board-nazariya-ch5.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1XZqJfJeWDfPwYdbnE_NNPURFenOBvUbh" files/board-nazariya-ch6.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP" files/board-madkhal-ch2.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD" files/board-madkhal-ch3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX" files/board-madkhal-ch4.pdf
