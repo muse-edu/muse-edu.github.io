@@ -180,3 +180,5 @@ jobs:
           git commit -m "Sync lesson videos and art from Drive"
           git pull --rebase --autostash origin main
           git push
+
+# refresh: tarikh ch6-ch8 board PDFs replaced (v2)
