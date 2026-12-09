@@ -532,6 +532,10 @@ function notesFor(subject, chapter) {
 
 const videos = {
     'madkhal/ch1': {
+        // درايف بيمنع تشغيل الفيديو مباشرة في <video> (MEDIA_ERR_SRC_NOT_SUPPORTED).
+        // أول ما الملفين يترفعوا على استضافة بتدعم range requests (ريبو Pages أو CDN)،
+        // امسح سطر embed وسيب sources وشغل المشغل المخصص.
+        embed: 'https://drive.google.com/file/d/1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84/preview',
         poster: 'https://drive.google.com/thumbnail?id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84&sz=w640',
         captions: '',
         sources: [
@@ -728,6 +732,9 @@ function playerHtml(video, key) {
         return video.indexOf('http') === 0
             ? '<iframe class="ls-frame" src="' + video + '" allow="autoplay; fullscreen" allowfullscreen title="فيديو الفصل"></iframe>'
             : '<video class="ls-video" controls playsinline preload="metadata" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
+    }
+    if (video.embed) {
+        return '<div class="ls-stage-embed"><iframe class="ls-frame" src="' + esc(video.embed) + '" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="فيديو الفصل" loading="lazy"></iframe></div>';
     }
     const sources = (video.sources || []).filter((source) => source && source.src);
     if (!sources.length) return pendingHtml();
@@ -1035,4 +1042,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-</html>
+            </html>
