@@ -1279,7 +1279,15 @@ return '<a class="nb-now" href="' + to('/chapter/' + subject.slug + '/' + chapte
 + '<span class="nb-play" aria-hidden="true">▶</span></a>';
 }
 
+function heroFonts() {
+if (document.getElementById('heroFonts')) return;
+var l = document.createElement('link');
+l.id = 'heroFonts'; l.rel = 'stylesheet'; l.href = '/hero-fonts.css';
+document.head.appendChild(l);
+}
+
 function homeView() {
+heroFonts();
 const last = lastSeen();
 const first = subjects[0];
 const startHref = last ? to('/chapter/' + last.key)
@@ -2183,4 +2191,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-       </html>
+  </html>
