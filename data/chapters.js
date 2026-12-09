@@ -174,57 +174,68 @@ sources: [
 ],
 },
 'manahij/ch1': {
+captions: 'https://muse-edu.github.io/videos/captions/manahij-ch1.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/manahij-ch1-720.mp4' },
 ],
 },
 'manahij/ch2': {
+captions: 'https://muse-edu.github.io/videos/captions/manahij-ch2.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/manahij-ch2-720.mp4' },
 ],
 },
 'manahij/ch3': {
+captions: 'https://muse-edu.github.io/videos/captions/manahij-ch3.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/manahij-ch3-720.mp4' },
 ],
 },
 'manahij/ch4': {
+captions: 'https://muse-edu.github.io/videos/captions/manahij-ch4.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/manahij-ch4-720.mp4' },
 { label: '480p', src: 'https://muse-edu.github.io/videos/manahij-ch4-480.mp4' },
 ],
 },
 'nazariya/ch1': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch1.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch1-720.mp4' },
 ],
 },
 'nazariya/ch2': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch2.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch2-720.mp4' },
 ],
 },
 'nazariya/ch3': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch3.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch3-720.mp4' },
 ],
 },
 'nazariya/ch4': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch4.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch4-720.mp4' },
 ],
 },
 'nazariya/ch5': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch5.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch5-720.mp4' },
 ],
 },
 'nazariya/ch6': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch6.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch6-720.mp4' },
 ],
 },
 'nazariya/ch7': {
+captions: 'https://muse-edu.github.io/videos/captions/nazariya-ch7.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/nazariya-ch7-720.mp4' },
 ],
@@ -298,34 +309,40 @@ sources: [
 ],
 },
 'tarikh/ch3': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch3.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch3-720.mp4' },
 { label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch3-480.mp4' },
 ],
 },
 'tarikh/ch4': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch4.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch4-720.mp4' },
 { label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch4-480.mp4' },
 ],
 },
 'tarikh/ch5': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch5.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch5-720.mp4' },
 { label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch5-480.mp4' },
 ],
 },
 'tarikh/ch6': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch6.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch6-720.mp4' },
 ],
 },
 'tarikh/ch7': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch7.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch7-720.mp4' },
 ],
 },
 'tarikh/ch8': {
+captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch8.vtt',
 sources: [
 { label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch8b-720.mp4' },
 ],
