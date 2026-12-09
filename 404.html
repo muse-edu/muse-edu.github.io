@@ -886,7 +886,8 @@ function aiPara(seg) {
   const marks = [];
   let m;
   while ((m = numRe.exec(seg))) marks.push([m.index, m.index + m[0].length]);
-  if (marks.length >= 2) {
+  const leadLen = marks.length ? seg.slice(0, marks[0][0]).replace(/[:\s،]+$/, '').trim().length : 999;
+  if (marks.length >= 2 && leadLen <= 60) {
     const head = seg.slice(0, marks[0][0]).replace(/[:\s،]+$/, '').trim();
     const items = [];
     for (let k = 0; k < marks.length; k++) {
@@ -925,18 +926,20 @@ function aiRich(text) {
   let i = 0;
   while (i < segs.length) {
     const s0 = aiSeg(segs[i]);
-    if (s0) {
+    // a table needs >=2 columns, no lead-in text, and at least two lines that carry
+    // the same column names in the same order. anything else stays plain text.
+    if (s0 && !s0.lead && s0.pairs.length >= 2) {
       const sig = s0.pairs.map(function (x) { return x[0]; }).join('|');
       const run = [s0.pairs];
       let j = i + 1;
       while (j < segs.length) {
         const q = aiSeg(segs[j]);
-        if (!q || q.lead || q.pairs.map(function (x) { return x[0]; }).join('|') !== sig) break;
+        if (!q || q.lead || q.pairs.length !== s0.pairs.length) break;
+        if (q.pairs.map(function (x) { return x[0]; }).join('|') !== sig) break;
         run.push(q.pairs);
         j++;
       }
       if (run.length >= 2) {
-        if (s0.lead) out.push('<p>' + aiEsc(s0.lead) + '</p>');
         out.push(aiTable(run));
         i = j;
         continue;
@@ -2657,4 +2660,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-  </html>
+    </html>
