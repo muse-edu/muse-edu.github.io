@@ -534,22 +534,20 @@ function notesFor(subject, chapter) {
 
 const videos = {
     'madkhal/ch1': {
-        // درايف بيمنع تشغيل الفيديو مباشرة في <video> (MEDIA_ERR_SRC_NOT_SUPPORTED).
-        // أول ما الملفين يترفعوا على استضافة بتدعم range requests (ريبو Pages أو CDN)،
-        // امسح سطر embed وسيب sources وشغل المشغل المخصص.
-        embed: 'https://drive.google.com/file/d/1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84/preview',
         poster: 'https://drive.google.com/thumbnail?id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84&sz=w640',
         captions: '',
         sources: [
-            { label: '720p', src: 'https://drive.google.com/uc?export=download&id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84' },
-            { label: '480p', src: 'https://drive.google.com/uc?export=download&id=1ihHvMM25gYUtibKKZTsTRKg59u5C1TTW' },
+            { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch1-720.mp4' },
+            { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch1-480.mp4' },
         ],
     },
     'madkhal/ch2': {
-        embed: 'https://drive.google.com/file/d/1T5S-raYDK1j0bTL1z_TUwkWDrlxB-7x1/preview',
         poster: 'https://drive.google.com/thumbnail?id=1T5S-raYDK1j0bTL1z_TUwkWDrlxB-7x1&sz=w640',
         captions: '',
-        sources: [],
+        sources: [
+            { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch2-720.mp4' },
+            { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch2-480.mp4' },
+        ],
     },
 };
 
@@ -1051,4 +1049,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-</html>
+            </html>
