@@ -27,6 +27,7 @@
 .ls-acc-fill{display:block;height:100%;background:linear-gradient(90deg,#c8a45c,#e8dcc8)}
 .ls-acc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#c9bcac;padding:8px 0;border-top:1px solid #2a2320}
 .ls-acc-row b{color:#fff8ec;font-weight:700;font-size:14px}
+.ls-acc-note{margin:10px 0 0;font-size:11.5px;line-height:1.8;color:#8d8073}
 .ls-acc-actions{display:flex;gap:8px;margin-top:10px}
 .ls-acc-actions .ls-auth-out,.ls-acc-x{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3029;background:#221b17;color:#f4ece0;font:inherit;font-size:13px;cursor:pointer}
 .ls-acc-actions .ls-auth-out{color:#e8b4a0}
@@ -860,7 +861,9 @@ return '<div class="ls-acc-card" role="dialog" aria-modal="true" aria-label="ح�
 + '<div class="ls-acc-row"><span>فصول لسه</span><b>' + st.notStarted + '</b></div>'
 + '<div class="ls-acc-row"><span>فيديوهات متاحة</span><b>' + st.withVideo + '</b></div>'
 + '<div class="ls-acc-row"><span>فيديوهات خلصتها</span><b>' + st.videoDone + '</b></div>'
-+ '<div class="ls-acc-row"><span>فيديوهات بدأتها / لسه</span><b>' + st.videoStarted + ' / ' + st.videoLeft + '</b></div>'
++ '<div class="ls-acc-row"><span>فيديوهات بدأتها</span><b>' + st.videoStarted + '</b></div>'
++ '<div class="ls-acc-row"><span>فيديوهات لسه</span><b>' + st.videoLeft + '</b></div>'
++ '<p class="ls-acc-note">الفصول اللي لسه ملهاش فيديو مش محسوبة في الفيديوهات المتاحة، وبتظهر في «فصول لسه».</p>'
 + '<div class="ls-acc-actions"><button class="ls-auth-out" type="button" data-auth="out">خروج من الحساب</button><button class="ls-acc-x" type="button" data-auth="close">إغلاق</button></div>'
 + '</div>';
 }
