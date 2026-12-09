@@ -437,8 +437,9 @@ const brandBar = '<div class="ls-brand"><a class="ls-brand-mark" href="' + to('/
 
 function pdfButton(name, label, hint) {
     const inner = dlIcon + '<span class="ls-file-text"><span class="ls-file-label">' + label + '</span><span class="ls-file-hint">' + hint + '</span></span>';
+    const href = name && /^https?:/i.test(name) ? name : (name ? fileUrl(name) : '');
     return name
-        ? '<a class="ls-file" href="' + fileUrl(name) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+        ? '<a class="ls-file" href="' + href + '" download rel="noopener noreferrer">' + inner + '</a>'
         : '<span class="ls-file is-pending" aria-disabled="true">' + inner + '<span class="ls-file-chip">بيترفع</span></span>';
 }
 
@@ -554,4 +555,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-    </html>
+        </html>
