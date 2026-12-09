@@ -70,7 +70,7 @@ slug: 'urud',
 name: 'عروض موسيقى',
 chapters: [
 { slug: 'ch1', title: 'مقدمة علم العروض وموسيقى الشعر', from: 3, to: 9 },
-{ slug: 'ch2', title: 'الموازين الشعرية والكتابة العروضية' },
+{ slug: 'ch2', title: 'الموازين الشعرية والكتابة العروضية', from: 10, to: 19 },
 { slug: 'ch3', title: 'أوزان الشعر العربي' },
 { slug: 'ch4', title: 'دوائر البحور' },
 { slug: 'ch5', title: 'إخضاع الموازين الشعرية للموازين الموسيقية الشائعة' },
@@ -203,6 +203,12 @@ sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch1-720.mp4' },
 ],
 },
+'urud/ch2': {
+captions: 'https://muse-edu.github.io/videos/captions/urud-ch2.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch2-720.mp4' },
+],
+},
 'tarikh/ch1': {
 captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch1.vtt',
 sources: [
@@ -265,6 +271,7 @@ urud: 'https://muse-edu.github.io/files/notes-urud.pdf',
 const chapterNotes = {
 'nazariya/ch9': 'https://muse-edu.github.io/files/notes-nazariya.pdf',
 'urud/ch1': 'https://muse-edu.github.io/files/notes-urud.pdf',
+'urud/ch2': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'madkhal/ch1': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
 'madkhal/ch2': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
 'madkhal/ch3': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
@@ -293,6 +300,7 @@ const chapterBoards = {
 'nazariya/ch8': 'https://muse-edu.github.io/files/board-nazariya-ch8.pdf',
 'nazariya/ch9': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-nazariya-ch9.pdf',
 'urud/ch1': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-urud-ch1.pdf',
+'urud/ch2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch2.pdf',
 'tarikh/ch1': 'https://muse-edu.github.io/files/board-tarikh-ch1.pdf',
 'tarikh/ch2': 'https://muse-edu.github.io/files/board-tarikh-ch2.pdf',
 'tarikh/ch3': 'https://muse-edu.github.io/files/board-tarikh-ch3.pdf',
