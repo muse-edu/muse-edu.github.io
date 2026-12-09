@@ -813,6 +813,18 @@ function syncAuthUI() {
     });
 }
 
+function storageOK() {
+    try { localStorage.setItem('ls-probe', '1'); const ok = localStorage.getItem('ls-probe') === '1'; localStorage.removeItem('ls-probe'); return ok; } catch (error) { return false; }
+}
+function persistedSession() {
+    try { return Object.keys(localStorage).some((k) => k.indexOf('firebase:authUser') === 0); } catch (error) { return false; }
+}
+async function ensurePersistence(h) {
+    try {
+        await h.authMod.setPersistence(h.auth, h.authMod.browserLocalPersistence);
+        return storageOK();
+    } catch (error) { return false; }
+}
 function inAppBrowser() {
     const ua = navigator.userAgent || '';
     return /WhatsApp|FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger|Snapchat|TikTok|; wv\)/i.test(ua);
@@ -846,26 +858,17 @@ async function startSignIn() {
         try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ }
         const h = await loadFirebase();
         watchAuth();
-        const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        const mobile = touch || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-        if (mobile) {
-            try {
-                await h.authMod.signInWithRedirect(h.auth, h.provider);
-            } catch (error) {
-                showInAppHint();
-                authNote('الدخول بجوجل مش متاح من المتصفح ده. افتح الموقع في كروم أو سفاري وجرب تاني.');
-            }
-            return;
-        }
+        const kept = await ensurePersistence(h);
         try {
             await h.authMod.signInWithPopup(h.auth, h.provider);
         } catch (error) {
-            if (error && (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment' || error.code === 'auth/cancelled-popup-request')) {
+            if (error && (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment' || error.code === 'auth/cancelled-popup-request' || error.code === 'auth/web-storage-unsupported')) {
                 await h.authMod.signInWithRedirect(h.auth, h.provider);
-            } else if (!error || error.code !== 'auth/popup-closed-by-user') {
-                throw error;
+                return;
             }
+            if (!error || error.code !== 'auth/popup-closed-by-user') throw error;
         }
+        if (!kept) authNote('دخلت، بس المتصفح مانع التخزين فالدخول مش هيفضل بعد ما تقفل الصفحة. اسمح بالكوكيز للموقع وجرب تاني.');
     } catch (error) {
         authNote('الدخول مش شغال دلوقتي. جرّب تاني.');
     } finally {
@@ -966,7 +969,9 @@ function watchAuth() {
         h.authMod.onAuthStateChanged(h.auth, (user) => {
             const first = user && (!currentUser || currentUser.uid !== user.uid);
             currentUser = user;
+            if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ } }
             syncAuthUI();
+            if (user && !persistedSession()) authNote('الدخول اشتغل بس المتصفح مش بيحفظه. اسمح بالكوكيز للموقع عشان يفضل مسجّل.');
             if (first) mergeCloud(user).catch(() => { authNote('مش قادر أقرا تقدمك من السحابة.'); });
             else if (!user) render();
         });
@@ -975,11 +980,10 @@ function watchAuth() {
 
 function startAuthWarmup() {
     let seen = false;
-    try { seen = localStorage.getItem(AUTH_FLAG) === '1'; } catch (error) { /* التخزين مش متاح */ }
-    if (!seen) return;
+    try { seen = localStorage.getItem(AUTH_FLAG) === '1' || persistedSession(); } catch (error) { /* التخزين مش متاح */ }
     const run = () => { watchAuth(); };
-    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 });
-    else window.setTimeout(run, 1200);
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: seen ? 800 : 3000 });
+    else window.setTimeout(run, seen ? 300 : 1500);
 }
 
 document.addEventListener('click', (event) => {
