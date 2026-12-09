@@ -278,6 +278,22 @@ a { color: inherit; }
 .ls-frame { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:16px; background:#000; }
 
 
+
+/* chapter art */
+.ls-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ls-media .ls-play { position: absolute; inset-block-end: 10px; inset-inline-end: 12px; width: 38px; height: 38px; }
+.ls-media .ls-play svg { width: 16px; height: 16px; }
+.ls-media .ls-num { z-index: 1; }
+.ls-media .ls-media-note { z-index: 1; }
+.mp-cover { position: absolute; inset: 0 0 auto 0; aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 70% 10%, #2b211a 0%, #14100e 70%); display: flex; align-items: flex-start; justify-content: center; pointer-events: none; }
+.mp-cover .ls-art { inset: 0 0 18% 0; height: 82%; }
+.mp-cover-title { position: absolute; inset-inline: 12px; inset-block-end: 10px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; color: #f3dfb6; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.mp.has-started .mp-cover, .mp.is-playing .mp-cover { display: none; }
+.mp:fullscreen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
+.mp:fullscreen .mp-video { flex: 1; min-height: 0; aspect-ratio: auto; height: 100%; }
+.mp:-webkit-full-screen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
+.mp:-webkit-full-screen .mp-video { flex: 1; min-height: 0; aspect-ratio: auto; height: 100%; }
+.mp.is-rot { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); z-index: 99; }
 /* player */
 .ls-stage { position: relative; }
 .mp { position: relative; border-radius: 16px; overflow: hidden; background: #0b0908; border: 1px solid #2a2320; }
@@ -559,7 +575,6 @@ function notesFor(subject, chapter) {
 
 const videos = {
     'madkhal/ch1': {
-        poster: 'https://drive.google.com/thumbnail?id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch1.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch1-720.mp4' },
@@ -567,7 +582,6 @@ const videos = {
         ],
     },
     'madkhal/ch2': {
-        poster: 'https://drive.google.com/thumbnail?id=1T5S-raYDK1j0bTL1z_TUwkWDrlxB-7x1&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch2.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch2-720.mp4' },
@@ -575,7 +589,6 @@ const videos = {
         ],
     },
     'madkhal/ch3': {
-        poster: 'https://drive.google.com/thumbnail?id=1uNp-LTLdPrEbgLzCX79vbRJjxE8qW70s&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch3.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch3-720.mp4' },
@@ -583,7 +596,6 @@ const videos = {
         ],
     },
     'madkhal/ch4': {
-        poster: 'https://drive.google.com/thumbnail?id=1TaG6xJiemWFgs7M6-zwZ6HyVaH7H-n-w&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch4.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch4-720.mp4' },
@@ -591,7 +603,6 @@ const videos = {
         ],
     },
     'madkhal/ch5': {
-        poster: 'https://drive.google.com/thumbnail?id=17qVRj2OfR6t9XPVBWHJjBrK5-jzUfkY9&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch5.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch5-720.mp4' },
@@ -599,14 +610,12 @@ const videos = {
         ],
     },
     'madkhal/ch6': {
-        poster: 'https://drive.google.com/thumbnail?id=1gOfn2xsav4ar2-cdVHK2q5A_Hdf4Bw6f&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch6.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch6-720.mp4' },
         ],
     },
     'tarikh/ch1': {
-        poster: 'https://drive.google.com/thumbnail?id=1adJZpg_mS--WQSptNXOdGWa-i6B-5P52&sz=w640',
         captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/tarikh-ch1.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/tarikh-ch1-720.mp4' },
@@ -620,31 +629,31 @@ function videoFor(subject, chapter) {
 }
 
 const subjectNotes = {
-    tarikh: 'https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu',
-    manahij: 'https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh',
-    nazariya: 'https://drive.google.com/uc?export=download&id=19O1S0H6fN2FOqlRp8LUf0_FDQq7Q8A3P',
-    madkhal: 'https://drive.google.com/uc?export=download&id=1872K_I8OixywWpGiRkYeCscgA5LK6LGq',
-    arabiyya: 'https://drive.google.com/uc?export=download&id=1sGkqDGhz8PkbjbAZgyqG2Iy-_Tfjw1B1',
-    urud: 'https://drive.google.com/uc?export=download&id=1Iy3iXXl8siCHUbaCR4kcihsl6ofvzc7l',
+    tarikh: 'https://ahmed-harmonix.github.io/lessons/files/notes-tarikh.pdf',
+    manahij: 'https://ahmed-harmonix.github.io/lessons/files/notes-manahij.pdf',
+    nazariya: 'https://ahmed-harmonix.github.io/lessons/files/notes-nazariya.pdf',
+    madkhal: 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    arabiyya: 'https://ahmed-harmonix.github.io/lessons/files/notes-arabiyya.pdf',
+    urud: 'https://ahmed-harmonix.github.io/lessons/files/notes-urud.pdf',
 };
 
 const chapterNotes = {
-    'madkhal/ch1': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
-    'madkhal/ch2': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
-    'madkhal/ch3': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
-    'madkhal/ch4': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
-    'madkhal/ch5': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
-    'madkhal/ch6': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
+    'madkhal/ch1': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    'madkhal/ch2': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    'madkhal/ch3': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    'madkhal/ch4': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    'madkhal/ch5': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
+    'madkhal/ch6': 'https://ahmed-harmonix.github.io/lessons/files/notes-madkhal.pdf',
 };
 
 const chapterBoards = {
-    'madkhal/ch1': 'https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2',
-    'madkhal/ch2': 'https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP',
-    'madkhal/ch3': 'https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD',
-    'madkhal/ch4': 'https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX',
-    'madkhal/ch5': 'https://drive.google.com/uc?export=download&id=15Ybus3CvHfOQumLlUMipFWnVjSuWkluT',
-    'madkhal/ch6': 'https://drive.google.com/uc?export=download&id=1He0ZnfSKPbILQM72M6XraCJ1aCuvVoBP',
-    'tarikh/ch1': 'https://drive.google.com/uc?export=download&id=1k_gEmhLh-mzKX_gSL4GHrNS8xOaNkdzW',
+    'madkhal/ch1': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch1.pdf',
+    'madkhal/ch2': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch2.pdf',
+    'madkhal/ch3': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch3.pdf',
+    'madkhal/ch4': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch4.pdf',
+    'madkhal/ch5': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch5.pdf',
+    'madkhal/ch6': 'https://ahmed-harmonix.github.io/lessons/files/board-madkhal-ch6.pdf',
+    'tarikh/ch1': 'https://ahmed-harmonix.github.io/lessons/files/board-tarikh-ch1.pdf',
 };
 
 function boardPdfFor(subject, chapter) {
@@ -688,11 +697,72 @@ const backLink = (href, label) => '<nav class="ls-nav" aria-label="رجوع"><a 
 const page = (inner) => '<main dir="rtl" lang="ar" class="file-card"><div class="ls-page">' + inner + '</div></main>';
 const brandBar = '<div class="ls-brand"><a class="ls-brand-mark" href="' + to('/') + '" data-link>Muse</a><span class="ls-brand-tag">التربية الموسيقية</span></div>';
 
-function pdfButton(name, label, hint) {
+const chapterIndex = (subject, chapter) => subject.chapters.indexOf(chapter);
+const AP = { g: '#c8a45c', s: '#e3c489', c: '#f3e6c8', t: '#5fb3a8', r: '#e0856a', v: '#9a8be0', d: '#1b1511', b: '#8a5a3a' };
+const aFace = (x, y) => `<circle cx="${x - 4.5}" cy="${y}" r="1.7" fill="${AP.d}"/><circle cx="${x + 4.5}" cy="${y}" r="1.7" fill="${AP.d}"/><path d="M${x - 3} ${y + 4}q3 3.2 6 0" stroke="${AP.d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+const aNote = (x, y, c) => `<g fill="${c}"><ellipse cx="${x}" cy="${y}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${y})"/><rect x="${x + 3.8}" y="${y - 20}" width="2" height="19"/></g>`;
+const aHeart = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 6C-9-1-6-9 0-4 6-9 9-1 0 6Z" fill="${c}"/>`;
+const ART = {
+    drumfire: () => `<rect x="44" y="52" width="50" height="34" rx="7" fill="${AP.r}"/><ellipse cx="69" cy="52" rx="25" ry="8" fill="${AP.c}"/>${aFace(69, 68)}<path d="M48 60l10 24M90 60L80 84" stroke="${AP.s}" stroke-width="2"/><path d="M96 30l-24 18M60 28l16 20" stroke="${AP.b}" stroke-width="3.5" stroke-linecap="round"/><path d="M146 88c-18-4-20-22-6-34 0 10 6 12 10 14 2-10 8-14 10-22 12 12 16 36-14 42Z" fill="${AP.g}"/><path d="M148 88c-8-2-9-11-2-17 1 5 4 6 6 7 1-4 3-6 4-9 6 7 4 17-8 19Z" fill="${AP.c}"/><path d="M128 92l36 4M132 98l30-8" stroke="${AP.b}" stroke-width="4" stroke-linecap="round"/>`,
+    instruments: () => `<path d="M30 80L98 38" stroke="${AP.g}" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="68" r="1.8" fill="${AP.d}"/><circle cx="62" cy="61" r="1.8" fill="${AP.d}"/><circle cx="74" cy="54" r="1.8" fill="${AP.d}"/><ellipse cx="136" cy="70" rx="24" ry="19" fill="${AP.r}"/><rect x="132" y="26" width="8" height="30" rx="3" fill="${AP.b}"/><circle cx="136" cy="70" r="6" fill="${AP.d}"/>${aFace(136, 62)}<ellipse cx="82" cy="86" rx="20" ry="8" fill="${AP.t}"/><rect x="62" y="86" width="40" height="10" fill="${AP.t}"/><ellipse cx="82" cy="96" rx="20" ry="8" fill="${AP.t}"/>${aNote(172, 40, AP.s)}`,
+    pyramid: () => `<circle cx="150" cy="34" r="16" fill="${AP.g}"/><path d="M30 92L90 30l60 62Z" fill="${AP.s}"/><path d="M90 30l60 62H90Z" fill="${AP.g}"/>${aFace(90, 66)}<path d="M14 92h172" stroke="${AP.b}" stroke-width="3"/><path d="M152 92c0-26 14-28 20-22-8 4-4 14 6 14" stroke="${AP.c}" stroke-width="3" fill="none"/><path d="M158 82h18M160 74h14" stroke="${AP.c}" stroke-width="1.8"/>`,
+    ziggurat: () => `<path d="M44 92h112l-8-18H52Z" fill="${AP.b}"/><path d="M58 74h84l-8-18H66Z" fill="${AP.s}"/><path d="M72 56h56l-8-18H80Z" fill="${AP.g}"/><rect x="92" y="22" width="16" height="16" rx="2" fill="${AP.c}"/>${aFace(100, 30)}<path d="M158 40c-8 8-6 22 4 26M178 40c8 8 6 22-4 26M158 40h20" stroke="${AP.t}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M164 44v20M172 44v20" stroke="${AP.c}" stroke-width="1.4"/>`,
+    greece: () => `<path d="M34 40L100 18l66 22Z" fill="${AP.c}"/><rect x="40" y="42" width="120" height="6" fill="${AP.s}"/><g fill="${AP.c}"><rect x="48" y="50" width="14" height="40"/><rect x="76" y="50" width="14" height="40"/><rect x="110" y="50" width="14" height="40"/><rect x="138" y="50" width="14" height="40"/></g><path d="M40 92h120" stroke="${AP.s}" stroke-width="5"/><path d="M100 70c-8 6-8 16 0 20 8-4 8-14 0-20" fill="${AP.g}"/><path d="M92 72c-8-6-10-16 0-18M108 72c8-6 10-16 0-18" stroke="${AP.g}" stroke-width="2.4" fill="none"/>`,
+    coptic: () => `<path d="M62 92V56c0-24 76-24 76 0v36Z" fill="${AP.s}"/><path d="M100 12v26M90 22h20" stroke="${AP.g}" stroke-width="4" stroke-linecap="round"/><path d="M86 92V70c0-14 28-14 28 0v22Z" fill="${AP.r}"/>${aFace(100, 54)}<circle cx="38" cy="74" r="14" fill="${AP.g}"/><circle cx="38" cy="74" r="6" fill="${AP.c}"/><circle cx="162" cy="74" r="14" fill="${AP.g}"/><circle cx="162" cy="74" r="6" fill="${AP.c}"/>`,
+    castle: () => `<g fill="${AP.s}"><rect x="48" y="40" width="28" height="52"/><rect x="124" y="40" width="28" height="52"/><rect x="72" y="56" width="56" height="36"/></g><g fill="${AP.g}"><path d="M44 40l18-20 18 20Z"/><path d="M120 40l18-20 18 20Z"/></g><path d="M88 92V76c0-14 24-14 24 0v16Z" fill="${AP.b}"/>${aFace(100, 64)}<rect x="58" y="52" width="8" height="10" rx="4" fill="${AP.d}"/><rect x="134" y="52" width="8" height="10" rx="4" fill="${AP.d}"/><path d="M62 20V8l12 4-12 4" fill="${AP.r}"/>${aNote(176, 56, AP.t)}`,
+    folk: () => `<ellipse cx="86" cy="76" rx="22" ry="16" fill="${AP.r}"/><ellipse cx="86" cy="52" rx="16" ry="13" fill="${AP.r}"/><rect x="83" y="14" width="6" height="30" fill="${AP.b}"/><path d="M78 76h16M86 66v20" stroke="${AP.d}" stroke-width="1.6"/>${aFace(86, 52)}<path d="M124 90L176 34" stroke="${AP.s}" stroke-width="3" stroke-linecap="round"/>${aNote(142, 40, AP.g)}${aNote(166, 70, AP.t)}<path d="M20 90h160" stroke="${AP.b}" stroke-width="2" stroke-dasharray="3 5"/>`,
+    growth: () => `<path d="M30 92h140" stroke="${AP.b}" stroke-width="4" stroke-linecap="round"/><path d="M52 92V72" stroke="${AP.t}" stroke-width="3"/><path d="M52 74c-10 0-12-8-12-12 8 0 12 4 12 12Z" fill="${AP.t}"/><path d="M100 92V58" stroke="${AP.t}" stroke-width="3.4"/><path d="M100 64c-14 0-16-10-16-16 10 0 16 6 16 16ZM100 54c12 0 14-8 14-14-10 0-14 6-14 14Z" fill="${AP.t}"/><path d="M148 92V32" stroke="${AP.t}" stroke-width="4"/><circle cx="148" cy="26" r="16" fill="${AP.g}"/>${aFace(148, 26)}<path d="M148 62c-18 0-22-12-22-20 12 0 22 8 22 20ZM148 48c16 0 20-10 20-18-12 0-20 8-20 18Z" fill="${AP.t}"/>`,
+    blocks: () => `<rect x="70" y="18" width="60" height="20" rx="5" fill="${AP.g}"/>${aFace(100, 25)}<path d="M100 38v10M54 52h92M54 52v8M146 52v8M100 48v12" stroke="${AP.s}" stroke-width="2.4" fill="none"/><rect x="30" y="60" width="48" height="20" rx="5" fill="${AP.t}"/><rect x="76" y="60" width="48" height="20" rx="5" fill="${AP.r}"/><rect x="122" y="60" width="48" height="20" rx="5" fill="${AP.v}"/><path d="M40 88h28M86 88h28M132 88h28" stroke="${AP.c}" stroke-width="3" stroke-linecap="round"/>`,
+    books: () => `<rect x="40" y="40" width="30" height="52" rx="3" fill="${AP.t}"/><rect x="74" y="26" width="32" height="66" rx="3" fill="${AP.r}"/><rect x="110" y="46" width="28" height="46" rx="3" fill="${AP.v}"/><g fill="${AP.c}"><rect x="46" y="50" width="18" height="3"/><rect x="80" y="38" width="20" height="3"/><rect x="116" y="56" width="16" height="3"/></g>${aFace(90, 66)}<path d="M146 92l12-34 16 6-10 30Z" fill="${AP.g}"/><path d="M26 92h150" stroke="${AP.b}" stroke-width="3"/>`,
+    puzzle: () => `<path d="M50 30h30a8 8 0 1 1 16 0h14v22a8 8 0 1 0 0 16v20H50Z" fill="${AP.t}"/><path d="M110 52a8 8 0 1 1 0 16v20h36V30h-36Z" fill="${AP.g}" transform="translate(10 0)"/>${aFace(78, 62)}<path d="M126 60h24" stroke="${AP.d}" stroke-width="2" stroke-linecap="round"/>`,
+    openbook: () => `<path d="M100 36c-14-10-42-10-62-4v54c20-6 48-6 62 4Z" fill="${AP.c}"/><path d="M100 36c14-10 42-10 62-4v54c-20-6-48-6-62 4Z" fill="${AP.s}"/><path d="M100 36v54" stroke="${AP.b}" stroke-width="2"/><path d="M52 48c10-2 22-2 32 2M52 60c10-2 22-2 32 2" stroke="${AP.g}" stroke-width="2" fill="none"/>${aNote(132, 64, AP.d)}${aNote(150, 54, AP.d)}<circle cx="100" cy="20" r="6" fill="${AP.g}"/><path d="M100 8v-4M88 12l-3-3M112 12l3-3" stroke="${AP.g}" stroke-width="2" stroke-linecap="round"/>`,
+    staff: () => `<g stroke="${AP.s}" stroke-width="2"><path d="M24 40h152M24 52h152M24 64h152M24 76h152M24 88h152"/></g><path d="M52 98c-10 4-14-6-6-10 8-4 14 4 8 10-10 6-12-20 2-34 8-8 8-20 2-24-8 6-10 24-4 40" stroke="${AP.g}" stroke-width="3.4" fill="none" stroke-linecap="round"/>${aNote(98, 70, AP.r)}${aNote(128, 58, AP.t)}${aNote(158, 82, AP.v)}`,
+    stairs: () => `<path d="M30 92h30V76h30V60h30V44h30V28h20v64Z" fill="${AP.s}"/><path d="M30 92h30V76h30V60h30V44h30V28" stroke="${AP.g}" stroke-width="3" fill="none"/>${aNote(46, 82, AP.r)}${aNote(76, 66, AP.t)}${aNote(106, 50, AP.v)}${aNote(136, 34, AP.d)}<circle cx="164" cy="22" r="5" fill="${AP.g}"/>`,
+    pencil: () => `<rect x="42" y="30" width="116" height="56" rx="6" fill="${AP.c}"/><path d="M52 46h96M52 58h96M52 70h60" stroke="${AP.s}" stroke-width="2"/>${aNote(70, 52, AP.d)}${aNote(96, 64, AP.d)}<path d="M120 90l36-44 8 6-36 44-12 4Z" fill="${AP.g}"/><path d="M112 96l8-4 4 4Z" fill="${AP.d}"/><path d="M156 46l6-8 8 6-6 8Z" fill="${AP.r}"/>`,
+    interval: () => `${aNote(52, 76, AP.r)}${aNote(148, 40, AP.t)}<path d="M62 84C90 100 130 100 156 52" stroke="${AP.g}" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M156 52l-9 3 6 6Z" fill="${AP.g}"/><g stroke="${AP.s}" stroke-width="1.6"><path d="M20 30h160M20 40h160M20 50h160M20 60h160M20 70h160"/></g>`,
+    piano: () => `<rect x="24" y="44" width="152" height="46" rx="5" fill="${AP.c}"/><g stroke="${AP.b}" stroke-width="1.4"><path d="M44 44v46M64 44v46M84 44v46M104 44v46M124 44v46M144 44v46M164 44v46"/></g><g fill="${AP.d}"><rect x="38" y="44" width="12" height="28" rx="2"/><rect x="58" y="44" width="12" height="28" rx="2"/><rect x="98" y="44" width="12" height="28" rx="2"/><rect x="118" y="44" width="12" height="28" rx="2"/><rect x="138" y="44" width="12" height="28" rx="2"/></g><path d="M54 36v-8h50v8" stroke="${AP.g}" stroke-width="3" fill="none"/><path d="M80 28v-8" stroke="${AP.g}" stroke-width="3"/><circle cx="104" cy="30" r="0" fill="none"/><rect x="62" y="74" width="20" height="16" rx="3" fill="${AP.r}" opacity=".85"/><rect x="102" y="74" width="20" height="16" rx="3" fill="${AP.r}" opacity=".85"/>`,
+    chord: () => `<ellipse cx="100" cy="76" rx="14" ry="10" fill="${AP.r}" transform="rotate(-18 100 76)"/><ellipse cx="100" cy="56" rx="14" ry="10" fill="${AP.t}" transform="rotate(-18 100 56)"/><ellipse cx="100" cy="36" rx="14" ry="10" fill="${AP.v}" transform="rotate(-18 100 36)"/><rect x="112" y="10" width="4" height="64" fill="${AP.c}"/><path d="M60 36h-28M60 56h-28M60 76h-28M140 36h28M140 56h28M140 76h28" stroke="${AP.s}" stroke-width="2" stroke-linecap="round"/>${aHeart(160, 22, 1.2, AP.g)}`,
+    repeat: () => `<rect x="62" y="22" width="10" height="68" fill="${AP.g}"/><rect x="78" y="22" width="4" height="68" fill="${AP.s}"/><circle cx="94" cy="48" r="5.5" fill="${AP.c}"/><circle cx="94" cy="64" r="5.5" fill="${AP.c}"/><path d="M120 76c0 16 36 16 36 0V50" stroke="${AP.t}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 54l10-14 10 14Z" fill="${AP.t}"/>`,
+    metronome: () => `<path d="M72 92l14-70h28l14 70Z" fill="${AP.g}"/><path d="M100 82L120 28" stroke="${AP.d}" stroke-width="3" stroke-linecap="round"/><rect x="112" y="40" width="14" height="9" rx="2" fill="${AP.r}" transform="rotate(20 119 44)"/>${aFace(98, 62)}<rect x="64" y="90" width="72" height="8" rx="3" fill="${AP.b}"/><path d="M40 40c-8 8-8 20 0 28M30 34c-12 12-12 28 0 40M160 40c8 8 8 20 0 28M170 34c12 12 12 28 0 40" stroke="${AP.s}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    target: () => `<circle cx="96" cy="56" r="40" fill="${AP.c}"/><circle cx="96" cy="56" r="30" fill="${AP.r}"/><circle cx="96" cy="56" r="20" fill="${AP.c}"/><circle cx="96" cy="56" r="10" fill="${AP.g}"/><path d="M96 56L152 20" stroke="${AP.b}" stroke-width="3.4" stroke-linecap="round"/><path d="M150 30l6-12 10 4-4 12ZM142 16l-6 2" fill="${AP.t}"/><path d="M162 80l6 6 12-14" stroke="${AP.t}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    campus: () => `<path d="M40 44L100 18l60 26Z" fill="${AP.g}"/><rect x="48" y="46" width="104" height="44" fill="${AP.s}"/><g fill="${AP.c}"><rect x="58" y="50" width="10" height="36"/><rect x="82" y="50" width="10" height="36"/><rect x="108" y="50" width="10" height="36"/><rect x="132" y="50" width="10" height="36"/></g><path d="M40 92h120" stroke="${AP.b}" stroke-width="5"/><path d="M78 20l22-10 22 10-22 10Z" fill="${AP.d}"/><path d="M90 24v8c6 4 14 4 20 0v-8" fill="${AP.v}"/><path d="M122 20v14" stroke="${AP.g}" stroke-width="2"/>`,
+    student: () => `<circle cx="84" cy="40" r="17" fill="${AP.c}"/>${aFace(84, 40)}<path d="M66 36c2-14 30-14 36 0-8-6-26-6-36 0Z" fill="${AP.b}"/><path d="M62 92c0-20 10-30 22-30s22 10 22 30Z" fill="${AP.t}"/><rect x="92" y="66" width="30" height="22" rx="3" fill="${AP.r}"/><path d="M92 70l15 4 15-4" stroke="${AP.c}" stroke-width="2" fill="none"/><circle cx="150" cy="30" r="12" fill="${AP.g}"/><path d="M146 44h8M147 48h6" stroke="${AP.s}" stroke-width="2.4" stroke-linecap="round"/><path d="M150 12v-4M138 16l-3-3M162 16l3-3" stroke="${AP.g}" stroke-width="2" stroke-linecap="round"/>`,
+    teacher: () => `<rect x="20" y="20" width="96" height="56" rx="5" fill="${AP.t}" stroke="${AP.b}" stroke-width="4"/><path d="M32 36h50M32 48h66M32 60h40" stroke="${AP.c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="152" cy="42" r="17" fill="${AP.c}"/>${aFace(152, 42)}<path d="M135 38c2-14 32-14 34 0-8-5-26-5-34 0Z" fill="${AP.b}"/><path d="M130 94c0-22 10-32 22-32s22 10 22 32Z" fill="${AP.r}"/><path d="M130 72L112 56" stroke="${AP.c}" stroke-width="4" stroke-linecap="round"/>`,
+    heartteacher: () => `<circle cx="84" cy="44" r="19" fill="${AP.c}"/>${aFace(84, 44)}<path d="M64 40c2-16 36-16 40 0-10-6-30-6-40 0Z" fill="${AP.b}"/><path d="M58 94c0-24 12-34 26-34s26 10 26 34Z" fill="${AP.v}"/>${aHeart(140, 38, 2.6, AP.r)}${aHeart(166, 62, 1.5, AP.g)}${aHeart(128, 70, 1.1, AP.s)}<path d="M110 70c10 2 14-2 18-6" stroke="${AP.c}" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+    trophy: () => `<path d="M72 24h56v22c0 16-12 26-28 26S72 62 72 46Z" fill="${AP.g}"/><path d="M72 32H52c0 16 8 24 22 24M128 32h20c0 16-8 24-22 24" stroke="${AP.g}" stroke-width="4" fill="none"/><rect x="94" y="72" width="12" height="12" fill="${AP.s}"/><rect x="76" y="84" width="48" height="10" rx="3" fill="${AP.b}"/>${aFace(100, 46)}<path d="M40 30l4 8 8 2-8 2-4 8-4-8-8-2 8-2ZM160 22l3 6 6 2-6 2-3 6-3-6-6-2 6-2Z" fill="${AP.s}"/>`,
+    shelter: () => `<path d="M40 56L100 18l60 38Z" fill="${AP.r}"/><rect x="52" y="54" width="96" height="38" fill="${AP.s}"/><rect x="88" y="66" width="24" height="26" rx="12" fill="${AP.b}"/><rect x="60" y="64" width="18" height="16" rx="2" fill="${AP.c}"/><rect x="122" y="64" width="18" height="16" rx="2" fill="${AP.c}"/>${aHeart(100, 40, 1.8, AP.c)}<circle cx="34" cy="84" r="8" fill="${AP.c}"/><path d="M24 98c0-10 4-14 10-14s10 4 10 14Z" fill="${AP.t}"/><circle cx="166" cy="84" r="8" fill="${AP.c}"/><path d="M156 98c0-10 4-14 10-14s10 4 10 14Z" fill="${AP.v}"/>`,
+    accidental: () => `<path d="M64 20v62c0 8 20-4 22-16 2-14-18-12-22-2" stroke="${AP.r}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M122 18v66M122 56c14-10 24-2 22 10-2 12-14 14-22 8" stroke="${AP.t}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M110 58l24-16" stroke="${AP.g}" stroke-width="4" stroke-linecap="round"/><g stroke="${AP.s}" stroke-width="1.4"><path d="M24 40h152M24 52h152M24 64h152M24 76h152"/></g>`,
+    oud: () => `<path d="M60 76c-8-20 10-34 28-34s40 16 36 34c-4 16-24 24-36 22-16-2-24-8-28-22Z" fill="${AP.r}" transform="rotate(-18 92 70)"/><circle cx="92" cy="68" r="9" fill="${AP.d}"/><path d="M108 56L168 24" stroke="${AP.b}" stroke-width="8" stroke-linecap="round"/><path d="M168 24l10-6 4 8-10 6Z" fill="${AP.g}"/><path d="M78 62l50-24M82 72l50-24" stroke="${AP.c}" stroke-width="1.4"/><path d="M40 28c-6 4-6 12 0 16M30 22c-12 8-12 24 0 32" stroke="${AP.s}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    quarters: () => `<circle cx="100" cy="56" r="38" fill="${AP.c}"/><path d="M100 56V18a38 38 0 0 1 38 38Z" fill="${AP.g}"/><path d="M100 56h38a38 38 0 0 1-38 38Z" fill="${AP.t}"/><path d="M100 56v38a38 38 0 0 1-38-38Z" fill="${AP.r}"/><path d="M100 56H62a38 38 0 0 1 38-38Z" fill="${AP.v}"/><circle cx="100" cy="56" r="9" fill="${AP.d}"/>${aFace(100, 55)}<path d="M100 14v84M58 56h84" stroke="${AP.d}" stroke-width="1.6" opacity=".45"/>`,
+    beads: () => `<path d="M24 66c40 20 112 20 152 0" stroke="${AP.b}" stroke-width="3" fill="none"/><circle cx="52" cy="76" r="11" fill="${AP.r}"/><circle cx="84" cy="82" r="11" fill="${AP.t}"/><circle cx="116" cy="82" r="11" fill="${AP.v}"/><circle cx="148" cy="76" r="11" fill="${AP.g}"/><path d="M48 52v-8h104v8" stroke="${AP.s}" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M100 44v-12" stroke="${AP.s}" stroke-width="3"/>${aNote(100, 28, AP.c)}`,
+    maqam: () => `<path d="M52 94V52c0-40 96-40 96 0v42Z" fill="${AP.s}"/><path d="M68 94V56c0-28 64-28 64 0v38Z" fill="${AP.d}"/><path d="M100 14c-6 4-6 12 0 16 4-2 6-6 6-8-4 2-8 0-6-8Z" fill="${AP.g}"/>${aNote(88, 74, AP.g)}${aNote(112, 62, AP.t)}<circle cx="100" cy="46" r="2.2" fill="${AP.c}"/><path d="M36 94h128" stroke="${AP.b}" stroke-width="4"/>`,
+    ney: () => `<path d="M40 92L142 22" stroke="${AP.g}" stroke-width="9" stroke-linecap="round"/><g fill="${AP.d}"><circle cx="62" cy="77" r="2.4"/><circle cx="76" cy="68" r="2.4"/><circle cx="90" cy="58" r="2.4"/><circle cx="104" cy="49" r="2.4"/></g><path d="M148 18l8-4" stroke="${AP.s}" stroke-width="5" stroke-linecap="round"/><path d="M164 60c-14 0-14 30 2 30 8 0 12-8 12-16-6 6-16 4-14-14Z" fill="${AP.s}"/><path d="M166 56v-6M166 92v6" stroke="${AP.s}" stroke-width="2.4"/>${aNote(136, 82, AP.t)}`,
+    darbuka: () => `<path d="M62 28h76c0 18-14 22-14 40 0 12 12 12 14 24H62c2-12 14-12 14-24 0-18-14-22-14-40Z" fill="${AP.g}"/><ellipse cx="100" cy="28" rx="38" ry="8" fill="${AP.c}"/>${aFace(100, 52)}<path d="M72 84h56" stroke="${AP.b}" stroke-width="4"/><path d="M24 36l22 14M30 56l18 4" stroke="${AP.r}" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="34" r="14" fill="none" stroke="${AP.t}" stroke-width="5"/><circle cx="160" cy="34" r="3" fill="${AP.t}"/><circle cx="150" cy="34" r="2.4" fill="${AP.s}"/><circle cx="170" cy="34" r="2.4" fill="${AP.s}"/>`,
+    scroll: () => `<path d="M48 28h92v58c0 8-10 10-10 0V40H58c-10 0-10-12-10-12Z" fill="${AP.c}"/><path d="M48 28c-10 0-10 12 0 12h10" fill="${AP.s}"/><path d="M66 50h54M66 62h54M66 74h38" stroke="${AP.g}" stroke-width="3" stroke-linecap="round"/><path d="M130 100L170 22c4 2 8 2 10 0-2 8-8 14-14 18l-16 52Z" fill="${AP.r}"/><path d="M130 100l-4 8 10-4Z" fill="${AP.d}"/>`,
+    syllables: () => `<rect x="30" y="26" width="52" height="16" rx="8" fill="${AP.g}"/><circle cx="102" cy="34" r="8" fill="${AP.t}"/><rect x="122" y="26" width="52" height="16" rx="8" fill="${AP.g}"/><circle cx="52" cy="62" r="8" fill="${AP.t}"/><rect x="70" y="54" width="52" height="16" rx="8" fill="${AP.g}"/><circle cx="142" cy="62" r="8" fill="${AP.t}"/><circle cx="166" cy="62" r="8" fill="${AP.t}"/><rect x="30" y="82" width="52" height="14" rx="7" fill="${AP.r}"/><rect x="92" y="82" width="52" height="14" rx="7" fill="${AP.r}"/><circle cx="162" cy="89" r="7" fill="${AP.v}"/>`,
+    sea: () => `<path d="M0 74c16-12 28-12 44 0s28 12 44 0 28-12 44 0 28 12 44 0 20-8 24-8v54H0Z" fill="${AP.t}"/><path d="M0 88c16-10 28-10 44 0s28 10 44 0 28-10 44 0 28 10 44 0 20-6 24-6v30H0Z" fill="${AP.v}" opacity=".7"/><path d="M70 66h50l-10 14H80Z" fill="${AP.b}"/><path d="M96 66V22l34 38Z" fill="${AP.c}"/><path d="M92 66V32l-24 34Z" fill="${AP.s}"/><circle cx="156" cy="26" r="12" fill="${AP.g}"/>`,
+    circles: () => `<circle cx="100" cy="56" r="42" fill="none" stroke="${AP.s}" stroke-width="3"/><circle cx="100" cy="56" r="28" fill="none" stroke="${AP.g}" stroke-width="3"/><circle cx="100" cy="56" r="14" fill="${AP.r}"/>${aFace(100, 55)}<g fill="${AP.t}"><circle cx="100" cy="14" r="5"/><circle cx="142" cy="56" r="5"/><circle cx="100" cy="98" r="5"/><circle cx="58" cy="56" r="5"/></g><g fill="${AP.c}"><circle cx="130" cy="36" r="4"/><circle cx="70" cy="76" r="4"/><circle cx="130" cy="76" r="4"/><circle cx="70" cy="36" r="4"/></g>`,
+    bridge: () => `<rect x="22" y="36" width="56" height="42" rx="8" fill="${AP.c}"/><path d="M34 50h32M34 60h32M34 70h20" stroke="${AP.g}" stroke-width="3" stroke-linecap="round"/><rect x="122" y="36" width="56" height="42" rx="8" fill="${AP.t}"/><g stroke="${AP.c}" stroke-width="2"><path d="M130 48h40M130 56h40M130 64h40"/></g>${aNote(150, 64, AP.d)}<path d="M84 56h28" stroke="${AP.g}" stroke-width="4" stroke-linecap="round"/><path d="M112 46l12 10-12 10Z" fill="${AP.g}"/><path d="M84 46l-12 10 12 10Z" fill="${AP.g}"/>`,
+};
+const ART_MAP = {
+    'tarikh/ch1': 'drumfire', 'tarikh/ch2': 'instruments', 'tarikh/ch3': 'pyramid', 'tarikh/ch4': 'ziggurat', 'tarikh/ch5': 'greece', 'tarikh/ch6': 'coptic', 'tarikh/ch7': 'castle', 'tarikh/ch8': 'folk',
+    'manahij/ch1': 'growth', 'manahij/ch2': 'blocks', 'manahij/ch3': 'books', 'manahij/ch4': 'puzzle',
+    'nazariya/ch1': 'openbook', 'nazariya/ch2': 'staff', 'nazariya/ch3': 'stairs', 'nazariya/ch4': 'pencil', 'nazariya/ch5': 'interval', 'nazariya/ch6': 'piano', 'nazariya/ch7': 'chord', 'nazariya/ch8': 'repeat', 'nazariya/ch9': 'metronome', 'nazariya/ch10': 'target',
+    'madkhal/ch1': 'campus', 'madkhal/ch2': 'student', 'madkhal/ch3': 'teacher', 'madkhal/ch4': 'heartteacher', 'madkhal/ch5': 'trophy', 'madkhal/ch6': 'shelter',
+    'arabiyya/ch1': 'accidental', 'arabiyya/ch2': 'oud', 'arabiyya/ch3': 'quarters', 'arabiyya/ch4': 'beads', 'arabiyya/ch5': 'maqam', 'arabiyya/ch6': 'ney', 'arabiyya/ch7': 'darbuka',
+    'urud/ch1': 'scroll', 'urud/ch2': 'syllables', 'urud/ch3': 'sea', 'urud/ch4': 'circles', 'urud/ch5': 'bridge',
+};
+function artFor(subject, chapter) {
+    const make = ART[ART_MAP[subject + '/' + chapter]];
+    if (!make) return '';
+    return '<svg class="ls-art" viewBox="0 0 200 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="100" cy="56" r="52" fill="rgba(200,164,92,0.08)"/>' + make() + '</svg>';
+}
+
+function pdfButton(name, label, hint, saveAs) {
     const inner = dlIcon + '<span class="ls-file-text"><span class="ls-file-label">' + label + '</span><span class="ls-file-hint">' + hint + '</span></span>';
     const href = name && /^https?:/i.test(name) ? name : (name ? fileUrl(name) : '');
     return name
-        ? '<a class="ls-file" href="' + href + '" download rel="noopener noreferrer">' + inner + '</a>'
+        ? '<a class="ls-file" href="' + href + '" download="' + esc(saveAs || '') + '" rel="noopener">' + inner + '</a>'
         : '<span class="ls-file is-pending" aria-disabled="true">' + inner + '<span class="ls-file-chip">بيترفع</span></span>';
 }
 
@@ -702,7 +772,7 @@ function cardHtml(subject, chapter, index) {
     const pages = chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0;
     const meta = (pages ? pages + ' صفحات' : 'فصل') + (chapter.from ? ' · ص ' + chapter.from + '–' + chapter.to : '');
     return '<a class="ls-card" href="' + to('/chapter/' + subject.slug + '/' + chapter.slug) + '" data-link>'
-        + '<span class="ls-media"><span class="ls-num">' + (index + 1) + '</span>' + playIcon
+        + '<span class="ls-media">' + artFor(subject.slug, chapter.slug) + '<span class="ls-num">' + (index + 1) + '</span>' + playIcon
         + '<span class="ls-media-note">' + (ready ? 'الفيديو جاهز' : 'الفيديو بيتجهز') + '</span></span>'
         + '<span class="ls-body"><span class="ls-title">' + esc(chapter.title) + '</span><span class="ls-meta">' + meta + '</span>'
         + (progress > 0 ? '<span class="ls-track"><span class="ls-fill" style="width:' + progress + '%"></span></span><span class="ls-progress-text">' + progress + '%</span>' : '')
@@ -733,13 +803,13 @@ function subjectView(subject) {
 
 function chapterView(subject, chapter) {
     const video = videoFor(subject.slug, chapter.slug);
-    const stage = playerHtml(video, subject.slug + '/' + chapter.slug);
+    const stage = playerHtml(video, subject.slug + '/' + chapter.slug, '<div class="mp-cover" aria-hidden="true">' + artFor(subject.slug, chapter.slug) + '<span class="mp-cover-title">' + esc(chapter.title) + '</span></div>');
     return brandBar + header(chapter.title, subject.name)
         + backLink(to('/subject/' + subject.slug), 'كل الفصول')
         + '<div class="ls-stage">' + stage + '</div>'
         + '<div class="ls-files">'
-        + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل التلخيص', 'PDF · ملخص المادة')
-        + pdfButton(boardPdfFor(subject.slug, chapter.slug), 'تحميل صفحات السبورة', 'PDF · سبورة الفصل')
+        + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل التلخيص', 'PDF · ملخص المادة', 'ملخص ' + subject.name + '.pdf')
+        + pdfButton(boardPdfFor(subject.slug, chapter.slug), 'تحميل صفحات السبورة', 'PDF · سبورة الفصل', 'سبورة ' + subject.name + ' - فصل ' + (chapterIndex(subject, chapter) + 1) + '.pdf')
         + '</div>'
         + closing;
 }
@@ -783,7 +853,7 @@ function pendingHtml() {
     return '<div class="ls-pending" role="status">' + playIcon + '<span class="ls-pending-title">الفيديو بيتجهز</span><span class="ls-pending-note">هيتحط هنا أول ما يخلص.</span></div>';
 }
 
-function playerHtml(video, key) {
+function playerHtml(video, key, cover) {
     if (!video) return pendingHtml();
     if (typeof video === 'string') {
         return video.indexOf('http') === 0
@@ -803,6 +873,7 @@ function playerHtml(video, key) {
         + (video.captions ? '<track kind="captions" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" default />' : '')
         + '</video>'
         + '<div class="mp-cues" aria-live="off"></div>'
+        + (cover || '')
         + '<div class="mp-spin" aria-hidden="true"></div>'
         + '<div class="mp-badge" aria-hidden="true">×2</div>'
         + '<button class="mp-big" type="button" aria-label="تشغيل الفيديو">' + MP_ICON.play + '</button>'
@@ -894,7 +965,7 @@ function bindPlayer() {
 
     function pickQuality() {
         const conn = navigator.connection || {};
-        const slow = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
+        const slow = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 2.5);
         return slow && list.length > 1 ? list.length - 1 : 0;
     }
 
@@ -903,15 +974,39 @@ function bindPlayer() {
         else video.pause();
     }
 
+    function lockLandscape() {
+        const o = screen.orientation;
+        if (o && o.lock) {
+            o.lock('landscape').catch(() => {
+                if (window.innerHeight > window.innerWidth) box.classList.add('is-rot');
+            });
+        } else if (window.innerHeight > window.innerWidth) {
+            box.classList.add('is-rot');
+        }
+    }
+
+    function unlockLandscape() {
+        box.classList.remove('is-rot');
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (error) { /* مش مدعوم */ }
+    }
+
     function toggleFullscreen() {
         if (document.fullscreenElement || document.webkitFullscreenElement) {
             (document.exitFullscreen || document.webkitExitFullscreen).call(document);
             return;
         }
-        if (box.requestFullscreen) box.requestFullscreen().catch(() => { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); });
-        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        if (box.requestFullscreen) {
+            box.requestFullscreen().then(lockLandscape).catch(() => { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); });
+        } else if (box.webkitRequestFullscreen) {
+            box.webkitRequestFullscreen();
+            lockLandscape();
+        } else if (video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen();
+        }
     }
+
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) unlockLandscape(); });
+    document.addEventListener('webkitfullscreenchange', () => { if (!document.webkitFullscreenElement) unlockLandscape(); });
 
     function closeMenus(except) {
         [[speedMenu, speedBtn], [qualMenu, qualBtn]].forEach((pair) => {
@@ -922,7 +1017,7 @@ function bindPlayer() {
     }
 
     video.addEventListener('play', () => {
-        box.classList.add('is-playing');
+        box.classList.add('is-playing', 'has-started');
         toggle.innerHTML = MP_ICON.pause;
         toggle.setAttribute('aria-label', 'إيقاف مؤقت');
     });
