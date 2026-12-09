@@ -65,4 +65,5 @@ jobs:
             exit 0
           fi
           git commit -m "Sync lesson videos from Drive"
+          git pull --rebase --autostash origin main
           git push
