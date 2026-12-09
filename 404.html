@@ -81,6 +81,16 @@
 .ai-in{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #3a3029;background:#14100e;color:#f4ece0;font:inherit;font-size:13px}
 .ai-send{padding:0 14px;border-radius:12px;border:1px solid rgba(200,164,92,.4);background:rgba(200,164,92,.18);color:#e3c489;font:inherit;font-size:12.5px;cursor:pointer}
 .ai-note{margin:0;padding:2px 14px 12px;font-size:10.5px;color:#8d8073;text-align:center}
+.ai-clear{background:none;border:1px solid #3a3029;border-radius:999px;color:#a2937f;font:inherit;font-size:10.5px;padding:3px 9px;cursor:pointer;margin-inline-start:auto;margin-inline-end:6px;line-height:1.4}
+@media(max-width:759px){.ai-in{font-size:16px}.ai-sheet{max-height:86vh}}
+.ai-rich{white-space:normal}
+.ai-rich p{margin:0 0 5px}
+.ai-rich p:last-child{margin-bottom:0}
+.ai-tbl{width:100%;border-collapse:collapse;margin:5px 0 7px;font-size:11px;line-height:1.5}
+.ai-tbl th,.ai-tbl td{border:1px solid rgba(200,164,92,.28);padding:4px 6px;text-align:start;vertical-align:top}
+.ai-tbl th{background:rgba(200,164,92,.13);color:#ecd9b0;font-weight:700;white-space:nowrap}
+.ai-list{margin:4px 0 6px;padding-inline-start:17px}
+.ai-list li{margin:0 0 3px}
 @media(min-width:760px){.ai-sheet{inset-inline-start:20px;inset-inline-end:auto;width:400px;bottom:calc(88px + env(safe-area-inset-bottom))}.ai-fab{inset-inline-start:20px}}
 .ai-ava{display:none}
 .ai-sub{display:none}
@@ -560,11 +570,11 @@ function arAsk(key, q) {
   if (top.cov < 0.45 || top.score < 2.2) {
     return { ok: false, text: 'السؤال ده برة الفصل شوية، ومش لاقيه في الملخص. بس أقرب حاجة ليه في الفصل: «' + top.doc.u.s + '» — تحب أسألك عنها؟' };
   }
-  const parts = ['الملخص بيقول في قسم «' + top.doc.u.s + '»:\n' + arClip(top.doc.u.a, 240)];
+  const parts = [arClip(top.doc.u.a, 420)];
   const second = scored[1];
   if (second && second.cov >= 0.4 && second.score >= top.score * 0.7 && second.doc.u.s !== top.doc.u.s
       && second.doc.u.a !== top.doc.u.a) {
-    parts.push('وكمان قسم «' + second.doc.u.s + '»:\n' + arClip(second.doc.u.a, 200));
+    parts.push(arClip(second.doc.u.a, 240));
   }
   return { ok: true, src: top.doc.u.s, text: parts.join('\n\n') };
 }
@@ -611,6 +621,7 @@ function assistPanel(key) {
     + '<div class="ai-head">'
     + '<span class="ai-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.8 4.8 4.8 1.8-4.8 1.8L12 16.4l-1.8-4.8L5.4 9.8l4.8-1.8z"/><path d="M18.4 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg></span>'
     + '<div class="ai-htxt"><span class="ai-title">مساعد الفصل</span><span class="ai-sub" id="aiSub"></span></div>'
+    + '<button class="ai-clear" id="aiClear" type="button" aria-label="مسح المحادثة">تفريغ</button>'
     + '<button class="ai-x" id="aiClose" type="button" aria-label="إغلاق">×</button></div>'
     + '<p class="ai-top">بيجاوب من ملخص الفصل ده</p>'
     + '<div class="ai-log" id="aiLog" aria-live="polite"></div>'
@@ -621,14 +632,103 @@ function assistPanel(key) {
     + '</div>';
 }
 
-function aiPush(who, text) {
+function aiEsc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function aiPairs(seg) {
+  const bits = seg.split(/\s*[،,]\s*/).filter(Boolean);
+  if (bits.length < 2) return null;
+  const out = [];
+  for (let i = 0; i < bits.length; i++) {
+    const m = bits[i].match(/^([^:：]{1,30})[:：]\s*(.+)$/);
+    if (!m) return null;
+    out.push([m[1].trim(), m[2].trim()]);
+  }
+  return out;
+}
+
+function aiTable(rows) {
+  const head = rows[0].map(function (p) { return p[0]; });
+  let h = '<table class="ai-tbl"><thead><tr>';
+  head.forEach(function (x) { h += '<th>' + aiEsc(x) + '</th>'; });
+  h += '</tr></thead><tbody>';
+  rows.forEach(function (r) {
+    h += '<tr>';
+    r.forEach(function (p) { h += '<td>' + aiEsc(p[1]) + '</td>'; });
+    h += '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+function aiPara(seg) {
+  const numRe = /(?:^|\s)([0-9]{1,2}|[٠-٩]{1,2})\s*[\)\-]\s*/g;
+  const marks = [];
+  let m;
+  while ((m = numRe.exec(seg))) marks.push([m.index, m.index + m[0].length]);
+  if (marks.length >= 2) {
+    const head = seg.slice(0, marks[0][0]).replace(/[:\s،]+$/, '').trim();
+    const items = [];
+    for (let k = 0; k < marks.length; k++) {
+      const end = k + 1 < marks.length ? marks[k + 1][0] : seg.length;
+      items.push(seg.slice(marks[k][1], end).trim().replace(/[،؛]$/, ''));
+    }
+    return (head ? '<p>' + aiEsc(head) + '</p>' : '') + '<ol class="ai-list">' +
+      items.map(function (t) { return '<li>' + aiEsc(t) + '</li>'; }).join('') + '</ol>';
+  }
+  if (/^[-•]\s+/.test(seg)) {
+    const items = seg.split(/\s*[-•]\s+/).filter(Boolean);
+    if (items.length >= 2) {
+      return '<ul class="ai-list">' + items.map(function (t) { return '<li>' + aiEsc(t) + '</li>'; }).join('') + '</ul>';
+    }
+  }
+  return '<p>' + aiEsc(seg) + '</p>';
+}
+
+function aiRich(text) {
+  const src = String(text || '').replace(/\r/g, '');
+  const segs = src.split(/[؛;\n]+\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+  const out = [];
+  let i = 0;
+  while (i < segs.length) {
+    const p = aiPairs(segs[i]);
+    if (p) {
+      const sig = p.map(function (x) { return x[0]; }).join('|');
+      const run = [p];
+      let j = i + 1;
+      while (j < segs.length) {
+        const q = aiPairs(segs[j]);
+        if (!q || q.map(function (x) { return x[0]; }).join('|') !== sig) break;
+        run.push(q);
+        j++;
+      }
+      if (run.length >= 2) { out.push(aiTable(run)); i = j; continue; }
+    }
+    out.push(aiPara(segs[i]));
+    i++;
+  }
+  return out.join('');
+}
+
+function aiRichInto(el, text) {
+  if (!el) return;
+  const html = aiRich(text);
+  if (html.indexOf('<table') < 0 && html.indexOf('<ol') < 0 && html.indexOf('<ul') < 0) {
+    el.textContent = text;
+    return;
+  }
+  el.innerHTML = html;
+}
+
+function aiPush(who, text, silent) {
   const log = document.getElementById('aiLog');
   if (!log) return;
   const el = document.createElement('div');
   el.className = 'ai-msg ' + (who === 'me' ? 'ai-me' : 'ai-bot');
   const body = document.createElement('span');
   body.className = 'ai-txt';
-  body.textContent = text;
+  body.className = 'ai-txt ai-rich';
+  aiRichInto(body, text);
   el.appendChild(body);
   const t = document.createElement('span');
   t.className = 'ai-time';
@@ -637,7 +737,13 @@ function aiPush(who, text) {
   el.appendChild(t);
   log.appendChild(el);
   log.scrollTop = log.scrollHeight;
+  if (!silent && text && text !== AI_LOADING && text !== AI_FAIL) {
+    const sheet = document.getElementById('aiSheet');
+    if (sheet) aiChatSave(sheet.getAttribute('data-key'), who === 'me' ? 'me' : 'bot', text);
+  }
 }
+
+function aiPushRaw(who, text) { aiPush(who, text, true); }
 
 function aiPaintChips(key) {
   const box = document.getElementById('aiChips');
@@ -792,6 +898,41 @@ function aiSend(q) {
   });
 }
 
+function aiChatKey(key) {
+  return 'muse-chat|' + (((typeof currentUser !== 'undefined') && currentUser && currentUser.uid) || 'guest') + '|' + key;
+}
+
+function aiChatLoad(key) {
+  try {
+    const raw = localStorage.getItem(aiChatKey(key));
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function aiChatSave(key, who, text) {
+  try {
+    const arr = aiChatLoad(key);
+    arr.push({ w: who, t: text });
+    while (arr.length > 40) arr.shift();
+    localStorage.setItem(aiChatKey(key), JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function aiChatClear(key) {
+  try { localStorage.removeItem(aiChatKey(key)); } catch (e) {}
+}
+
+function aiPaintSaved(key) {
+  const log = document.getElementById('aiLog');
+  if (!log) return false;
+  const arr = aiChatLoad(key);
+  if (!arr.length) return false;
+  log.innerHTML = '';
+  arr.forEach(function (m) { aiPushRaw(m.w, m.t); });
+  return true;
+}
+
 function bindAssist() {
   const sheet = document.getElementById('aiSheet');
   if (!sheet) return;
@@ -801,6 +942,42 @@ function bindAssist() {
   const form = document.getElementById('aiForm');
   const input = document.getElementById('aiInput');
   const log = document.getElementById('aiLog');
+  const clear = document.getElementById('aiClear');
+
+  const keepScroll = function () {
+    const y = window.scrollY || window.pageYOffset || 0;
+    window.setTimeout(function () { window.scrollTo(0, y); }, 60);
+  };
+
+  if (input) {
+    input.addEventListener('focus', keepScroll);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+    });
+  }
+
+  ['click', 'pointerdown', 'touchstart'].forEach(function (ev) {
+    sheet.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+  });
+
+  const openSheet = function () {
+    if (log && !log.childNodes.length) {
+      if (aiPaintSaved(key)) { aiPaintChips(key); return; }
+      aiPush('bot', AI_LOADING);
+      aiLoad(key).then(function (ok) {
+        if (!log) return;
+        log.innerHTML = '';
+        if (!ok && AI_STATE[key] === 'error') { aiPush('bot', AI_FAIL); return; }
+        aiPush('bot', AI_GREETING);
+        aiPaintChips(key);
+      });
+    }
+  };
+
   if (fab) fab.addEventListener('click', function () {
     sheet.hidden = !sheet.hidden;
     if (sheet.hidden) return;
@@ -810,21 +987,24 @@ function bindAssist() {
       const nm = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
       if (nm) sub.textContent = nm.length > 64 ? nm.slice(0, 62).replace(/\s\S*$/, '') + '…' : nm;
     }
-    if (log && !log.childNodes.length) {
-      aiPush('bot', AI_LOADING);
-      aiLoad(key).then(function (ok) {
-        if (!log) return;
-        log.innerHTML = '';
-        if (!ok) { aiPush('bot', AI_FAIL); return; }
-        aiPush('bot', AI_GREETING);
-        aiPaintChips(key);
-      });
-    }
+    openSheet();
     if (input) setTimeout(function () { input.focus(); }, 80);
   });
+
   if (close) close.addEventListener('click', function () { sheet.hidden = true; });
+
+  if (clear) clear.addEventListener('click', function (e) {
+    e.preventDefault();
+    aiChatClear(key);
+    AI_HIST[key] = [];
+    if (log) log.innerHTML = '';
+    aiPush('bot', AI_GREETING);
+    aiPaintChips(key);
+  });
+
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
+    e.stopPropagation();
     const q = (input && input.value || '').trim();
     if (!q) return;
     input.value = '';
@@ -838,12 +1018,15 @@ function bindAssist() {
     }
     aiSend(q);
   });
+
   sheet.addEventListener('click', function (e) {
     const chip = e.target.closest && e.target.closest('[data-ai-q]');
     if (!chip) return;
+    e.preventDefault();
     aiSend(chip.getAttribute('data-ai-q'));
   });
 }
+
 // ---- end assistant ----
 const BASE = (document.documentElement.dataset.base || '').replace(/\/$/, '');
 const WATCH_KEY = 'ls-watched';
