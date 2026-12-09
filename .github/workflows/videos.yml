@@ -39,6 +39,7 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1T5S-raYDK1j0bTL1z_TUwkWDrlxB-7x1" videos/madkhal-ch2-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1uNp-LTLdPrEbgLzCX79vbRJjxE8qW70s" videos/madkhal-ch3-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1TaG6xJiemWFgs7M6-zwZ6HyVaH7H-n-w" videos/madkhal-ch4-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=17qVRj2OfR6t9XPVBWHJjBrK5-jzUfkY9" videos/madkhal-ch5-720.mp4
 
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
