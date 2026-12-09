@@ -60,6 +60,13 @@ body { background: #14100e; }
 }
 .ls-page .ls-brand-tag { font-size: 11px; color: #8d8073; }
 .ls-page .file-title.ls-wordmark { letter-spacing: .08em; color: #c8a45c; }
+.ls-page .ls-tagline {
+    font-family: var(--file-font-display);
+    font-size: 15px;
+    font-weight: 500;
+    color: #e8dcc8;
+    margin: 8px 0 0;
+}
 
 .ls-nav { margin: -4px 0 24px; }
 .ls-back {
@@ -441,6 +448,7 @@ function cardHtml(subject, chapter, index) {
 
 function homeView() {
     return '<header class="file-header"><h1 class="file-title ls-wordmark">Muse</h1>'
+        + '<p class="ls-tagline">تلخيص مواد الفرقة الأولى</p>'
         + '<p class="file-fact">' + subjects.length + ' مواد · ' + chapterCount + ' فصل</p>'
         + '<p class="file-intro">اختار المادة، وبعدها الفصل، وتلاقي شرحه على السبورة بالفيديو.</p></header>'
         + '<div class="ls-home"><section class="file-group"><h2 class="file-group-heading">المواد</h2><div class="ls-grid">'
@@ -537,4 +545,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-</html>
+    </html>
