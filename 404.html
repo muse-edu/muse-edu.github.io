@@ -185,6 +185,12 @@ sources: [
 { label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch3-480.mp4' },
 ],
 },
+'tarikh/ch4': {
+sources: [
+{ label: '720p', src: 'https://muse-edu.github.io/videos/tarikh-ch4-720.mp4' },
+{ label: '480p', src: 'https://muse-edu.github.io/videos/tarikh-ch4-480.mp4' },
+],
+},
 };
 function videoFor(subject, chapter) {
 return videos[`${subject}/${chapter}`];
@@ -215,6 +221,7 @@ const chapterBoards = {
 'tarikh/ch1': 'https://muse-edu.github.io/files/board-tarikh-ch1.pdf',
 'tarikh/ch2': 'https://muse-edu.github.io/files/board-tarikh-ch2.pdf',
 'tarikh/ch3': 'https://muse-edu.github.io/files/board-tarikh-ch3.pdf',
+'tarikh/ch4': 'https://muse-edu.github.io/files/board-tarikh-ch4.pdf',
 };
 function boardPdfFor(subject, chapter) {
 return chapterBoards[`${subject}/${chapter}`] || '';
@@ -1042,7 +1049,6 @@ function watchAuth() {
             currentUser = user;
             if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ } }
             syncAuthUI();
-            if (user && !persistedSession()) authNote('الدخول اشتغل بس المتصفح مش بيحفظه. اسمح بالكوكيز للموقع عشان يفضل مسجّل.');
             if (first) mergeCloud(user).catch(() => { authNote('مش قادر أقرا تقدمك من السحابة.'); });
             else if (!user) render();
         });
