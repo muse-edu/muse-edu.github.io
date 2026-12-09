@@ -32,6 +32,38 @@
 .ls-acc-actions .ls-auth-out,.ls-acc-x{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3029;background:#221b17;color:#f4ece0;font:inherit;font-size:13px;cursor:pointer}
 .ls-acc-actions .ls-auth-out{color:#e8b4a0}
 .ls-auth-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+
+.ls-acc-page{display:block}
+.ls-acc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.ls-acc-opt{position:relative;padding:0;border:1px solid #2a2320;background:#1b1613;border-radius:50%;overflow:hidden;aspect-ratio:1/1;cursor:pointer}
+.ls-acc-opt img{width:100%;height:100%;object-fit:cover;display:block}
+.ls-acc-opt.is-on{border-color:#c8a45c;box-shadow:0 0 0 2px rgba(200,164,92,.35)}
+.ls-acc-upload{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px dashed #3a3029;border-radius:10px;color:#c8a45c;font-size:13px;cursor:pointer}
+.ls-acc-photo-lg{width:84px;height:84px;border-radius:50%;overflow:hidden;border:1px solid #3a3029;background:#2a2320;display:flex;align-items:center;justify-content:center;font-family:var(--file-font-display);font-size:32px;color:#c8a45c;flex:0 0 auto}
+.ls-acc-photo-lg img{width:100%;height:100%;object-fit:cover;display:block}
+.ls-acc-hint{margin:6px 0 0;font-size:11.5px;line-height:1.8;color:#8d8073}
+
+.acc{display:block;padding-bottom:8px}
+.acc-hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 22px;padding:26px 16px 22px;border:1px solid #2a2320;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#2b211a 0%,#171210 70%),#14100e;overflow:hidden}
+.acc-hero:before{content:"";position:absolute;inset:-40% -20% auto;height:150px;background:radial-gradient(50% 60% at 50% 40%,rgba(200,164,92,.18),transparent 70%);pointer-events:none}
+.acc-avatar{position:relative;width:116px;height:116px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:var(--file-font-display);font-size:44px;color:#c8a45c;background:#221b17;box-shadow:0 0 0 2px #c8a45c,0 0 0 9px rgba(200,164,92,.12),0 14px 30px rgba(0,0,0,.45)}
+.acc-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.acc-name{font-family:var(--file-font-display);font-size:21px;font-weight:700;color:#fff8ec;line-height:1.5;text-align:center}
+.acc-mail{font-size:12.5px;color:#9b8d7d;direction:ltr;text-align:center;word-break:break-all}
+.acc-change{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;margin-top:4px;border:1px solid #3a3029;border-radius:999px;background:#1f1915;color:#e8dcc8;font-size:12.5px;cursor:pointer}
+.acc-progress{margin:0 0 18px;padding:20px 18px;border:1px solid #2a2320;border-radius:16px;background:#1b1613}
+.acc-progress-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.acc-pct{font-family:var(--file-font-display);font-size:34px;font-weight:700;color:#c8a45c;line-height:1}
+.acc-pct-label{font-size:12px;color:#9b8d7d}
+.acc-bar{height:10px;border-radius:999px;background:#2a2320;overflow:hidden;margin:14px 0 0}
+.acc-bar span{display:block;height:100%;background:linear-gradient(90deg,#a8813f,#f0dfb6)}
+.acc-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.acc-stat{padding:14px 12px;border:1px solid #2a2320;border-radius:14px;background:#1b1613;text-align:center}
+.acc-stat b{display:block;font-family:var(--file-font-display);font-size:22px;color:#fff8ec;line-height:1.4}
+.acc-stat span{display:block;font-size:11.5px;color:#9b8d7d;margin-top:2px}
+.acc-sec-head{font-family:var(--file-font-display);font-size:15px;font-weight:500;color:#e8dcc8;margin:22px 0 10px}
+.acc-hint{margin:8px 0 0;font-size:11.5px;line-height:1.85;color:#8d8073}
+.acc-out{width:100%;min-height:46px;margin-top:22px;border:1px solid #3a3029;border-radius:12px;background:#1f1915;color:#e0a08c;font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -705,9 +737,10 @@ markMenu(qualMenu, '[data-q="' + index + '"]');
 const routeCache = new Map();
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function viewFor(path) {
+const parts = path.split('/').filter(Boolean);
+if (parts[0] === 'account') return accountView();
 const cached = routeCache.get(path);
 if (cached) return cached;
-const parts = path.split('/').filter(Boolean);
 let html;
 if (!parts.length) html = homeView();
 else if (parts[0] === 'subject') {
@@ -826,6 +859,89 @@ function authNote(text) {
 }
 
 
+
+let profilePhoto = '';
+const PRESET_AVATARS = ['tarikh-ch1', 'tarikh-ch3', 'tarikh-ch5', 'arabiyya-ch2', 'arabiyya-ch5', 'urud-ch3', 'madkhal-ch2', 'manahij-ch1', 'nazariya-ch6', 'urud-ch5', 'tarikh-ch7', 'arabiyya-ch7'];
+function photoSrc() {
+const stored = profilePhoto || '';
+if (stored.indexOf('art:') === 0) return fileUrl('art/' + stored.slice(4) + '.jpg');
+if (stored) return stored;
+return (currentUser && currentUser.photoURL) ? String(currentUser.photoURL) : '';
+}
+async function loadProfile(h, uid) {
+try {
+const snap = await h.dbMod.getDoc(h.dbMod.doc(h.db, 'users', uid, 'profile', 'state'));
+if (snap && snap.exists()) {
+const data = snap.data() || {};
+if (data.photo) { profilePhoto = String(data.photo); syncAuthUI(); if (currentPath() === '/account') render(); }
+}
+} catch (error) { /* من غير نت أو مفيش بروفايل */ }
+}
+async function saveProfilePhoto(value) {
+if (!currentUser) { authNote('سجّل دخول الأول عشان تحفظ صورة الحساب.'); return; }
+try {
+const h = await loadFirebase();
+await h.dbMod.setDoc(h.dbMod.doc(h.db, 'users', currentUser.uid, 'profile', 'state'), { photo: value, updated: Date.now() }, { merge: true });
+profilePhoto = value;
+syncAuthUI();
+render();
+authNote('صورة الحساب اتغيرت.');
+} catch (error) {
+authNote('مش قادر أحفظ الصورة دلوقتي. جرّب تاني.');
+}
+}
+function shrinkImage(file) {
+return new Promise((resolve, reject) => {
+const img = new Image();
+const url = URL.createObjectURL(file);
+img.onload = () => {
+const size = 256;
+const canvas = document.createElement('canvas');
+canvas.width = size; canvas.height = size;
+const ctx = canvas.getContext('2d');
+const side = Math.min(img.width, img.height);
+ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+URL.revokeObjectURL(url);
+resolve(canvas.toDataURL('image/jpeg', 0.82));
+};
+img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+img.src = url;
+});
+}
+async function uploadPhoto(file) {
+try {
+const dataUrl = await shrinkImage(file);
+await saveProfilePhoto(dataUrl);
+} catch (error) {
+authNote('مش قادر أقرا الصورة دي. جرّب صورة تانية.');
+}
+}
+function accountView() {
+const st = watchedStats();
+const head = brandBar + header('حسابك', currentUser ? 'بياناتك وتقدمك' : 'محتاج تسجّل دخول');
+if (!currentUser) {
+return head + '<div class="acc"><div class="acc-hero"><div class="acc-avatar">' + 'M' + '</div><div class="acc-name">حسابك في Muse</div>'
++ '<div class="acc-mail">سجّل دخول بجوجل عشان تفضل مسجّل على أي جهاز، وتحفظ تقدمك وصورة حسابك.</div></div>'
++ '<button class="acc-change" type="button" data-auth="in">دخول بجوجل</button></div>' + closing;
+}
+const name = (currentUser.displayName || currentUser.email || 'طالب').trim();
+const src = photoSrc();
+const avatar = src ? '<span class="acc-avatar"><img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer"></span>' : '<span class="acc-avatar">' + esc(name.charAt(0)) + '</span>';
+const pick = PRESET_AVATARS.map((key) => '<button class="ls-acc-opt' + (profilePhoto === 'art:' + key ? ' is-on' : '') + '" type="button" data-photo="art:' + key + '" aria-label="صورة"><img src="' + fileUrl('art/' + key + '.jpg') + '" alt="" loading="lazy"></button>').join('');
+return head
++ '<div class="acc">'
++ '<div class="acc-hero">' + avatar + '<div class="acc-name">' + esc(name) + '</div><div class="acc-mail">' + esc(currentUser.email || '') + '</div>'
++ '<label class="acc-change"><input type="file" accept="image/*" data-photo-input hidden>تغيير الصورة</label></div>'
++ '<div class="acc-progress"><div class="acc-progress-top"><div><div class="acc-pct">' + st.avgText + '</div><div class="acc-pct-label">التقدم الكلي في المنهج</div></div><div class="acc-pct-label">' + st.done + ' من ' + st.total + ' فصل</div></div>'
++ '<div class="acc-bar"><span style="width:' + Math.max(st.avg, 1) + '%"></span></div></div>'
++ '<div class="acc-stats"><div class="acc-stat"><b>' + st.done + '</b><span>فصول خلصتها</span></div><div class="acc-stat"><b>' + st.started + '</b><span>فصول بدأتها</span></div><div class="acc-stat"><b>' + st.notStarted + '</b><span>فصول لسه</span></div><div class="acc-stat"><b>' + st.withVideo + '</b><span>فيديوهات متاحة</span></div><div class="acc-stat"><b>' + st.videoDone + '</b><span>فيديوهات خلصتها</span></div><div class="acc-stat"><b>' + st.videoLeft + '</b><span>فيديوهات لسه</span></div></div>'
++ '<p class="acc-hint">الفصول اللي لسه ملهاش فيديو مش محسوبة في الفيديوهات المتاحة، وبتظهر في «فصول لسه».</p>'
++ '<div class="acc-sec-head">اختار صورة من صور Muse</div>'
++ '<div class="ls-acc-grid">' + pick + '</div>'
++ '<p class="acc-hint">أو ارفع صورة من جهازك بالزرار اللي فوق. الصورة بتتحفظ في حسابك وبتظهر على أي جهاز تسجّل منه.</p>'
++ '<button class="acc-out" type="button" data-auth="out">خروج من الحساب</button>'
++ '</div>' + closing;
+}
 function watchedStats() {
 const local = readWatched();
 let total = 0, done = 0, started = 0, sum = 0, withVideo = 0, videoDone = 0, videoStarted = 0;
@@ -843,7 +959,7 @@ const avg = total ? sum / total : 0;
 return { total: total, done: done, started: started, notStarted: total - done - started, avg: avg, avgText: (avg >= 10 ? Math.round(avg) : Math.round(avg * 10) / 10) + '%', withVideo: withVideo, videoDone: videoDone, videoStarted: videoStarted, videoLeft: withVideo - videoDone - videoStarted };
 }
 function avatarHtml(cls) {
-const photo = currentUser && currentUser.photoURL ? String(currentUser.photoURL) : '';
+const photo = photoSrc();
 const name = ((currentUser && (currentUser.displayName || currentUser.email)) || 'ح').trim();
 return photo
 ? '<span class="' + cls + '"><img src="' + esc(photo) + '" alt="" referrerpolicy="no-referrer"></span>'
@@ -887,7 +1003,7 @@ function syncAuthUI() {
     document.querySelectorAll('[data-auth-slot]').forEach((slot) => {
         if (currentUser) {
             const name = (currentUser.displayName || currentUser.email || 'ح').trim();
-            slot.innerHTML = '<button class="ls-auth-btn is-in" type="button" data-auth="menu" aria-haspopup="dialog" aria-expanded="false" title="حسابك">' + avatarHtml('ls-auth-avatar') + '<span class="ls-auth-word">متزامن</span></button>';
+            slot.innerHTML = '<a class="ls-auth-btn is-in" href="' + to('/account') + '" data-link title="حسابك">' + avatarHtml('ls-auth-avatar') + '<span class="ls-auth-word">حسابك</span></a>';
         } else {
             slot.innerHTML = '<button class="ls-auth-btn" type="button" data-auth="in">' + GOOGLE_G + '<span>دخول بجوجل</span></button>';
         }
@@ -1050,8 +1166,10 @@ function watchAuth() {
         h.authMod.onAuthStateChanged(h.auth, (user) => {
             const first = user && (!currentUser || currentUser.uid !== user.uid);
             currentUser = user;
+            profilePhoto = '';
             if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ } }
             syncAuthUI();
+            if (user) loadProfile(h, user.uid);
             if (first) mergeCloud(user).catch(() => { authNote('مش قادر أقرا تقدمك من السحابة.'); });
             else if (!user) render();
         });
@@ -1077,7 +1195,6 @@ document.addEventListener('click', (event) => {
     if (action === 'in') startSignIn();
     else if (action === 'out') { closeAccount(); stopSignIn(); }
     else if (action === 'close') closeAccount();
-    else if (action === 'menu') openAccount();
 }, true);
 
 document.addEventListener('visibilitychange', () => {
@@ -1085,6 +1202,20 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { flushCloud(); });
 startAuthWarmup();
+
+
+document.addEventListener('click', (event) => {
+const opt = event.target.closest && event.target.closest('[data-photo]');
+if (!opt) return;
+event.preventDefault();
+saveProfilePhoto(opt.getAttribute('data-photo'));
+}, true);
+document.addEventListener('change', (event) => {
+const input = event.target;
+if (!input || !input.matches || !input.matches('[data-photo-input]')) return;
+const file = input.files && input.files[0];
+if (file) uploadPhoto(file);
+}, true);
 
 window.addEventListener('popstate', render);
 render();</script>
