@@ -619,15 +619,6 @@ function videoFor(subject, chapter) {
     return videos[`${subject}/${chapter}`];
 }
 
-const books = {
-    madkhal: 'https://drive.google.com/uc?export=download&id=116Cg8jbaoHE3iLUibyRC4jwuUWhJ9Iph',
-    tarikh: 'https://drive.google.com/uc?export=download&id=1KZr4x8PQZeAsk9031JgbTZ9xkwHdSiRw',
-    manahij: 'https://drive.google.com/uc?export=download&id=11Hnh0udx-zB2cBl4XD1J-a02Gbe7CQ7L',
-    nazariya: 'https://drive.google.com/uc?export=download&id=1L3uWa8RE2Ven3p9kjhqwL7NBVgZzrEIk',
-    arabiyya: 'https://drive.google.com/uc?export=download&id=13GmelhIsVPJaHH1f8ATYDRuEJz0S2pi2',
-    urud: 'https://drive.google.com/uc?export=download&id=1XITnB2IF43ey45K0yQCiHty4rlnmlMAn',
-};
-
 const subjectNotes = {
     tarikh: 'https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu',
     manahij: 'https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh',
@@ -655,10 +646,6 @@ const chapterBoards = {
     'madkhal/ch6': 'https://drive.google.com/uc?export=download&id=1He0ZnfSKPbILQM72M6XraCJ1aCuvVoBP',
     'tarikh/ch1': 'https://drive.google.com/uc?export=download&id=1k_gEmhLh-mzKX_gSL4GHrNS8xOaNkdzW',
 };
-
-function bookFor(subject) {
-    return books[subject];
-}
 
 function boardPdfFor(subject, chapter) {
     return chapterBoards[`${subject}/${chapter}`] || '';
@@ -751,7 +738,6 @@ function chapterView(subject, chapter) {
         + backLink(to('/subject/' + subject.slug), 'كل الفصول')
         + '<div class="ls-stage">' + stage + '</div>'
         + '<div class="ls-files">'
-        + pdfButton(bookFor(subject.slug), 'تحميل الكتاب الأساسي', 'PDF · الكتاب كامل')
         + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل التلخيص', 'PDF · ملخص المادة')
         + pdfButton(boardPdfFor(subject.slug, chapter.slug), 'تحميل صفحات السبورة', 'PDF · سبورة الفصل')
         + '</div>'
