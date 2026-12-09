@@ -1158,6 +1158,7 @@ const closing = '<footer class="file-closing">Muse · الشرح بيتجهز ف
 const backLink = (href, label) => '<nav class="ls-nav" aria-label="رجوع"><a class="ls-back" href="' + href + '" data-link>' + label + '</a></nav>';
 const page = (inner) => '<main dir="rtl" lang="ar" class="file-card"><div class="ls-page">' + inner + '</div></main>';
 const brandBar = '<div class="ls-brand"><a class="ls-brand-mark" href="' + to('/') + '" data-link>Muse</a><span class="ls-brand-tag">التربية الموسيقية</span><span class="ls-auth" data-auth-slot></span></div>';
+const brandBarHome = brandBar.replace('<span class="ls-brand-tag">التربية الموسيقية</span>', '');
 const chapterIndex = (subject, chapter) => subject.chapters.indexOf(chapter);
 const AP = { g: '#c8a45c', s: '#e3c489', c: '#f3e6c8', t: '#5fb3a8', r: '#e0856a', v: '#9a8be0', d: '#1b1511', b: '#8a5a3a' };
 const aFace = (x, y) => `<circle cx="${x - 4.5}" cy="${y}" r="1.7" fill="${AP.d}"/><circle cx="${x + 4.5}" cy="${y}" r="1.7" fill="${AP.d}"/><path d="M${x - 3} ${y + 4}q3 3.2 6 0" stroke="${AP.d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
@@ -1280,7 +1281,7 @@ const last = lastSeen();
 const first = subjects[0];
 const startHref = last ? to('/chapter/' + last.key)
 : (first && first.chapters[0] ? to('/chapter/' + first.slug + '/' + first.chapters[0].slug) : to('/'));
-return brandBar
+return brandBarHome
 + '<section class="nb-hero"><span class="nb-tag">نبض — الفصل بيلعب دلوقتي</span>'
 + '<h1 class="nb-h1">شرحك الصوتي، واقف عندك في أي وقت.</h1>'
 + '<p class="nb-lede">كل فصل فيديو وسبورة وملخص، والمساعد يجاوبك من الملخص. كمّل من المكان اللي وقفت فيه.</p>'
@@ -1362,7 +1363,7 @@ if (!video) return pendingHtml();
 if (typeof video === 'string') {
 return video.indexOf('http') === 0
 ? '<iframe class="ls-frame" src="' + video + '" allow="autoplay; fullscreen" allowfullscreen title="فيديو الفصل"></iframe>'
-: '<video class="ls-video" controls playsinline preload="none" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
+: '<video class="ls-video" controls playsinline preload="metadata" src="' + fileUrl(video) + '" data-key="' + key + '"></video>';
 }
 if (video.embed) {
 return '<div class="ls-stage-embed"><iframe class="ls-frame" src="' + esc(video.embed) + '" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="فيديو الفصل" loading="lazy"></iframe></div>';
