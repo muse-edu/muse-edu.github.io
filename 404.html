@@ -813,8 +813,34 @@ function syncAuthUI() {
     });
 }
 
+function inAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return /WhatsApp|FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger|Snapchat|TikTok|; wv\)/i.test(ua);
+}
+function chromeIntent() {
+    if (!/Android/i.test(navigator.userAgent)) return '';
+    const rest = location.href.replace(/^https?:\/\//, '');
+    return 'intent://' + rest + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+}
+function showInAppHint() {
+    let box = document.getElementById('ls-inapp');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'ls-inapp';
+        box.className = 'ls-auth-note is-on';
+        box.setAttribute('role', 'alertdialog');
+        const link = chromeIntent();
+        box.innerHTML = '<div style="max-width:32ch;line-height:1.8;text-align:center">جوجل مش بيسمح بتسجيل الدخول من المتصفح اللي جوه واتساب.<br>افتح الموقع في كروم أو سفاري، وبعدها سجّل دخول.</div>' + (link ? '<a class="ls-auth-btn" style="margin-top:10px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="' + link + '">افتح في كروم</a>' : '') + '<button type="button" class="ls-auth-btn" style="margin-top:8px;background:transparent;border:0;opacity:.7">تمام</button>';
+        const close = box.querySelector('button');
+        if (close) close.addEventListener('click', () => box.remove());
+        document.body.appendChild(box);
+    }
+    box.classList.add('is-on');
+}
+
 async function startSignIn() {
     if (authBusy) return;
+    if (inAppBrowser()) { showInAppHint(); return; }
     authBusy = true;
     try {
         try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ }
@@ -823,7 +849,12 @@ async function startSignIn() {
         const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const mobile = touch || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
         if (mobile) {
-            await h.authMod.signInWithRedirect(h.auth, h.provider);
+            try {
+                await h.authMod.signInWithRedirect(h.auth, h.provider);
+            } catch (error) {
+                showInAppHint();
+                authNote('الدخول بجوجل مش متاح من المتصفح ده. افتح الموقع في كروم أو سفاري وجرب تاني.');
+            }
             return;
         }
         try {
