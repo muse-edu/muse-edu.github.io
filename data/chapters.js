@@ -72,8 +72,8 @@ chapters: [
 { slug: 'ch1', title: 'مقدمة علم العروض وموسيقى الشعر', from: 3, to: 9 },
 { slug: 'ch2', title: 'الموازين الشعرية والكتابة العروضية', from: 10, to: 19 },
 { slug: 'ch3', title: 'أوزان الشعر العربي' },
-{ slug: 'ch4', title: 'دوائر البحور' },
-{ slug: 'ch5', title: 'إخضاع الموازين الشعرية للموازين الموسيقية الشائعة' },
+{ slug: 'ch4', title: 'دوائر البحور', from: 40, to: 62 },
+{ slug: 'ch5', title: 'إخضاع الموازين الشعرية للموازين الموسيقية الشائعة', from: 63, to: 69 },
 ],
 },
 ];
@@ -245,6 +245,18 @@ sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch2-720.mp4' },
 ],
 },
+'urud/ch4': {
+captions: 'https://muse-edu.github.io/videos/captions/urud-ch4.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch4-720.mp4' },
+],
+},
+'urud/ch5': {
+captions: 'https://muse-edu.github.io/videos/captions/urud-ch5.vtt',
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch5-720.mp4' },
+],
+},
 'tarikh/ch1': {
 captions: 'https://muse-edu.github.io/videos/captions/tarikh-ch1.vtt',
 sources: [
@@ -314,6 +326,8 @@ const chapterNotes = {
 'nazariya/ch9': 'https://muse-edu.github.io/files/notes-nazariya.pdf',
 'urud/ch1': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'urud/ch2': 'https://muse-edu.github.io/files/notes-urud.pdf',
+'urud/ch4': 'https://muse-edu.github.io/files/notes-urud.pdf',
+'urud/ch5': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'madkhal/ch1': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
 'madkhal/ch2': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
 'madkhal/ch3': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
@@ -349,6 +363,8 @@ const chapterBoards = {
 'nazariya/ch9': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-nazariya-ch9.pdf',
 'urud/ch1': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-urud-ch1.pdf',
 'urud/ch2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch2.pdf',
+'urud/ch4': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch4.pdf',
+'urud/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch5.pdf',
 'tarikh/ch1': 'https://muse-edu.github.io/files/board-tarikh-ch1.pdf',
 'tarikh/ch2': 'https://muse-edu.github.io/files/board-tarikh-ch2.pdf',
 'tarikh/ch3': 'https://muse-edu.github.io/files/board-tarikh-ch3.pdf',
