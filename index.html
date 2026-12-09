@@ -641,7 +641,7 @@ function arN(s) {
     .trim();
 }
 
-const ASW = new Set(('من في على الى عن ان لا لم لن هو هي هم هذا هذه ذلك تلك التي الذي كان كانت يكون تكون قد كل بعض مع او ثم بين عند كما حتى اي اذا لكن بل غير سوى نحو منذ خلال بعد قبل ما ماذا لماذا كيف متى اين هل يا لو شيء شيئا جدا ايضا به بها له لها فيه فيها عليه عليها منه منها انه انها هناك و ايه يعني يعنى عايز عايزه ممكن اشرح اشرحلي قول قولي ليه ازاي امتى بتاع بتاعة حاجة حاجات واحد واحدة').split(' '));
+const ASW = new Set(('من في على الى عن ان لا لم لن هو هي هم هذا هذه ذلك تلك التي الذي كان كانت يكون تكون قد كل بعض مع او ثم بين عند كما حتى اي اذا لكن بل غير سوى نحو منذ خلال بعد قبل ما ماذا لماذا كيف متى اين هل يا لو شيء شيئا جدا ايضا به بها له لها فيه فيها عليه عليها منه منها انه انها هناك و ايه يعني يعنى عايز عايزه ممكن اشرح اشرحلي قول قولي ليه ازاي امتى بتاع بتاعة حاجة حاجات واحد واحدة اعمل اعملي اعمللي اعملها جدول جدولي بجدول جداول قارن قارني مقارنة مقارنه الفرق فروق قايمة قائمه خطوات عدد عدّد نقاط ترتيب مرتب ليست').split(' '));
 
 function arT(s) {
   return arN(s).split(' ').filter(function (w) { return w.length > 1 && !ASW.has(w); });
@@ -724,21 +724,50 @@ function arClip(t, n) {
   return m > n * 0.5 ? cut.slice(0, m + 1) : cut.replace(/\s\S*$/, '') + '…';
 }
 
+const AI_SHAPE_T = /(جدول|جداول|مقارن|فرق|فروق)/;
+const AI_SHAPE_L = /(قايمه|قائمه|خطوات|عدد|نقاط|ترتيب)/;
+
+function arWantTable(q) { return AI_SHAPE_T.test(arN(q)); }
+function arWantList(q) { return AI_SHAPE_L.test(arN(q)); }
+function arRichHas(raw, tag) {
+  try { return aiRich(raw).indexOf(tag) > -1; } catch (e) { return false; }
+}
+
 function arAsk(key, q) {
   const units = ASSIST[key] || [];
   if (!units.length) return { ok: false, text: AI_FAIL };
   if (!AIX[key]) AIX[key] = arIdx(units);
   const scored = arScore(AIX[key], q);
   if (!scored) return { ok: false, text: 'اكتب سؤالك بصيغة أوضح وأنا أدور في الفصل.' };
-  const top = scored[0];
-  if (top.cov < 0.45 || top.score < 2.2) {
+  const wantT = arWantTable(q);
+  const wantL = arWantList(q);
+  let shaped = null;
+  if (wantT || wantL) {
+    const lim = Math.min(scored.length, 8);
+    const pass = function (floor) {
+      for (let i = 0; i < lim; i++) {
+        const c = scored[i];
+        if (c.cov < floor) continue;
+        const rawC = c.doc.u.a || '';
+        const html = arRichHas(rawC, wantT ? '<table' : '<ol') ? aiRich(rawC) : '';
+        if (!html) continue;
+        const rows = (html.match(wantT ? /<tr>/g : /<li>/g) || []).length;
+        if (rows >= 3) return c;
+      }
+      return null;
+    };
+    shaped = pass(0.45) || pass(0.3);
+  }
+  const top = shaped || scored[0];
+  if (!shaped && (top.cov < 0.45 || top.score < 2.2)) {
+    if (wantT || wantL) return { ok: false, shape: true };
     return { ok: false, text: 'السؤال ده برة الفصل شوية، ومش لاقيه في الملخص. بس أقرب حاجة ليه في الفصل: «' + top.doc.u.s + '» — تحب أسألك عنها؟' };
   }
   const raw = top.doc.u.a || '';
   const rich = raw.indexOf('؛') > 0 && raw.indexOf(':') > 0;
-  const parts = [arClip(raw, rich ? 1400 : 420)];
+  const parts = [arClip(raw, shaped ? 1600 : (rich ? 1400 : 420))];
   const second = scored[1];
-  if (second && second.cov >= 0.4 && second.score >= top.score * 0.7 && second.doc.u.s !== top.doc.u.s
+  if (!shaped && second && second.cov >= 0.4 && second.score >= top.score * 0.7 && second.doc.u.s !== top.doc.u.s
       && second.doc.u.a !== top.doc.u.a) {
     parts.push(arClip(second.doc.u.a, 240));
   }
@@ -1295,7 +1324,7 @@ function aiSend(q, skipMe) {
     aiTypeThen(res.text || '');
     return;
   }
-  const cached = aiCacheGet(key, q);
+  const cached = (res && res.shape) ? '' : aiCacheGet(key, q);
   if (cached) {
     aiRemember(key, 'user', q);
     aiRemember(key, 'assistant', cached);
@@ -1311,6 +1340,7 @@ function aiSend(q, skipMe) {
     aiThinkingDone(el, answer);
   }).catch(function () {
     const text = (res && res.text) ? res.text + '\n\n' + AI_OFFLINE : AI_OFFLINE;
+    if (res && res.shape) aiVoiceLog('shape: no local table, model unavailable');
     aiThinkingDone(el, text);
   });
 }
@@ -2548,4 +2578,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-  </html>
+                     </html>
