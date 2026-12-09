@@ -367,7 +367,9 @@ function notesFor(subject, chapter) {
     return notes[`${subject}/${chapter}`] ?? [];
 }
 
-const videos = {};
+const videos = {
+    'madkhal/ch1': 'https://drive.google.com/file/d/1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84/preview',
+};
 
 function videoFor(subject, chapter) {
     return videos[`${subject}/${chapter}`];
@@ -560,4 +562,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-        </html>
+    </html>
