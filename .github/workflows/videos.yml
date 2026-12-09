@@ -218,6 +218,11 @@ jobs:
           f 1NkzUo339rsX3xGukvyAZ4s1b2SYfI3w- tajawal-700-ar.woff2
           f 1TmKVZwDqp4GtTMX3J4RLI6cYniX4_Pjw tajawal-700-latin.woff2
 
+      - name: Install poppler-utils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+
       - name: Rebuild assistant data
         run: |
           set -euo pipefail
