@@ -1,0 +1,36 @@
+name: Sync captions
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/captions.yml'
+
+concurrency:
+  group: sync-captions
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download captions
+        run: |
+          set -euo pipefail
+          mkdir -p videos/captions
+          base="https://github.com/muse-edu/muse-edu.github.io/releases/download/captions"
+          for f in ar-ch1.vtt urud-ch3a.vtt urud-ch3b.vtt urud-ch3c.vtt urud-ch4.vtt urud-ch5.vtt; do
+            if [ -s "videos/captions/$f" ]; then echo "have $f"; continue; fi
+            curl -sSL --retry 3 -o "videos/captions/$f" "$base/$f" || echo "::warning::could not fetch $f"
+          done
+          ls -l videos/captions || true
+      - name: Commit captions
+        run: |
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add videos/captions
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Add captions"; git push; fi
