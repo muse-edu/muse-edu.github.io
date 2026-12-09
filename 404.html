@@ -219,7 +219,7 @@ body { background: #14100e; }
     .ls-grid { grid-template-columns: 1fr 1fr 1fr; }
     .ls-cards { grid-template-columns: 1fr 1fr; gap: 20px; }
     .ls-stage { max-width: 820px; margin-inline-end: auto; }
-    .ls-files { grid-template-columns: 1fr 1fr; max-width: 820px; margin-inline-end: auto; }
+    .ls-files { grid-template-columns: repeat(3, 1fr); max-width: 900px; margin-inline-end: auto; }
 }
 
 /* home tiles */
@@ -402,8 +402,16 @@ const chapterNotes = {
     'madkhal/ch6': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
 };
 
+const chapterBoards = {
+    'madkhal/ch1': 'https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2',
+};
+
 function bookFor(subject) {
     return books[subject];
+}
+
+function boardPdfFor(subject, chapter) {
+    return chapterBoards[`${subject}/${chapter}`] || '';
 }
 
 function notesPdfFor(subject, chapter) {
@@ -500,8 +508,9 @@ function chapterView(subject, chapter) {
         + backLink(to('/subject/' + subject.slug), 'كل الفصول')
         + '<div class="ls-stage">' + stage + '</div>'
         + '<div class="ls-files">'
-        + pdfButton(bookFor(subject.slug), 'تحميل الكتاب', 'PDF · الكتاب كامل')
-        + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل صفحات الشرح', 'PDF · صفحات الفصل')
+        + pdfButton(bookFor(subject.slug), 'تحميل الكتاب الأساسي', 'PDF · الكتاب كامل')
+        + pdfButton(notesPdfFor(subject.slug, chapter.slug), 'تحميل التلخيص', 'PDF · ملخص المادة')
+        + pdfButton(boardPdfFor(subject.slug, chapter.slug), 'تحميل صفحات السبورة', 'PDF · سبورة الفصل')
         + '</div>'
         + '<section class="file-group"><h2 class="file-group-heading">النقط اللي اتشرحت</h2>' + pointsHtml + '</section>'
         + closing;
@@ -562,4 +571,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-    </html>
+        </html>
