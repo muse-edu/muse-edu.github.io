@@ -48,6 +48,7 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1W5eLIG9pdU0OgMHmNJdCiGDTv5MKsALn" videos/tarikh-ch5-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1z8tDFyGLzM8vzyuHrRwIDLKW5WIFuUaH" videos/tarikh-ch6-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1BMS9r7PiPN-RiNgJv4JMaivc36tNCDcb" videos/tarikh-ch7-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=1yEagmMYAUASpRv63qzxbzKDIPTm7kvRI" videos/tarikh-ch8-720.mp4
 
       - name: Download lesson PDFs from Drive
         run: |
@@ -84,6 +85,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1QnG9wYLXbS9eopI1b6z8MRgzaeBYdELO" files/board-tarikh-ch5.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=16u-WbkZck3cv-GiWkV1KH0-pQtQmKwqR" files/board-tarikh-ch6.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1J8p7JlDs4C13EPrV0b_7fm2wTlY9hJlR" files/board-tarikh-ch7.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1Z33dMvyppBHnBWujNZ0YqtCvDMC7E8qc" files/board-tarikh-ch8.pdf
 
       - name: Download chapter art from Drive
         run: |
