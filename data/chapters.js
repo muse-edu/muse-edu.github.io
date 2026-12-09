@@ -2,6 +2,18 @@
    Loaded before the main script. Add a chapter here, not in index.html. */
 const subjects = [
 {
+slug: 'madkhal',
+name: 'مدخل العلوم التربوية والنفسية',
+chapters: [
+{ slug: 'ch1', title: 'الحياة الجامعية', from: 5, to: 13 },
+{ slug: 'ch2', title: 'التربية', from: 14, to: 41 },
+{ slug: 'ch3', title: 'مهنة التعليم', from: 42, to: 57 },
+{ slug: 'ch4', title: 'المعلم النوعي وتحقيق التربية الوجدانية', from: 58, to: 113 },
+{ slug: 'ch5', title: 'كليات التربية النوعية وتحقيق التنافسية', from: 114, to: 199 },
+{ slug: 'ch6', title: 'نحو دور فعال للمؤسسات الإيوائية في تربية الأطفال المعرضين للانحراف (دراسة حالة)', from: 200, to: 220 },
+],
+},,
+{
 slug: 'tarikh',
 name: 'تاريخ الموسيقى العالمية',
 chapters: [
@@ -14,7 +26,7 @@ chapters: [
 { slug: 'ch7', title: 'الموسيقى في العصور الوسطى' },
 { slug: 'ch8', title: 'عصر الفن القديم وعصر الفن الحديث والموسيقى الشعبية' },
 ],
-},
+},,
 {
 slug: 'manahij',
 name: 'المناهج وتنظيماتها',
@@ -24,7 +36,7 @@ chapters: [
 { slug: 'ch3', title: 'أنواع المناهج الدراسية' },
 { slug: 'ch4', title: 'عناصر بناء المنهج' },
 ],
-},
+},,
 {
 slug: 'nazariya',
 name: 'قواعد الموسيقى النظرية',
@@ -39,19 +51,7 @@ chapters: [
 { slug: 'ch8', title: 'الإيقاع والموازين', from: 106, to: 118 },
 { slug: 'ch9', title: 'تدريبات على ما سبق دراسته', from: 119, to: 141 },
 ],
-},
-{
-slug: 'madkhal',
-name: 'مدخل العلوم التربوية والنفسية',
-chapters: [
-{ slug: 'ch1', title: 'الحياة الجامعية', from: 5, to: 13 },
-{ slug: 'ch2', title: 'التربية', from: 14, to: 41 },
-{ slug: 'ch3', title: 'مهنة التعليم', from: 42, to: 57 },
-{ slug: 'ch4', title: 'المعلم النوعي وتحقيق التربية الوجدانية', from: 58, to: 113 },
-{ slug: 'ch5', title: 'كليات التربية النوعية وتحقيق التنافسية', from: 114, to: 199 },
-{ slug: 'ch6', title: 'نحو دور فعال للمؤسسات الإيوائية في تربية الأطفال المعرضين للانحراف (دراسة حالة)', from: 200, to: 220 },
-],
-},
+},,
 {
 slug: 'arabiyya',
 name: 'قواعد الموسيقى العربية (١)',
@@ -64,7 +64,7 @@ chapters: [
 { slug: 'ch6', title: 'المقامات الأساسية في الموسيقى العربية', from: 44, to: 67 },
 { slug: 'ch7', title: 'الأوزان (الضروب أو الأصول)', from: 68, to: 84 },
 ],
-},
+},,
 {
 slug: 'urud',
 name: 'عروض موسيقى',
