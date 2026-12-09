@@ -83,9 +83,11 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1z8tDFyGLzM8vzyuHrRwIDLKW5WIFuUaH" videos/tarikh-ch6-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1BMS9r7PiPN-RiNgJv4JMaivc36tNCDcb" videos/tarikh-ch7-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1yEagmMYAUASpRv63qzxbzKDIPTm7kvRI" videos/tarikh-ch8-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=16YdGzjPRzutImxf5oCirzrb1ne32mzUD" videos/tarikh-ch8b-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1UXbX0PwrnDzSXJVajpAAh0dFnnuezUlZ" videos/manahij-ch1-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1P4Ww158bOSeJofTIuaRzVBCMJfs0MJuq" videos/manahij-ch2-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1gVpcQcgXxUJ7nI4l3FhvhaSd1AS3NaOU" videos/manahij-ch3-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=1BdYcmnrszXKZBeDIX3G2SKKRtcV7TxsN" videos/manahij-ch4-720.mp4
 
       - name: Download lesson PDFs from Drive
         run: |
@@ -112,6 +114,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2" files/board-madkhal-ch1.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1Jk_oxdwn29YfLzZ8ei47Xt_iMiTXg38g" files/board-tarikh-ch5-v3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=14anVjyqvgi2XLpSEEWq8OFhi_LKgt1MV" files/board-tarikh-ch8-v4.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1XXKCVAMXuVj7IcBstP7Ur1lOOV8ZwXMm" files/board-manahij-ch4.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP" files/board-madkhal-ch2.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD" files/board-madkhal-ch3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX" files/board-madkhal-ch4.pdf
