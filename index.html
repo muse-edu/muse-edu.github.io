@@ -879,6 +879,7 @@ if (data.photo) { profilePhoto = String(data.photo); syncAuthUI(); if (currentPa
 }
 async function saveProfilePhoto(value) {
 if (!currentUser) { authNote('سجّل دخول الأول عشان تحفظ صورة الحساب.'); return; }
+if (value === 'google') value = '';
 try {
 const h = await loadFirebase();
 await h.dbMod.setDoc(h.dbMod.doc(h.db, 'users', currentUser.uid, 'profile', 'state'), { photo: value, updated: Date.now() }, { merge: true });
@@ -937,6 +938,7 @@ return head
 + '<div class="acc-stats"><div class="acc-stat"><b>' + st.done + '</b><span>فصول خلصتها</span></div><div class="acc-stat"><b>' + st.started + '</b><span>فصول بدأتها</span></div><div class="acc-stat"><b>' + st.notStarted + '</b><span>فصول لسه</span></div><div class="acc-stat"><b>' + st.withVideo + '</b><span>فيديوهات متاحة</span></div><div class="acc-stat"><b>' + st.videoDone + '</b><span>فيديوهات خلصتها</span></div><div class="acc-stat"><b>' + st.videoLeft + '</b><span>فيديوهات لسه</span></div></div>'
 + '<p class="acc-hint">الفصول اللي لسه ملهاش فيديو مش محسوبة في الفيديوهات المتاحة، وبتظهر في «فصول لسه».</p>'
 + '<div class="acc-sec-head">اختار صورة من صور Muse</div>'
++ '<button class="acc-change" type="button" data-photo="google" style="margin-bottom:12px">استخدم صورة جوجل</button>'
 + '<div class="ls-acc-grid">' + pick + '</div>'
 + '<p class="acc-hint">أو ارفع صورة من جهازك بالزرار اللي فوق. الصورة بتتحفظ في حسابك وبتظهر على أي جهاز تسجّل منه.</p>'
 + '<button class="acc-out" type="button" data-auth="out">خروج من الحساب</button>'
