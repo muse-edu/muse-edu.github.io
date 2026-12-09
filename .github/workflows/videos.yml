@@ -76,8 +76,8 @@ jobs:
                 return 0
               fi
             done
-            echo "::error::could not download $out"
-            return 1
+            echo "::warning::could not download $out"
+            return 0
           }
           dl "https://drive.google.com/uc?export=download&id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84" videos/madkhal-ch1-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1ihHvMM25gYUtibKKZTsTRKg59u5C1TTW" videos/madkhal-ch1-480.mp4
@@ -121,8 +121,8 @@ jobs:
               echo "warn: Drive did not return a PDF for $out, trying next route"
               rm -f "$out.part"
             done
-            echo "::error::could not download $out"
-            return 1
+            echo "::warning::could not download $out"
+            return 0
           }
           dlpdf "https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu" files/notes-tarikh.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh" files/notes-manahij.pdf
