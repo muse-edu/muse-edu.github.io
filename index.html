@@ -288,7 +288,7 @@ a { color: inherit; }
 .mp-cover { position: absolute; inset: 0 0 auto 0; aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 70% 10%, #2b211a 0%, #14100e 70%); display: flex; align-items: flex-start; justify-content: center; pointer-events: none; }
 .mp-cover .ls-art { inset: 30% 0 0 0; height: 70%; }
 .mp-cover-title { position: absolute; inset-inline: 14px; inset-block-start: 8px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; color: #f3dfb6; text-shadow: 0 1px 5px rgba(0,0,0,.9); }
-.mp.has-started .mp-cover, .mp.is-playing .mp-cover { display: none; }
+.mp.has-started .mp-cover, .mp.is-playing .mp-cover, .mp:fullscreen .mp-cover { display: none; }
 .mp:fullscreen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
 .mp:fullscreen .mp-video { flex: 1; min-height: 0; aspect-ratio: auto; height: 100%; }
 .mp:-webkit-full-screen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
@@ -853,6 +853,12 @@ function pendingHtml() {
     return '<div class="ls-pending" role="status">' + playIcon + '<span class="ls-pending-title">الفيديو بيتجهز</span><span class="ls-pending-note">هيتحط هنا أول ما يخلص.</span></div>';
 }
 
+function startIndexFor(list) {
+    const conn = navigator.connection || {};
+    const slow = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 2.5);
+    return slow && list.length > 1 ? list.length - 1 : 0;
+}
+
 function playerHtml(video, key, cover) {
     if (!video) return pendingHtml();
     if (typeof video === 'string') {
@@ -865,7 +871,7 @@ function playerHtml(video, key, cover) {
     }
     const sources = (video.sources || []).filter((source) => source && source.src);
     if (!sources.length) return pendingHtml();
-    const first = sources[0];
+    const first = sources[startIndexFor(sources)] || sources[0];
     return '<div class="mp" data-key="' + esc(key) + '">'
         + '<video class="mp-video" playsinline preload="metadata" data-key="' + esc(key) + '"'
         + (video.poster ? ' poster="' + esc(video.poster) + '"' : '') + '>'
@@ -964,9 +970,7 @@ function bindPlayer() {
     }
 
     function pickQuality() {
-        const conn = navigator.connection || {};
-        const slow = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 2.5);
-        return slow && list.length > 1 ? list.length - 1 : 0;
+        return startIndexFor(list);
     }
 
     function togglePlay() {
@@ -1228,4 +1232,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-                   </html>
+    </html>
