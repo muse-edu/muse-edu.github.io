@@ -535,7 +535,7 @@ function notesFor(subject, chapter) {
 const videos = {
     'madkhal/ch1': {
         poster: 'https://drive.google.com/thumbnail?id=1Rrrf5SKJ8Y1DfgLlW97g7rE4rpG6GS84&sz=w640',
-        captions: '',
+        captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch1.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch1-720.mp4' },
             { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch1-480.mp4' },
@@ -543,10 +543,18 @@ const videos = {
     },
     'madkhal/ch2': {
         poster: 'https://drive.google.com/thumbnail?id=1T5S-raYDK1j0bTL1z_TUwkWDrlxB-7x1&sz=w640',
-        captions: '',
+        captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch2.vtt',
         sources: [
             { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch2-720.mp4' },
             { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch2-480.mp4' },
+        ],
+    },
+    'madkhal/ch3': {
+        poster: 'https://drive.google.com/thumbnail?id=1uNp-LTLdPrEbgLzCX79vbRJjxE8qW70s&sz=w640',
+        captions: 'https://ahmed-harmonix.github.io/lessons/videos/captions/madkhal-ch3.vtt',
+        sources: [
+            { label: '720p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch3-720.mp4' },
+            { label: '480p', src: 'https://ahmed-harmonix.github.io/lessons/videos/madkhal-ch3-480.mp4' },
         ],
     },
 };
@@ -585,6 +593,7 @@ const chapterNotes = {
 const chapterBoards = {
     'madkhal/ch1': 'https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2',
     'madkhal/ch2': 'https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP',
+    'madkhal/ch3': 'https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD',
 };
 
 function bookFor(subject) {
@@ -750,7 +759,7 @@ function playerHtml(video, key) {
         + '<video class="mp-video" playsinline preload="metadata" data-key="' + esc(key) + '"'
         + (video.poster ? ' poster="' + esc(video.poster) + '"' : '') + '>'
         + '<source src="' + esc(first.src) + '" type="video/mp4" />'
-        + (video.captions ? '<track kind="subtitles" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" />' : '')
+        + (video.captions ? '<track kind="captions" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" default />' : '')
         + '</video>'
         + '<div class="mp-spin" aria-hidden="true"></div>'
         + '<div class="mp-badge" aria-hidden="true">×2</div>'
@@ -763,6 +772,7 @@ function playerHtml(video, key) {
         + '<button class="mp-btn mp-toggle" type="button" aria-label="تشغيل">' + MP_ICON.play + '</button>'
         + '<button class="mp-btn mp-speed" type="button" aria-expanded="false" aria-label="سرعة التشغيل">1×</button>'
         + (sources.length > 1 ? '<button class="mp-btn mp-quality" type="button" aria-expanded="false" aria-label="الجودة">' + esc(first.label || '') + '</button>' : '')
+        + (video.captions ? '<button class="mp-btn mp-cc" type="button" aria-pressed="true" aria-label="الكابشن">CC</button>' : '')
         + '<button class="mp-btn mp-mute" type="button" aria-label="الصوت">' + MP_ICON.vol + '</button>'
         + '<input class="mp-vol" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت" />'
         + '<span class="mp-gap"></span>'
@@ -932,6 +942,18 @@ function bindPlayer() {
         speedBtn.setAttribute('aria-expanded', 'false');
     });
 
+    const ccBtn = box.querySelector('.mp-cc');
+    function setCaptions(on) {
+        const tracks = video.textTracks;
+        for (let i = 0; i < tracks.length; i += 1) {
+            if (tracks[i].kind === 'captions' || tracks[i].kind === 'subtitles') tracks[i].mode = on ? 'showing' : 'hidden';
+        }
+        if (ccBtn) { ccBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); writeStored('ls-captions', on ? 1 : 0); }
+    }
+    if (ccBtn) {
+        setCaptions(readStored('ls-captions', 1) === 1);
+        ccBtn.addEventListener('click', () => setCaptions(ccBtn.getAttribute('aria-pressed') !== 'true'));
+    }
     muteBtn.addEventListener('click', () => {
         video.muted = !video.muted;
         muteBtn.innerHTML = video.muted ? MP_ICON.mute : MP_ICON.vol;
