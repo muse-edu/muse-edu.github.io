@@ -251,6 +251,37 @@ body{background:#100c14;color:#f3ecf7}
 .nb-grid{grid-template-columns:repeat(3,1fr)}
 .nb-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 }
+
+/* ===== chapter assistant - nabs skin (launcher, avatar, bubbles, voice) ===== */
+html[data-aistyle] .ai-fab{width:58px;height:58px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#f8e7bd,#dcb26b 46%,#8f6f34 100%);color:#241a09;box-shadow:0 0 0 1px rgba(248,231,189,.35),0 14px 32px rgba(0,0,0,.5),0 0 26px rgba(220,178,107,.22)}
+html[data-aistyle] .ai-fab::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(220,178,107,.26);animation:aiPulse 3s ease-out infinite;pointer-events:none}
+@keyframes aiPulse{0%{transform:scale(.94);opacity:.7}70%{transform:scale(1.12);opacity:0}100%{opacity:0}}
+html[data-aistyle] .ai-sheet{background:radial-gradient(125% 85% at 88% -12%,rgba(124,92,255,.26),rgba(124,92,255,0) 58%),#1b1522;border:1px solid rgba(220,178,107,.26);border-radius:24px;box-shadow:0 28px 66px rgba(0,0,0,.66),0 0 0 1px rgba(220,178,107,.05) inset}
+html[data-aistyle] .ai-head{padding:14px 14px 12px;border-bottom:1px solid rgba(220,178,107,.14);display:flex;align-items:center;gap:10px;background:transparent}
+html[data-aistyle] .ai-ava{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,#f8e7bd,#dcb26b);color:#241a09;box-shadow:0 6px 16px rgba(220,178,107,.3);flex:0 0 auto}
+html[data-aistyle] .ai-title{font-size:14.5px;font-weight:700;color:#f6eeff}
+html[data-aistyle] .ai-sub{font-size:11px;color:#a89ab6}
+html[data-aistyle] .ai-clear,html[data-aistyle] .ai-vc{font-size:11px;color:#cfc3dd;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 10px;cursor:pointer}
+html[data-aistyle] .ai-vc{display:grid;place-items:center;width:32px;height:32px;padding:0;color:#cfc3dd}
+html[data-aistyle] .ai-vc.is-on{background:linear-gradient(150deg,#f8e7bd,#dcb26b);border-color:transparent;color:#241a09;box-shadow:0 6px 16px rgba(220,178,107,.35)}
+html[data-aistyle] .ai-x{background:transparent;border:0;color:#a89ab6;font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+html[data-aistyle] .ai-top{margin:0;padding:10px 14px 0;font-size:11.5px;color:#a89ab6}
+html[data-aistyle] .ai-log{padding:12px 14px 6px}
+html[data-aistyle] .ai-msg{max-width:90%;padding:11px 13px;border-radius:16px;font-size:13.5px;line-height:1.85;position:relative}
+html[data-aistyle] .ai-bot{background:#251d31;border:1px solid rgba(220,178,107,.16);color:#efe6f7;border-end-start-radius:6px}
+html[data-aistyle] .ai-me{background:linear-gradient(150deg,#f2d59b,#dcb26b);color:#241a09;border:0;border-end-end-radius:6px;font-weight:600}
+html[data-aistyle] .ai-time{display:block;font-size:10px;color:#8b7e9c;margin-top:6px}
+html[data-aistyle] .ai-me .ai-time{color:rgba(36,26,9,.55)}
+html[data-aistyle] .ai-spk{position:absolute;inset-inline-end:8px;bottom:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(220,178,107,.3);background:rgba(220,178,107,.1);color:#e0b96a;cursor:pointer;padding:0}
+html[data-aistyle] .ai-spk.is-on{background:linear-gradient(150deg,#f8e7bd,#dcb26b);color:#241a09;border-color:transparent}
+html[data-aistyle] .ai-bot:has(.ai-spk){padding-bottom:34px}
+html[data-aistyle] .ai-chips{padding:4px 14px 10px;display:flex;gap:7px;flex-wrap:wrap}
+html[data-aistyle] .ai-chip{font-size:11.5px;color:#e6dcf2;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);border-radius:999px;padding:6px 11px;cursor:pointer}
+html[data-aistyle] .ai-form{padding:10px 12px;border-top:1px solid rgba(220,178,107,.14);display:flex;gap:8px;background:rgba(0,0,0,.16)}
+html[data-aistyle] .ai-in{flex:1;background:#171021;border:1px solid rgba(220,178,107,.2);border-radius:999px;padding:11px 14px;color:#f6eeff;font-size:14px}
+html[data-aistyle] .ai-in::placeholder{color:#8b7e9c}
+html[data-aistyle] .ai-send{background:linear-gradient(150deg,#f2d59b,#dcb26b);color:#241a09;border:0;border-radius:999px;padding:0 16px;font-weight:700;font-size:13px;cursor:pointer}
+html[data-aistyle] .ai-note{margin:0;padding:0 14px 12px;font-size:10.5px;color:#7b6d8a}
 </style>
 </head>
 <body>
@@ -716,6 +747,7 @@ function assistPanel(key) {
     + '<div class="ai-head">'
     + '<span class="ai-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.8 4.8 4.8 1.8-4.8 1.8L12 16.4l-1.8-4.8L5.4 9.8l4.8-1.8z"/><path d="M18.4 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg></span>'
     + '<div class="ai-htxt"><span class="ai-title">مساعد الفصل</span><span class="ai-sub" id="aiSub"></span></div>'
+    + '<button class="ai-vc" id="aiVoice" type="button" aria-label="الرد بالصوت" aria-pressed="false">'+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18.2 6.6a7.5 7.5 0 0 1 0 10.8"/></svg>'+'</button>'
     + '<button class="ai-clear" id="aiClear" type="button" aria-label="مسح المحادثة">تفريغ</button>'
     + '<button class="ai-x" id="aiClose" type="button" aria-label="إغلاق">×</button></div>'
     + '<p class="ai-top">بيجاوب من ملخص الفصل ده</p>'
@@ -833,6 +865,68 @@ function aiRichInto(el, text) {
   el.innerHTML = html;
 }
 
+// ---- voice replies: browser speech synthesis only (free, offline, no API) ----
+const AI_VOICE_KEY = 'muse-voice-on';
+let aiGestureSeen = false;
+let aiVoiceCache = null;
+function aiVoiceOn() { try { return localStorage.getItem(AI_VOICE_KEY) === '1'; } catch (e) { return false; } }
+function aiVoiceSave(on) { try { localStorage.setItem(AI_VOICE_KEY, on ? '1' : '0'); } catch (e) {} }
+function aiVoicePick() {
+  if (!('speechSynthesis' in window)) return null;
+  let list = [];
+  try { list = window.speechSynthesis.getVoices() || []; } catch (e) { list = []; }
+  const ar = list.filter(function (v) { return /^ar/i.test(v.lang || ''); });
+  if (!ar.length) return null;
+  aiVoiceCache = ar.filter(function (v) { return /^ar[-_]EG/i.test(v.lang); })[0]
+    || ar.filter(function (v) { return /^ar[-_]SA/i.test(v.lang); })[0]
+    || ar[0];
+  return aiVoiceCache;
+}
+function aiVoiceReady() {
+  if (!('speechSynthesis' in window)) return false;
+  return !!aiVoicePick();
+}
+function aiSpeakText(t) {
+  let x = String(t || '');
+  x = x.replace(/\|[^|\n]*\|/g, ' ');          // table rows
+  x = x.replace(/^[\s]*[-•*]\s*/gm, '');        // bullets
+  x = x.replace(/[#*_`>]/g, '');
+  x = x.replace(/\s+/g, ' ').trim();
+  if (x.length > 700) x = x.slice(0, 700).replace(/\s\S*$/, '') + '…';
+  return x;
+}
+function aiSpeak(t, btn) {
+  if (!('speechSynthesis' in window)) return false;
+  const v = aiVoicePick();
+  if (!v) return false;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(aiSpeakText(t));
+    u.voice = v;
+    u.lang = v.lang || 'ar-EG';
+    u.rate = 0.97;
+    u.pitch = 1;
+    if (btn) {
+      btn.classList.add('is-on');
+      u.onend = function () { btn.classList.remove('is-on'); };
+      u.onerror = function () { btn.classList.remove('is-on'); };
+    }
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch (e) { return false; }
+}
+function aiStopSpeak() {
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+  document.querySelectorAll('.ai-spk.is-on').forEach(function (b) { b.classList.remove('is-on'); });
+}
+function aiAutoSpeak(t) {
+  if (!aiGestureSeen || !aiVoiceOn()) return;
+  aiSpeak(t);
+}
+if ('speechSynthesis' in window) {
+  try { window.speechSynthesis.onvoiceschanged = function () { aiVoiceCache = null; }; } catch (e) {}
+}
+
 function aiPush(who, text, silent) {
   const log = document.getElementById('aiLog');
   if (!log) return;
@@ -848,6 +942,22 @@ function aiPush(who, text, silent) {
   const d = new Date();
   t.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   el.appendChild(t);
+  if (who !== 'me' && text && text !== AI_LOADING && text !== AI_FAIL) {
+    const sp = document.createElement('button');
+    sp.type = 'button';
+    sp.className = 'ai-spk';
+    sp.setAttribute('aria-label', 'اسمع الرد');
+    sp.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18.2 6.6a7.5 7.5 0 0 1 0 10.8"/></svg>';
+    sp.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (sp.classList.contains('is-on')) { aiStopSpeak(); return; }
+      aiGestureSeen = true;
+      aiSpeak(text, sp);
+    });
+    el.appendChild(sp);
+    if (!silent) aiAutoSpeak(text);
+  }
   log.appendChild(el);
   log.scrollTop = log.scrollHeight;
   if (!silent && text && text !== AI_LOADING && text !== AI_FAIL) {
@@ -1056,6 +1166,39 @@ function bindAssist() {
   const input = document.getElementById('aiInput');
   const log = document.getElementById('aiLog');
   const clear = document.getElementById('aiClear');
+  const vc = document.getElementById('aiVoice');
+  const paintVoice = function () {
+    if (!vc) return;
+    const on = aiVoiceOn();
+    vc.classList.toggle('is-on', on);
+    vc.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  paintVoice();
+  if (vc) vc.addEventListener('click', function (e2) {
+    e2.preventDefault();
+    e2.stopPropagation();
+    aiGestureSeen = true;
+    const sub = document.getElementById('aiSub');
+    if (aiVoiceOn()) {
+      aiVoiceSave(false);
+      aiStopSpeak();
+      paintVoice();
+      if (sub) sub.textContent = 'الصوت اتقفل';
+      return;
+    }
+    if (!('speechSynthesis' in window)) {
+      if (sub) sub.textContent = 'المتصفح ده مش بيدعم الصوت';
+      return;
+    }
+    if (!aiVoiceReady()) {
+      if (sub) sub.textContent = 'مفيش صوت عربي متاح على الجهاز ده';
+      return;
+    }
+    aiVoiceSave(true);
+    paintVoice();
+    if (sub) sub.textContent = 'الرد بالصوت شغال';
+    aiSpeak('الرد بالصوت شغال', vc);
+  });
 
   const keepScroll = function () {
     const y = window.scrollY || window.pageYOffset || 0;
@@ -1092,8 +1235,9 @@ function bindAssist() {
   };
 
   if (fab) fab.addEventListener('click', function () {
+    aiGestureSeen = true;
     sheet.hidden = !sheet.hidden;
-    if (sheet.hidden) return;
+    if (sheet.hidden) { aiStopSpeak(); return; }
     const sub = document.getElementById('aiSub');
     if (sub && !sub.textContent) {
       const h1 = document.querySelector('h1.file-title');
