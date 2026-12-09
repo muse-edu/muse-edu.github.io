@@ -43,6 +43,7 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1gOfn2xsav4ar2-cdVHK2q5A_Hdf4Bw6f" videos/madkhal-ch6-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1adJZpg_mS--WQSptNXOdGWa-i6B-5P52" videos/tarikh-ch1-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1a-3bDhaHuGwlfe6z5zaliJVZPOY9CU52" videos/tarikh-ch2-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=1FQOCs6TK_xKMJcudIuKH4_bgp2OB2vhc" videos/tarikh-ch3-720.mp4
 
       - name: Download lesson PDFs from Drive
         run: |
@@ -74,6 +75,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1He0ZnfSKPbILQM72M6XraCJ1aCuvVoBP" files/board-madkhal-ch6.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1k_gEmhLh-mzKX_gSL4GHrNS8xOaNkdzW" files/board-tarikh-ch1.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1xWc0qW0KOs4QpI13srIVZmMLx3cFjQFq" files/board-tarikh-ch2.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1b4oeDdIHS1uetc5LI5mTKK9BljQjg14t" files/board-tarikh-ch3.pdf
 
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
