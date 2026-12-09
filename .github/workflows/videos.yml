@@ -20,40 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download assistant data
-        run: |
-          set -euo pipefail
-          mkdir -p assist
-          dl() {
-            url="$1"; out="$2"
-            echo "downloading $out"
-            curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$url"
-            if head -c 300 "$out.part" | grep -qiE '<!doctype html|<html'; then
-              echo "::error::Drive returned an HTML page instead of data for $out"
-              rm -f "$out.part"
-              return 1
-            fi
-            python3 - "$out.part" <<'PY'
-          import json, sys
-          data = json.load(open(sys.argv[1], encoding='utf-8'))
-          assert isinstance(data, list) and data and all('q' in d and 'a' in d for d in data)
-          print('ok', len(data), 'units')
-          PY
-            mv "$out.part" "$out"
-            ls -l "$out"
-          }
-          dl "https://drive.google.com/uc?export=download&id=1DWI_VUbKR8TobIeTOLSy15ZBGmAjJjEK" assist/manahij-ch1.json
-          dl "https://drive.google.com/uc?export=download&id=1Z66B4Yr9wXcKGnbdomfXwYnY8keEPBRq" assist/manahij-ch2.json
-          dl "https://drive.google.com/uc?export=download&id=1cwl7rwJVlD2aOu9fzAtepK3gUaT3sqQs" assist/manahij-ch3.json
-          dl "https://drive.google.com/uc?export=download&id=1pYUKeJ669I8_7wYZMQNKAd0o5pQa2Z92" assist/tarikh-ch1.json
-          dl "https://drive.google.com/uc?export=download&id=1uNawkQdPt3YW60h0hRiZN188O-fuNhz-" assist/tarikh-ch2.json
-          dl "https://drive.google.com/uc?export=download&id=1h8aOafp3jbSUVa_RUPDu3ZcecHtCzO8V" assist/tarikh-ch3.json
-          dl "https://drive.google.com/uc?export=download&id=1IJJAeYaUWbUzWZdO6ceXFA4OuB-8eVds" assist/tarikh-ch4.json
-          dl "https://drive.google.com/uc?export=download&id=1s_G-XdYEuZ-PBHV9_6Yd82cMUgy8eHRd" assist/tarikh-ch5.json
-          dl "https://drive.google.com/uc?export=download&id=1hZHiYUlyc_E_845iOZ4XjqnrE3z05ud-" assist/tarikh-ch6.json
-          dl "https://drive.google.com/uc?export=download&id=1vD30boZIddDL6xJRKrNYg2Py6RPiPgQl" assist/tarikh-ch7.json
-          dl "https://drive.google.com/uc?export=download&id=1kgPp0inhe8H2V5kLZinRd86J5y7bfYGm" assist/tarikh-ch8.json
-
       - name: Download videos from Drive
         run: |
           set -euo pipefail
