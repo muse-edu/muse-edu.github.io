@@ -1534,7 +1534,7 @@ const sources = (video.sources || []).filter((source) => source && source.src);
 if (!sources.length) return pendingHtml();
 const first = sources[startIndexFor(sources)] || sources[0];
 return '<div class="mp" data-key="' + esc(key) + '">'
-+ '<video class="mp-video" playsinline preload="none" data-key="' + esc(key) + '"'
++ '<video class="mp-video" playsinline preload="metadata" data-key="' + esc(key) + '"'
 + ' poster="' + esc(video.poster || fileUrl('art/' + key.replace('/', '-') + '.jpg')) + '"' + '>'
 + '<source src="' + esc(first.src) + '" type="video/mp4" />'
 + (video.captions ? '<track kind="captions" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" default />' : '')
@@ -2341,4 +2341,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-    </html>
+  </html>
