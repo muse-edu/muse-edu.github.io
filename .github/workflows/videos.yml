@@ -54,7 +54,11 @@ jobs:
             out="${f%-720.mp4}-480.mp4"
             if [ -s "$out" ]; then echo "already have $out"; continue; fi
             echo "encoding $out"
-            ffmpeg -y -loglevel error -i "$f" -vf scale=-2:480 -c:v libx264 -preset medium -crf 28 -c:a aac -b:a 64k -movflags +faststart "$out"
+            ffmpeg -y -loglevel error -i "$f" -vf scale=-2:480 -c:v libx264 -preset medium -crf 30 -c:a aac -b:a 32k -ac 1 -movflags +faststart "$out"
+            if [ "$(stat -c%s "$out")" -ge "$(stat -c%s "$f")" ]; then
+              echo "480p came out bigger than the 720p source, re-encoding smaller"
+              ffmpeg -y -loglevel error -i "$f" -vf scale=-2:480 -c:v libx264 -preset medium -crf 34 -c:a aac -b:a 24k -ac 1 -movflags +faststart "$out"
+            fi
             ls -l "$out"
           done
 
