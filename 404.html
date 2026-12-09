@@ -286,14 +286,14 @@ a { color: inherit; }
 .ls-media .ls-num { z-index: 1; }
 .ls-media .ls-media-note { z-index: 1; }
 .mp-cover { position: absolute; inset: 0 0 auto 0; aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 70% 10%, #2b211a 0%, #14100e 70%); display: flex; align-items: flex-start; justify-content: center; pointer-events: none; }
-.mp-cover .ls-art { inset: 0 0 18% 0; height: 82%; }
-.mp-cover-title { position: absolute; inset-inline: 12px; inset-block-end: 10px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; color: #f3dfb6; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.mp-cover .ls-art { inset: 30% 0 0 0; height: 70%; }
+.mp-cover-title { position: absolute; inset-inline: 14px; inset-block-start: 8px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; color: #f3dfb6; text-shadow: 0 1px 5px rgba(0,0,0,.9); }
 .mp.has-started .mp-cover, .mp.is-playing .mp-cover { display: none; }
 .mp:fullscreen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
 .mp:fullscreen .mp-video { flex: 1; min-height: 0; aspect-ratio: auto; height: 100%; }
 .mp:-webkit-full-screen { display: flex; flex-direction: column; border-radius: 0; border: 0; background: #000; width: 100vw; height: 100vh; }
 .mp:-webkit-full-screen .mp-video { flex: 1; min-height: 0; aspect-ratio: auto; height: 100%; }
-.mp.is-rot { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); z-index: 99; }
+
 /* player */
 .ls-stage { position: relative; }
 .mp { position: relative; border-radius: 16px; overflow: hidden; background: #0b0908; border: 1px solid #2a2320; }
@@ -974,19 +974,25 @@ function bindPlayer() {
         else video.pause();
     }
 
+    function nativeFullscreen() {
+        if (!video.webkitEnterFullscreen) return false;
+        try {
+            if (document.fullscreenElement) document.exitFullscreen();
+            video.webkitEnterFullscreen();
+            return true;
+        } catch (error) { return false; }
+    }
+
     function lockLandscape() {
         const o = screen.orientation;
         if (o && o.lock) {
-            o.lock('landscape').catch(() => {
-                if (window.innerHeight > window.innerWidth) box.classList.add('is-rot');
-            });
-        } else if (window.innerHeight > window.innerWidth) {
-            box.classList.add('is-rot');
+            o.lock('landscape').catch(() => { nativeFullscreen(); });
+        } else {
+            nativeFullscreen();
         }
     }
 
     function unlockLandscape() {
-        box.classList.remove('is-rot');
         try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (error) { /* مش مدعوم */ }
     }
 
@@ -1222,4 +1228,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-    </html>
+                   </html>
