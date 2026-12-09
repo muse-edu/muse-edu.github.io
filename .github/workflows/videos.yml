@@ -43,6 +43,36 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1gOfn2xsav4ar2-cdVHK2q5A_Hdf4Bw6f" videos/madkhal-ch6-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1adJZpg_mS--WQSptNXOdGWa-i6B-5P52" videos/tarikh-ch1-720.mp4
 
+      - name: Download lesson PDFs from Drive
+        run: |
+          set -euo pipefail
+          mkdir -p files
+          dlpdf() {
+            url="$1"; out="$2"
+            if [ -s "$out" ]; then echo "already have $out"; return 0; fi
+            curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$url"
+            if ! head -c 5 "$out.part" | grep -q '%PDF'; then
+              echo "::error::Drive did not return a PDF for $out"
+              rm -f "$out.part"
+              return 1
+            fi
+            mv "$out.part" "$out"
+            ls -l "$out"
+          }
+          dlpdf "https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu" files/notes-tarikh.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh" files/notes-manahij.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=19O1S0H6fN2FOqlRp8LUf0_FDQq7Q8A3P" files/notes-nazariya.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1sGkqDGhz8PkbjbAZgyqG2Iy-_Tfjw1B1" files/notes-arabiyya.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1Iy3iXXl8siCHUbaCR4kcihsl6ofvzc7l" files/notes-urud.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh" files/notes-madkhal.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1Dx7Flxjv1MwaLWO1EwJaEDGu8gh8-yR2" files/board-madkhal-ch1.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP" files/board-madkhal-ch2.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD" files/board-madkhal-ch3.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX" files/board-madkhal-ch4.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=15Ybus3CvHfOQumLlUMipFWnVjSuWkluT" files/board-madkhal-ch5.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1He0ZnfSKPbILQM72M6XraCJ1aCuvVoBP" files/board-madkhal-ch6.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1k_gEmhLh-mzKX_gSL4GHrNS8xOaNkdzW" files/board-tarikh-ch1.pdf
+
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
@@ -67,7 +97,7 @@ jobs:
           set -euo pipefail
           git config user.name "muse-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add videos
+          git add videos files
           if git diff --cached --quiet; then
             echo "nothing new to commit"
             exit 0
