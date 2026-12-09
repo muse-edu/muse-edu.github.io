@@ -283,6 +283,9 @@ html[data-aistyle] .ai-in::placeholder{color:#8b7e9c}
 html[data-aistyle] .ai-send{background:linear-gradient(150deg,#f2d59b,#dcb26b);color:#241a09;border:0;border-radius:999px;padding:0 16px;font-weight:700;font-size:13px;cursor:pointer}
 html[data-aistyle] .ai-note{margin:0;padding:0 14px 12px;font-size:10.5px;color:#7b6d8a}
 html[data-aistyle] .ai-voice-note{margin:10px 2px 2px;padding:9px 11px;border-radius:12px;background:rgba(220,178,107,.1);border:1px solid rgba(220,178,107,.28);color:#e6dcf2;font-size:11.5px;line-height:1.7}
+html[data-aistyle] .ai-spk.is-load{opacity:.55;animation:aiBlink 1s ease-in-out infinite}
+html[data-aistyle] .ai-spk.is-dead{opacity:.3;cursor:default}
+@keyframes aiBlink{0%,100%{opacity:.35}50%{opacity:.85}}
 </style>
 </head>
 <body>
@@ -1013,9 +1016,76 @@ function aiSpeak(t, btn) {
     }, 60);
   });
 }
+const AI_TTS = 'https://muse-assistant.muse-edu.workers.dev/tts';
+const aiTtsCache = new Map();
+let aiAudioEl = null;
+let aiAudioBtn = null;
+
+function aiDeviceId() {
+  try {
+    let d = localStorage.getItem('muse-device');
+    if (!d) { d = 'dev-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('muse-device', d); }
+    return d;
+  } catch (e) { return 'dev-anon'; }
+}
+function aiTtsUid() {
+  return ((typeof currentUser !== 'undefined' && currentUser && currentUser.uid) || aiDeviceId());
+}
+function aiTtsStop() {
+  if (aiAudioEl) { try { aiAudioEl.pause(); } catch (e) {} aiAudioEl = null; }
+  if (aiAudioBtn) { aiAudioBtn.classList.remove('is-on'); aiAudioBtn.classList.remove('is-load'); aiAudioBtn = null; }
+  aiStopSpeak();
+}
+function aiTtsPlay(text, btn) {
+  const clean = aiSpeakText(text);
+  if (!clean) return;
+  if (btn && aiAudioBtn === btn && aiAudioEl) { aiTtsStop(); return; }
+  aiTtsStop();
+  aiAudioBtn = btn || null;
+  if (btn) btn.classList.add('is-load');
+  const start = function (url) {
+    if (btn) btn.classList.remove('is-load');
+    const a = new Audio(url);
+    aiAudioEl = a;
+    if (btn) btn.classList.add('is-on');
+    a.onended = function () { if (btn) btn.classList.remove('is-on'); if (aiAudioEl === a) aiAudioEl = null; };
+    a.onerror = function () { if (btn) btn.classList.remove('is-on'); aiVoiceLog('audio element error'); };
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(function (e) { aiVoiceLog('play blocked', e && e.name); aiTtsStop(); });
+  };
+  const cached = aiTtsCache.get(clean);
+  if (cached) { start(cached); return; }
+  fetch(AI_TTS, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: clean, uid: aiTtsUid() })
+  }).then(function (r) {
+    if (!r.ok) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        aiVoiceLog('tts status ' + r.status, d && (d.error || d.message || ''));
+        throw new Error('tts-' + r.status);
+      });
+    }
+    return r.blob();
+  }).then(function (b) {
+    if (!b || !b.size) throw new Error('tts-empty');
+    const url = URL.createObjectURL(b);
+    aiTtsCache.set(clean, url);
+    start(url);
+  }).catch(function (err) {
+    if (btn) btn.classList.remove('is-load');
+    aiVoiceLog('tts failed: ' + (err && err.message));
+    aiVoiceReady(function (ok) {
+      if (ok) { aiSpeak(clean, btn); return; }
+      if (btn) { btn.disabled = true; btn.classList.add('is-dead'); }
+      aiVoiceFail('tts');
+    });
+  });
+}
+
 function aiAutoSpeak(t) {
-  if (!aiGestureSeen || !aiVoiceOn() || !aiVoiceOk) return;
-  aiSpeak(t);
+  if (!aiGestureSeen || !aiVoiceOn()) return;
+  aiTtsPlay(t, null);
 }
 if (aiVoiceSupported()) {
   try { window.speechSynthesis.onvoiceschanged = function () { aiVoicesNow(); }; } catch (e) {}
@@ -1045,9 +1115,9 @@ function aiPush(who, text, silent) {
     sp.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      if (sp.classList.contains('is-on')) { aiStopSpeak(); return; }
       aiGestureSeen = true;
-      aiSpeak(text, sp);
+      if (sp.classList.contains('is-on')) { aiTtsStop(); return; }
+      aiTtsPlay(text, sp);
     });
     el.appendChild(sp);
     if (!silent) aiAutoSpeak(text);
@@ -1280,15 +1350,10 @@ function bindAssist() {
       if (sub) sub.textContent = 'الصوت اتقفل';
       return;
     }
-    if (!aiVoiceSupported()) { aiVoiceFail('unsupported'); return; }
-    if (sub) sub.textContent = 'بيدوّر على صوت عربي…';
-    aiVoiceReady(function (ok) {
-      if (!ok) { aiVoiceFail('novoice'); return; }
-      aiVoiceSave(true);
-      paintVoice();
-      if (sub) sub.textContent = 'الرد بالصوت شغال';
-      aiSpeak('الرد بالصوت شغال', vc);
-    });
+    aiVoiceSave(true);
+    paintVoice();
+    if (sub) sub.textContent = 'الرد بالصوت شغال';
+    aiTtsPlay('الرد بالصوت شغال', vc);
   });
 
   const keepScroll = function () {
