@@ -377,6 +377,15 @@ const books = {
     madkhal: 'https://drive.google.com/uc?export=download&id=1WGWqczSyZrkvwXkQqgrw8SPUDjyHl5Pi',
 };
 
+const subjectNotes = {
+    tarikh: 'https://drive.google.com/uc?export=download&id=1GbHg2CKc4shr0pXAXOSPgsLkSMrEJ4Pu',
+    manahij: 'https://drive.google.com/uc?export=download&id=16loUNfoReoeBtSUJ3XQ_BpM921wJhOkh',
+    nazariya: 'https://drive.google.com/uc?export=download&id=19O1S0H6fN2FOqlRp8LUf0_FDQq7Q8A3P',
+    madkhal: 'https://drive.google.com/uc?export=download&id=1872K_I8OixywWpGiRkYeCscgA5LK6LGq',
+    arabiyya: 'https://drive.google.com/uc?export=download&id=1sGkqDGhz8PkbjbAZgyqG2Iy-_Tfjw1B1',
+    urud: 'https://drive.google.com/uc?export=download&id=1Iy3iXXl8siCHUbaCR4kcihsl6ofvzc7l',
+};
+
 const chapterNotes = {
     'madkhal/ch1': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
     'madkhal/ch2': 'https://drive.google.com/uc?export=download&id=1C8Bh2MIvSsmrj75ZJaVLckMU-6MWo0Sh',
@@ -391,7 +400,7 @@ function bookFor(subject) {
 }
 
 function notesPdfFor(subject, chapter) {
-    return chapterNotes[`${subject}/${chapter}`];
+    return chapterNotes[`${subject}/${chapter}`] || subjectNotes[subject];
 }
 
 
