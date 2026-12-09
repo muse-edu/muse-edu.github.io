@@ -220,6 +220,15 @@ jobs:
           f 1NkzUo339rsX3xGukvyAZ4s1b2SYfI3w- tajawal-700-ar.woff2
           f 1TmKVZwDqp4GtTMX3J4RLI6cYniX4_Pjw tajawal-700-latin.woff2
 
+      - name: Publish video assets to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view nazariya-v1 >/dev/null 2>&1 || gh release create nazariya-v1 --title "nazariya videos" --notes "Lesson video assets served from GitHub Releases."
+          gh release upload nazariya-v1 videos/nazariya-ch*-720.mp4 --clobber
+          gh release view nazariya-v1 --json assets -q '.assets[].name'
+
       - name: Install poppler-utils
         run: |
           sudo apt-get update -qq
