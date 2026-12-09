@@ -685,24 +685,42 @@ function aiPara(seg) {
   return '<p>' + aiEsc(seg) + '</p>';
 }
 
+function aiSeg(seg) {
+  const p0 = aiPairs(seg);
+  if (p0) return { lead: '', pairs: p0 };
+  let idx = -1;
+  for (let t = 0; t < 6; t++) {
+    idx = seg.indexOf(':', idx + 1);
+    if (idx < 0) break;
+    const p = aiPairs(seg.slice(idx + 1).trim());
+    if (p) return { lead: seg.slice(0, idx).trim(), pairs: p };
+  }
+  return null;
+}
+
 function aiRich(text) {
   const src = String(text || '').replace(/\r/g, '');
   const segs = src.split(/[؛;\n]+\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
   const out = [];
   let i = 0;
   while (i < segs.length) {
-    const p = aiPairs(segs[i]);
-    if (p) {
-      const sig = p.map(function (x) { return x[0]; }).join('|');
-      const run = [p];
+    const s0 = aiSeg(segs[i]);
+    if (s0) {
+      const sig = s0.pairs.map(function (x) { return x[0]; }).join('|');
+      const run = [s0.pairs];
       let j = i + 1;
       while (j < segs.length) {
-        const q = aiPairs(segs[j]);
-        if (!q || q.map(function (x) { return x[0]; }).join('|') !== sig) break;
-        run.push(q);
+        const q = aiSeg(segs[j]);
+        if (!q || q.lead || q.pairs.map(function (x) { return x[0]; }).join('|') !== sig) break;
+        run.push(q.pairs);
         j++;
       }
-      if (run.length >= 2) { out.push(aiTable(run)); i = j; continue; }
+      if (run.length >= 2) {
+        if (s0.lead) out.push('<p>' + aiEsc(s0.lead) + '</p>');
+        out.push(aiTable(run));
+        i = j;
+        continue;
+      }
     }
     out.push(aiPara(segs[i]));
     i++;
