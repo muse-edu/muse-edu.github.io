@@ -319,16 +319,15 @@ chapters: [
 slug: 'nazariya',
 name: 'قواعد الموسيقى النظرية',
 chapters: [
-{ slug: 'ch1', title: 'المقدمة' },
-{ slug: 'ch2', title: 'التدوين الموسيقي' },
-{ slug: 'ch3', title: 'السلالم الكبيرة والصغيرة' },
-{ slug: 'ch4', title: 'تمارين على السلالم' },
-{ slug: 'ch5', title: 'المسافات الموسيقية (الجزء الأول)' },
-{ slug: 'ch6', title: 'المسافات الموسيقية (الجزء الثاني)' },
-{ slug: 'ch7', title: 'التآلفات الثلاثية وانتساباتها' },
-{ slug: 'ch8', title: 'إشارات الاختصار' },
-{ slug: 'ch9', title: 'الإيقاع والموازين' },
-{ slug: 'ch10', title: 'تدريبات على ما سبق دراسته' },
+{ slug: 'ch1', title: 'المقدمة', from: 5, to: 6 },
+{ slug: 'ch2', title: 'التدوين الموسيقي', from: 7, to: 22 },
+{ slug: 'ch3', title: 'السلالم الكبيرة والصغيرة', from: 23, to: 51 },
+{ slug: 'ch4', title: 'تمارين على السلالم', from: 52, to: 67 },
+{ slug: 'ch5', title: 'المسافات الموسيقية', from: 68, to: 83 },
+{ slug: 'ch6', title: 'التآلفات الثلاثية وانتساباتها', from: 84, to: 88 },
+{ slug: 'ch7', title: 'إشارات الاختصار', from: 89, to: 105 },
+{ slug: 'ch8', title: 'الإيقاع والموازين', from: 106, to: 118 },
+{ slug: 'ch9', title: 'تدريبات على ما سبق دراسته', from: 119, to: 141 },
 ],
 },
 {
@@ -1525,7 +1524,7 @@ bridge: () => `<rect x="22" y="36" width="56" height="42" rx="8" fill="${AP.c}"/
 const ART_MAP = {
 'tarikh/ch1': 'drumfire', 'tarikh/ch2': 'instruments', 'tarikh/ch3': 'pyramid', 'tarikh/ch4': 'ziggurat', 'tarikh/ch5': 'greece', 'tarikh/ch6': 'coptic', 'tarikh/ch7': 'castle', 'tarikh/ch8': 'folk',
 'manahij/ch1': 'growth', 'manahij/ch2': 'blocks', 'manahij/ch3': 'books', 'manahij/ch4': 'puzzle',
-'nazariya/ch1': 'openbook', 'nazariya/ch2': 'staff', 'nazariya/ch3': 'stairs', 'nazariya/ch4': 'pencil', 'nazariya/ch5': 'interval', 'nazariya/ch6': 'piano', 'nazariya/ch7': 'chord', 'nazariya/ch8': 'repeat', 'nazariya/ch9': 'metronome', 'nazariya/ch10': 'target',
+'nazariya/ch1': 'openbook', 'nazariya/ch2': 'staff', 'nazariya/ch3': 'stairs', 'nazariya/ch4': 'pencil', 'nazariya/ch5': 'interval', 'nazariya/ch6': 'piano', 'nazariya/ch7': 'chord', 'nazariya/ch8': 'metronome', 'nazariya/ch9': 'target',
 'madkhal/ch1': 'campus', 'madkhal/ch2': 'student', 'madkhal/ch3': 'teacher', 'madkhal/ch4': 'heartteacher', 'madkhal/ch5': 'trophy', 'madkhal/ch6': 'shelter',
 'arabiyya/ch1': 'accidental', 'arabiyya/ch2': 'oud', 'arabiyya/ch3': 'quarters', 'arabiyya/ch4': 'beads', 'arabiyya/ch5': 'maqam', 'arabiyya/ch6': 'ney', 'arabiyya/ch7': 'darbuka',
 'urud/ch1': 'scroll', 'urud/ch2': 'syllables', 'urud/ch3': 'sea', 'urud/ch4': 'circles', 'urud/ch5': 'bridge',
@@ -1635,7 +1634,7 @@ return brandBar + header(subject.name, fact)
 function chapterView(subject, chapter) {
 const video = videoFor(subject.slug, chapter.slug);
 const stage = playerHtml(video, subject.slug + '/' + chapter.slug, '<div class="mp-cover" aria-hidden="true">' + artFor(subject.slug, chapter.slug) + '<span class="mp-cover-title">' + esc(chapter.title) + '</span></div>');
-return brandBar + header(chapter.title, subject.name)
+return brandBar + header(chapter.title, subject.name + (chapter.from ? ' · صفحات الكتاب ' + chapter.from + '–' + chapter.to : ''))
 + backLink(to('/subject/' + subject.slug), 'كل الفصول')
 + '<div class="ls-stage">' + stage + '</div>'
 + '<div class="ls-files">'
@@ -2504,4 +2503,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-  </html>
+ </html>
