@@ -724,7 +724,7 @@ function arClip(t, n) {
   return m > n * 0.5 ? cut.slice(0, m + 1) : cut.replace(/\s\S*$/, '') + '…';
 }
 
-const AI_SHAPE_T = /(جدول|جداول|مقارن|فرق|فروق)/;
+const AI_SHAPE_T = /(جدول|جداول|مقارن|قارن|يقارن|فرق|فروق)/;
 const AI_SHAPE_L = /(قايمه|قائمه|خطوات|عدد|نقاط|ترتيب)/;
 
 function arWantTable(q) { return AI_SHAPE_T.test(arN(q)); }
@@ -747,7 +747,7 @@ function arAsk(key, q) {
     const pass = function (floor) {
       for (let i = 0; i < lim; i++) {
         const c = scored[i];
-        if (c.cov < floor) continue;
+        if (c.cov < floor || c.score < 2.2) continue;
         const rawC = c.doc.u.a || '';
         const html = arRichHas(rawC, wantT ? '<table' : '<ol') ? aiRich(rawC) : '';
         if (!html) continue;
@@ -756,7 +756,7 @@ function arAsk(key, q) {
       }
       return null;
     };
-    shaped = pass(0.45) || pass(0.3);
+    shaped = pass(0.45);
   }
   const top = shaped || scored[0];
   if (!shaped && (top.cov < 0.45 || top.score < 2.2)) {
@@ -2578,4 +2578,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-                     </html>
+  </html>
