@@ -218,6 +218,11 @@ jobs:
           f 1NkzUo339rsX3xGukvyAZ4s1b2SYfI3w- tajawal-700-ar.woff2
           f 1TmKVZwDqp4GtTMX3J4RLI6cYniX4_Pjw tajawal-700-latin.woff2
 
+      - name: Rebuild assistant data
+        run: |
+          set -euo pipefail
+          python3 tools/build-assist.py
+
       - name: Commit videos
         run: |
           set -euo pipefail
