@@ -22,11 +22,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p videos/captions
-          base="https://github.com/muse-edu/muse-edu.github.io/releases/download/captions"
-          for f in ar-ch1.vtt urud-ch3a.vtt urud-ch3b.vtt urud-ch3c.vtt urud-ch4.vtt urud-ch5.vtt; do
-            if [ -s "videos/captions/$f" ]; then echo "have $f"; continue; fi
-            curl -sSL --retry 3 -o "videos/captions/$f" "$base/$f" || echo "::warning::could not fetch $f"
-          done
+          getcap() {
+            dir="$1"; f="$2"
+            if [ -s "videos/captions/$f" ]; then echo "have $f"; return 0; fi
+            curl -sSL --retry 3 -o "videos/captions/$f" "https://github.com/muse-edu/muse-edu.github.io/releases/download/$dir/$f" || echo "::warning::could not fetch $f"
+          }
+          for f in ar-ch1.vtt urud-ch3a.vtt urud-ch3b.vtt urud-ch3c.vtt urud-ch4.vtt urud-ch5.vtt; do getcap captions "$f"; done
+          for f in nazariya-ch1.vtt nazariya-ch2.vtt nazariya-ch3.vtt nazariya-ch4.vtt nazariya-ch5.vtt nazariya-ch6.vtt nazariya-ch7.vtt manahij-ch1.vtt manahij-ch2.vtt manahij-ch3.vtt manahij-ch4.vtt tarikh-ch3.vtt tarikh-ch4.vtt tarikh-ch5.vtt tarikh-ch6.vtt tarikh-ch7.vtt tarikh-ch8.vtt; do getcap captions2 "$f"; done
           ls -l videos/captions || true
       - name: Commit captions
         run: |
