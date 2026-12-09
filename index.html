@@ -107,8 +107,7 @@ html[data-aistyle="1"] .ai-in:focus{outline:none;border-color:rgba(200,164,92,.5
 html[data-aistyle="1"] .ai-send{border-radius:14px;padding:0 16px}
 html[data-aistyle="1"] .ai-note{padding:4px 14px 12px;font-size:10px;color:#7f7365}
 /* ===== style variant 2: chat app ===== */
-@media(max-width:759px){html[data-aistyle="2"] .ai-sheet{inset:0;max-width:none;max-height:none;border-radius:0;border:0}}
-html[data-aistyle="2"] .ai-sheet{background:#0f0d0b;border:1px solid #302722;border-radius:16px;max-height:76vh}
+html[data-aistyle="2"] .ai-sheet{background:#0f0d0b;border:1px solid #302722;border-radius:16px;max-height:80vh}
 html[data-aistyle="2"] .ai-head{gap:10px;padding:12px 14px;background:#241d18;border-bottom:1px solid #33291f}
 html[data-aistyle="2"] .ai-ava{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(160deg,#c8a45c,#8f6f34);color:#1a1209;flex:0 0 auto}
 html[data-aistyle="2"] .ai-title{font-size:10.5px;font-weight:400;color:#9b8d7d}
@@ -127,6 +126,7 @@ html[data-aistyle="2"] .ai-in{border-radius:999px;padding:11px 16px;background:#
 html[data-aistyle="2"] .ai-send{width:44px;height:44px;padding:0;border-radius:50%;font-size:0;border:0;background:linear-gradient(160deg,#c8a45c,#8f6f34);color:#1a1209;display:grid;place-items:center;flex:0 0 auto}
 html[data-aistyle="2"] .ai-send::after{content:"↑";font-size:19px;font-weight:700;line-height:1}
 html[data-aistyle="2"] .ai-note{padding:2px 14px 10px;font-size:9.5px;background:#161210;color:#7f7365}
+@media(max-width:759px){html[data-aistyle="2"] .ai-sheet{inset:0;max-width:none;max-height:none;border-radius:0;border:0;box-shadow:none}}
 /* ===== style variant 3: bold assistant ===== */
 html[data-aistyle="3"] .ai-sheet{background:radial-gradient(120% 90% at 15% 0%,rgba(200,164,92,.16),transparent 60%),#120f0d;border:1px solid rgba(200,164,92,.28);border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 40px rgba(200,164,92,.10)}
 html[data-aistyle="3"] .ai-head{gap:12px;padding:14px 14px 10px;background:none;border:0}
@@ -1712,4 +1712,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-</html>
+  </html>
