@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0810" />
+<title>نبض · Muse</title>
+<style>
+:root{
+  --bg:#0c0710; --bg2:#140d19; --card:#1a1221; --card2:#22162b;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.12);
+  --ink:#f7f0fa; --ink2:#bcaec6; --ink3:#8d7d97;
+  --v:#a78bfa; --v2:#cdbcfd; --pink:#f472b6; --amber:#f6c667;
+  --grad:linear-gradient(120deg,#a78bfa 0%,#f472b6 58%,#f6c667 100%);
+  --r:22px; --r-sm:14px;
+  --font:"TajawalLocal","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); color:var(--ink); min-height:100vh;
+  background:
+    radial-gradient(1100px 560px at 82% -8%, rgba(167,139,250,.20), transparent 62%),
+    radial-gradient(900px 520px at 6% -2%, rgba(244,114,182,.14), transparent 58%),
+    radial-gradient(700px 700px at 50% 120%, rgba(246,198,103,.07), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px 56px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;margin:0 -18px 8px;backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(12,7,16,.92),rgba(12,7,16,.55));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;min-height:44px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(244,114,182,.6)}
+.brand-word{font-size:19px;font-weight:700;letter-spacing:.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-tag{font-size:11px;color:var(--ink3);letter-spacing:.14em}
+.bar-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line2);color:var(--ink2);font-size:13px;background:rgba(255,255,255,.03)}
+
+/* hero */
+.hero{padding:26px 0 30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--v2);letter-spacing:.08em;
+  padding:6px 12px;border-radius:999px;border:1px solid rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
+.h1{margin:16px 0 0;font-size:clamp(34px,9vw,62px);line-height:1.08;font-weight:800;letter-spacing:-.01em}
+.h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:14px 0 0;max-width:46ch;font-size:15.5px;line-height:1.85;color:var(--ink2)}
+.pulse{display:block;width:100%;height:78px;margin:6px 0 -6px}
+.pulse path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pulse .glow{stroke:url(#pg);opacity:.18;stroke-width:12;stroke-linecap:round}
+.pulse .line{stroke:url(#pg)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.stat{flex:1 1 120px;padding:14px 16px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.stat b{display:block;font-size:22px;font-weight:800;letter-spacing:.01em}
+.stat span{font-size:12px;color:var(--ink3)}
+
+/* section head */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 0 14px}
+.sec-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.01em}
+.sec-head span{font-size:12px;color:var(--ink3)}
+
+/* subject grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:var(--r);
+  border:1px solid var(--line);background:linear-gradient(165deg,var(--card2),var(--card) 62%);
+  overflow:hidden;transition:transform .18s ease,border-color .18s ease}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:var(--grad);opacity:0;transition:opacity .2s ease;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-name{font-size:16.5px;font-weight:700;line-height:1.5}
+.count{flex:none;font-size:11.5px;color:var(--v2);padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(167,139,250,.3);background:rgba(167,139,250,.08)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:26px;opacity:.9}
+.bars i{display:block;width:3px;border-radius:2px;background:var(--grad)}
+.card-go{font-size:12.5px;color:var(--ink3)}
+
+/* chapter list */
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  transition:border-color .18s ease,transform .18s ease}
+.row:hover{border-color:rgba(167,139,250,.4)}
+.num{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:13px;font-weight:700;
+  color:#12091a;background:var(--grad)}
+.row-t{flex:1;min-width:0;font-size:15px;line-height:1.6}
+.row-t small{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px}
+.chip{flex:none;font-size:11px;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:4px 9px}
+.chip.on{color:#0f0a14;background:linear-gradient(120deg,#a78bfa,#f472b6);border-color:transparent;font-weight:700}
+
+/* chapter page */
+.player{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#000}
+.player video{display:block;width:100%;max-height:62vh;background:#000}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+.act{display:flex;flex-direction:column;gap:3px;padding:15px 16px;border-radius:var(--r-sm);
+  border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.act b{font-size:14px}
+.act span{font-size:11.5px;color:var(--ink3)}
+.act.primary{border-color:transparent;background:var(--grad);color:#100a15}
+.act.primary span{color:rgba(16,10,21,.7)}
+.crumb{font-size:12.5px;color:var(--ink3);margin:2px 0 12px}
+.crumb a{color:var(--v2)}
+
+/* dev card */
+.dev{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;margin:44px auto 0;
+  max-width:430px;padding:22px 20px 24px;border-radius:var(--r);border:1px solid rgba(246,198,103,.28);
+  background:linear-gradient(180deg,#1c1424,#140d19);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.dev-head{width:100%;text-align:start;padding:0 2px}
+.dev-eyebrow{margin:0 0 6px;font-size:12px;color:var(--amber);opacity:.9}
+.dev-title{display:inline-block;margin:0;padding:0 0 8px;border-bottom:2px solid var(--amber);
+  font-size:21px;font-weight:700;line-height:1.35;color:#f3d38f}
+.dev-logo{margin:18px 0 10px;filter:drop-shadow(0 0 16px rgba(246,198,103,.4))}
+.dev-logo svg{display:block;width:84px;height:auto}
+.dev-name{margin:2px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:700;color:#f3d38f}
+.dev-role{margin:4px 0 0;font-size:13px;color:var(--ink3)}
+.dev-line{margin:12px 0 16px;font-size:14.5px;color:var(--ink2)}
+.dev-actions{display:flex;gap:10px;width:100%}
+.btn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:700;direction:ltr;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-wa{background:linear-gradient(180deg,#3ae07a,#20c15a);color:#062b14}
+.btn-mail{background:linear-gradient(180deg,#f6d79a,#e0b46a);color:#2a1f0c}
+.note{margin:16px 0 0;text-align:center;font-size:11.5px;color:var(--ink3)}
+
+@media (min-width:768px){
+  .wrap{padding:0 28px 80px}
+  .bar{margin:0 -28px 8px;padding:14px 28px}
+  .hero{padding:52px 0 40px}
+  .actions{grid-template-columns:1fr 1fr}
+  .dev{margin-top:64px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .brand-dot{animation:beat 2.4s ease-in-out infinite}
+  .pulse .line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.4s ease-out forwards}
+  .pulse .glow{opacity:0;animation:fade .8s ease 1.6s forwards}
+  .card:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.35)}
+  .card:hover::after{opacity:1}
+  .row:hover{transform:translateX(-2px)}
+}
+@keyframes beat{0%,100%{transform:scale(1);opacity:.9}12%{transform:scale(1.35);opacity:1}24%{transform:scale(1);opacity:.9}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:.35}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="/data/chapters.js"></script>
+<script>
+(function(){
+  var app = document.getElementById('app');
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  var shield = '<svg viewBox="0 0 96 112" role="img" aria-label="AH"><defs>'
+    + '<linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeec4"/><stop offset=".45" stop-color="#f3d38f"/><stop offset="1" stop-color="#b98f3f"/></linearGradient></defs>'
+    + '<path d="M48 3 91 19v39c0 24-18 40-43 51C23 98 5 82 5 58V19Z" fill="#120b1a" stroke="url(#ng)" stroke-width="3.5"/>'
+    + '<text x="48" y="66" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="33" font-weight="700" letter-spacing="1" fill="url(#ng)">AH</text></svg>';
+
+  var waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.4 1.9.8 2.6.9 3.5.8.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .9.9-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
+  var mailIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.4 6.6 8.6 6 8.6-6"/></svg>';
+
+  var devCard = '<section class="dev" aria-labelledby="dev-t"><div class="dev-head">'
+    + '<p class="dev-eyebrow">التواصل</p><h2 class="dev-title" id="dev-t">التواصل مع المطور</h2></div>'
+    + '<div class="dev-logo">' + shield + '</div>'
+    + '<p class="dev-name">Ahmed hassan</p><p class="dev-role">مطور الموقع</p>'
+    + '<p class="dev-line">عندك اقتراح أو لقيت مشكلة؟ ابعتيلي رسالة.</p>'
+    + '<div class="dev-actions">'
+    + '<a class="btn btn-wa" href="https://wa.me/201115740975" target="_blank" rel="noopener">' + waIcon + '<span>WhatsApp</span></a>'
+    + '<a class="btn btn-mail" href="mailto:ahassangad205@gmail.com">' + mailIcon + '<span>Gmail</span></a>'
+    + '</div></section>';
+
+  var pulseSvg = '<svg class="pulse" viewBox="0 0 900 90" preserveAspectRatio="none" aria-hidden="true">'
+    + '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#f472b6"/><stop offset="1" stop-color="#f6c667"/>'
+    + '</linearGradient></defs>'
+    + '<path class="glow" d="M0 60 H210 l24 -34 l22 62 l26 -78 l26 50 H430 l22 -26 l20 40 l24 -54 l22 40 H900"/>'
+    + '<path class="line" d="M0 60 H210 l24 -34 l22 62 l26 -78 l26 50 H430 l22 -26 l20 40 l24 -54 l22 40 H900"/>'
+    + '</svg>';
+
+  function bar(){ return '<header class="bar"><a class="brand" href="#/"><span class="brand-dot"></span>'
+    + '<span class="brand-word">نبض</span><span class="brand-tag">MUSE</span></a>'
+    + '<a class="bar-back" href="#/">الأقسام</a></header>'; }
+
+  function chapterCount(s){ return s.chapters ? s.chapters.length : 0; }
+  function totalChapters(){ return subjects.reduce(function(n,s){ return n + chapterCount(s); }, 0); }
+  function readyCount(){ return subjects.reduce(function(n,s){
+      return n + (s.chapters || []).filter(function(c){ return !!videoFor(s.slug, c.slug); }).length; }, 0); }
+
+  function bars(n){
+    var out = '', h = [10,16,22,14,26,18,12,20,15,24];
+    for (var i = 0; i < Math.min(10, Math.max(6, n)); i++) out += '<i style="height:' + h[i % h.length] + 'px;opacity:' + (0.55 + (i % 3) * 0.15) + '"></i>';
+    return '<span class="bars" aria-hidden="true">' + out + '</span>';
+  }
+
+  function home(){
+    var cards = subjects.map(function(s){
+      var n = chapterCount(s), ready = (s.chapters || []).filter(function(c){ return !!videoFor(s.slug, c.slug); }).length;
+      return '<a class="card" href="#/s/' + s.slug + '"><div class="card-top">'
+        + '<div class="card-name">' + esc(s.name) + '</div><span class="count">' + n + ' فصل</span></div>'
+        + '<div class="card-foot">' + bars(n) + '<span class="card-go">' + ready + ' جاهز للشرح</span></div></a>';
+    }).join('');
+    return bar()
+      + '<section class="hero"><span class="eyebrow">موقع طلبة قسم الموسيقى · تربية نوعية المنيا</span>'
+      + '<h1 class="h1">اتعلم بسرعة،<br>وخلّي المادة <em>تنبض</em>.</h1>'
+      + '<p class="sub">كل فصولك في مكان واحد: فيديو الشرح، ملخص المادة، وصفحات السبورة. تفتح، تشوف، وتنزّل اللي محتاجه.</p>'
+      + pulseSvg
+      + '<div class="stats"><div class="stat"><b>' + subjects.length + '</b><span>مواد</span></div>'
+      + '<div class="stat"><b>' + totalChapters() + '</b><span>فصل</span></div>'
+      + '<div class="stat"><b>' + readyCount() + '</b><span>فصل بفيديو</span></div></div></section>'
+      + '<div class="sec-head"><h2>الأقسام</h2><span>اختار المادة وابدأ</span></div>'
+      + '<div class="grid">' + cards + '</div>'
+      + devCard
+      + '<p class="note">نبض · نسخة تجريبية للمعاينة</p>';
+  }
+
+  function subjectPage(slug){
+    var s = findSubject(slug);
+    if (!s) return home();
+    var rows = (s.chapters || []).map(function(c, i){
+      var v = videoFor(s.slug, c.slug);
+      return '<a class="row" href="#/c/' + s.slug + '/' + c.slug + '">'
+        + '<span class="num">' + (i + 1) + '</span>'
+        + '<span class="row-t">' + esc(c.title) + '<small>' + (v ? 'فيديو + ملخص + سبورة' : 'لسه بيتجهز') + '</small></span>'
+        + '<span class="chip' + (v ? ' on' : '') + '">' + (v ? 'شغال' : 'قريب') + '</span></a>';
+    }).join('');
+    return bar()
+      + '<div class="crumb"><a href="#/">الأقسام</a> · ' + esc(s.name) + '</div>'
+      + '<section class="hero" style="padding-top:6px"><h1 class="h1" style="font-size:clamp(26px,6.6vw,40px)">' + esc(s.name) + '</h1>'
+      + '<p class="sub">' + chapterCount(s) + ' فصل · اضغط على أي فصل يفتح الفيديو والملخص والسبورة.</p></section>'
+      + '<div class="rows">' + rows + '</div>'
+      + devCard;
+  }
+
+  function chapterPage(slug, ch){
+    var s = findSubject(slug), c = s ? findChapter(s, ch) : null;
+    if (!s || !c) return home();
+    var v = videoFor(s.slug, c.slug);
+    var board = boardPdfFor(s.slug, c.slug), notesPdf = notesPdfFor(s.slug, c.slug);
+    var src = v && v.sources && v.sources[0] ? v.sources[0].src : '';
+    var player = v
+      ? '<div class="player"><video controls playsinline preload="metadata" ' + (v.captions ? '' : '') + '>'
+        + '<source src="' + src + '" type="video/mp4">'
+        + (v.captions ? '<track kind="captions" srclang="ar" label="عربي" src="' + v.captions + '" default>' : '')
+        + '</video></div>'
+      : '<div class="row"><span class="row-t">فيديو الفصل لسه بيتجهز.</span></div>';
+    var acts = '<div class="actions">'
+      + (notesPdf ? '<a class="act primary" href="' + notesPdf + '" target="_blank" rel="noopener"><b>تحميل التلخيص</b><span>PDF · ملخص المادة</span></a>' : '')
+      + (board ? '<a class="act" href="' + board + '" target="_blank" rel="noopener"><b>تحميل صفحات السبورة</b><span>PDF · سبورة الفصل</span></a>' : '')
+      + '</div>';
+    return bar()
+      + '<div class="crumb"><a href="#/">الأقسام</a> · <a href="#/s/' + s.slug + '">' + esc(s.name) + '</a></div>'
+      + '<h1 class="h1" style="font-size:clamp(22px,5.6vw,34px);margin:4px 0 16px">' + esc(c.title) + '</h1>'
+      + player + acts + devCard;
+  }
+
+  function render(){
+    var h = (location.hash || '').replace(/^#/, '');
+    var parts = h.split('/').filter(Boolean);
+    var html;
+    if (parts[0] === 's' && parts[1]) html = subjectPage(parts[1]);
+    else if (parts[0] === 'c' && parts[1] && parts[2]) html = chapterPage(parts[1], parts[2]);
+    else html = home();
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+})();
+</script>
+</body>
+</html>
