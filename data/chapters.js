@@ -71,9 +71,7 @@ name: 'عروض موسيقى',
 chapters: [
 { slug: 'ch1', title: 'مقدمة علم العروض وموسيقى الشعر', from: 3, to: 9 },
 { slug: 'ch2', title: 'الموازين الشعرية والكتابة العروضية', from: 10, to: 19 },
-{ slug: 'ch3-p1', title: 'التفاعيل وأوزان الشعر — جزء ١', from: 20, to: 22 },
-{ slug: 'ch3-p2', title: 'الأوزان من الطويل للرجز — جزء ٢', from: 23, to: 30 },
-{ slug: 'ch3-p3', title: 'من السريع للمقتضب — جزء ٣', from: 31, to: 39 },
+{ slug: 'ch3', title: 'أوزان الشعر العربي' },
 { slug: 'ch4', title: 'دوائر البحور', from: 40, to: 62 },
 { slug: 'ch5', title: 'إخضاع الموازين الشعرية للموازين الموسيقية الشائعة', from: 63, to: 69 },
 ],
@@ -94,6 +92,11 @@ const videos = {
 captions: 'https://muse-edu.github.io/videos/captions/arabiyya-ch2.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/arabiyya-ch2-720.mp4' },
+],
+},
+'arabiyya/ch1': {
+sources: [
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-ch1/arabiyya-ch1-720.mp4' },
 ],
 },
 'arabiyya/ch3': {
@@ -247,21 +250,6 @@ sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch2-720.mp4' },
 ],
 },
-'urud/ch3-p1': {
-sources: [
-{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-ch3/urood-ch03a-720.mp4' },
-],
-},
-'urud/ch3-p2': {
-sources: [
-{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch03b-720.mp4' },
-],
-},
-'urud/ch3-p3': {
-sources: [
-{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch03c-720.mp4' },
-],
-},
 'urud/ch4': {
 captions: 'https://muse-edu.github.io/videos/captions/urud-ch4.vtt',
 sources: [
@@ -335,6 +323,7 @@ urud: 'https://muse-edu.github.io/files/notes-urud.pdf',
 };
 const chapterNotes = {
 'arabiyya/ch2': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
+'arabiyya/ch1': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
 'arabiyya/ch3': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
 'arabiyya/ch4': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
 'arabiyya/ch5': 'https://muse-edu.github.io/files/notes-arabiyya.pdf',
@@ -343,9 +332,6 @@ const chapterNotes = {
 'nazariya/ch9': 'https://muse-edu.github.io/files/notes-nazariya.pdf',
 'urud/ch1': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'urud/ch2': 'https://muse-edu.github.io/files/notes-urud.pdf',
-'urud/ch3-p1': 'https://muse-edu.github.io/files/notes-urud.pdf',
-'urud/ch3-p2': 'https://muse-edu.github.io/files/notes-urud.pdf',
-'urud/ch3-p3': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'urud/ch4': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'urud/ch5': 'https://muse-edu.github.io/files/notes-urud.pdf',
 'madkhal/ch1': 'https://muse-edu.github.io/files/notes-madkhal.pdf',
@@ -357,6 +343,7 @@ const chapterNotes = {
 };
 const chapterBoards = {
 'arabiyya/ch2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch2.pdf',
+'arabiyya/ch1': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-ch1/board-arabiyya-ch1.pdf',
 'arabiyya/ch3': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch3.pdf',
 'arabiyya/ch4': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch4.pdf',
 'arabiyya/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-v1/board-arabiyya-ch5.pdf',
@@ -383,9 +370,6 @@ const chapterBoards = {
 'nazariya/ch9': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-nazariya-ch9.pdf',
 'urud/ch1': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/nazariya-v1/board-urud-ch1.pdf',
 'urud/ch2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch2.pdf',
-'urud/ch3-p1': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-ch3/board-urud-ch03a.pdf',
-'urud/ch3-p2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch03b.pdf',
-'urud/ch3-p3': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch03c.pdf',
 'urud/ch4': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch4.pdf',
 'urud/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch5.pdf',
 'tarikh/ch1': 'https://muse-edu.github.io/files/board-tarikh-ch1.pdf',
