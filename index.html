@@ -434,6 +434,31 @@ a { color: inherit; }
     .ls-stage, .ls-files { margin-inline: 0; }
 }
 
+
+.mp-cues {
+    position: absolute;
+    inset-inline: 10px;
+    bottom: 100px;
+    display: none;
+    text-align: center;
+    pointer-events: none;
+    z-index: 3;
+    font-family: var(--file-font-text);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #fff8ec;
+}
+.mp-cues.is-on { display: block; }
+.mp-cues.is-on { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.mp-cues.is-on:not(:empty) {
+    background: rgba(20, 16, 14, 0.82);
+    border: 1px solid rgba(200, 164, 92, 0.22);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 92%;
+}
 </style>
 </head>
 <body>
@@ -761,6 +786,7 @@ function playerHtml(video, key) {
         + '<source src="' + esc(first.src) + '" type="video/mp4" />'
         + (video.captions ? '<track kind="captions" src="' + esc(video.captions) + '" srclang="ar" label="الشرح" default />' : '')
         + '</video>'
+        + '<div class="mp-cues" aria-live="off"></div>'
         + '<div class="mp-spin" aria-hidden="true"></div>'
         + '<div class="mp-badge" aria-hidden="true">×2</div>'
         + '<button class="mp-big" type="button" aria-label="تشغيل الفيديو">' + MP_ICON.play + '</button>'
@@ -943,12 +969,26 @@ function bindPlayer() {
     });
 
     const ccBtn = box.querySelector('.mp-cc');
+    const cueBox = box.querySelector('.mp-cues');
+    let captionsOn = false;
+    function paintCue() {
+        if (!cueBox) return;
+        const track = video.textTracks && video.textTracks[0];
+        const cue = captionsOn && track && track.activeCues && track.activeCues[0];
+        cueBox.textContent = cue ? cue.text : '';
+        cueBox.classList.toggle('is-on', Boolean(cue));
+    }
     function setCaptions(on) {
+        captionsOn = on;
         const tracks = video.textTracks;
         for (let i = 0; i < tracks.length; i += 1) {
-            if (tracks[i].kind === 'captions' || tracks[i].kind === 'subtitles') tracks[i].mode = on ? 'showing' : 'hidden';
+            if (tracks[i].kind === 'captions' || tracks[i].kind === 'subtitles') tracks[i].mode = on ? 'hidden' : 'disabled';
         }
         if (ccBtn) { ccBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); writeStored('ls-captions', on ? 1 : 0); }
+        paintCue();
+    }
+    if (video.textTracks && video.textTracks[0]) {
+        video.textTracks[0].addEventListener('cuechange', paintCue);
     }
     if (ccBtn) {
         setCaptions(readStored('ls-captions', 1) === 1);
@@ -1071,4 +1111,4 @@ window.addEventListener('popstate', render);
 render();
 </script>
 </body>
-            </html>
+    </html>
