@@ -77,6 +77,62 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1xWc0qW0KOs4QpI13srIVZmMLx3cFjQFq" files/board-tarikh-ch2.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1b4oeDdIHS1uetc5LI5mTKK9BljQjg14t" files/board-tarikh-ch3.pdf
 
+      - name: Download chapter art from Drive
+        run: |
+          set -euo pipefail
+          mkdir -p art
+          dljpg() {
+            url="$1"; out="$2"
+            if [ -s "$out" ]; then echo "already have $out"; return 0; fi
+            curl -sSL --retry 3 --retry-delay 2 -o "$out.part" "$url"
+            if ! head -c 3 "$out.part" | od -An -tx1 | tr -d ' \n' | grep -qi '^ffd8ff'; then
+              echo "::error::Drive did not return a JPEG for $out"
+              rm -f "$out.part"
+              return 1
+            fi
+            mv "$out.part" "$out"
+          }
+          dljpg "https://drive.google.com/uc?export=download&id=1TgZnVzOMjf_nwYMnA1mUgzMAcj1UhDTj" art/arabiyya-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1eVhh9DBV0uCN-HKNBAtHDeCWIRC5Pbgc" art/arabiyya-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=10W5TzwiXcf3y2_5fGRTRvrA2I631VHMW" art/arabiyya-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=19kjWevPSxGbwUHG32RTtviYQV7fSGA1H" art/arabiyya-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=14AMEhjZqxYUtLBPuY1BYp9C_YyuzXjes" art/arabiyya-ch5.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=11ieE2s1jfNQEs6NLRI1Kg5EYa66GM8nV" art/arabiyya-ch6.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1gG24voaTdO-PGlaN8wFKXW4aav46y3dF" art/arabiyya-ch7.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1PJbOk-RSbektFg9G-xNqNiVsP0bUKjnB" art/madkhal-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1oI90iMHRv7BpvA03zoJi9idKutXyZjk_" art/madkhal-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1sWYFvMOup7GtUWZHvsD4WxTVWENj1LwS" art/madkhal-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1NFeAl7mI8w7LW0V7b-HNMyc6J7d8WUuh" art/madkhal-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=18KoUbVo0Kmqo8tx6_ssPIxCInkJqOqW9" art/madkhal-ch5.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1AhITxS9L3bjmMWiUAIfnuSGPPduDDa1S" art/madkhal-ch6.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1_sDAlAy9yZ_5B1kDf2kvkqAN84FXCpWm" art/manahij-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1HoSB1dTOIQOEMrbRj0_ONsJ-SgsjixdR" art/manahij-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1t7kJmaXiGRNfOETIP3tQMpNTBdvKw_ug" art/manahij-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1gP_IGPQ9Ti-4PjQqZFGyUVCnxHiTC-JB" art/manahij-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1Krd4Gz2dfFxgN3WBVSdH48Gkbt6M74E0" art/nazariya-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1So5MhKYYLv9AIy3o0h_em3VWF_0Y1xxJ" art/nazariya-ch10.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1V3ihc0ZJJgcQk6_TOiJn1ShCwZPk5gNM" art/nazariya-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=10_jCJacuPFLv7k0t_uYOTxBUHQCAFKVm" art/nazariya-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=15YhWMT-VEDTwZeu210ydPr_LUANKsPZn" art/nazariya-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1z_AUJvCL3GKifF28pG1U_yXi51FPTFrm" art/nazariya-ch5.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1ukm4JpvzlLqLlhSPfkyu7B78_gtXSprs" art/nazariya-ch6.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1UhkI5wrYXVqa-DfmipYJsIo4wAmrsSUJ" art/nazariya-ch7.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1mk5CXYNxXXRqeosFLOpgYvG2CNZLXnNv" art/nazariya-ch8.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1wkF4AYiU_mcJ8IqoiPGQJkh_vzKm4sp7" art/nazariya-ch9.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1JcI7Dax8goueuxSQwRnkiey58K3abd9j" art/tarikh-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1Gl2HZdGuJwrNc5amx0doixj-g2wyDNpn" art/tarikh-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1vmRlDAcxx089_7GnidYLjSr0AYXwdwGP" art/tarikh-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1UyXmowQZ6BS6ivAMjtbr8utRNAUoi-If" art/tarikh-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1-r-nnskX1XNLGs6CP7UbY2sjIwTIiPxv" art/tarikh-ch5.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=106V2wRraXAx-EbdCrf3ZrCR6Wu1OZJ1a" art/tarikh-ch6.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=17WmWsWIkl-c-OS07QGuqNUUCBUEM_hZr" art/tarikh-ch7.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=11mXsxGH7OPrQDCshJWftYf9Ku84mEVlZ" art/tarikh-ch8.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1LKo-QCq0qbmXPmFEPfXuWrs803bVV_nQ" art/urud-ch1.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1MqTqx6yJ4CjFNfRUBdC2uPwfMfmVF-ta" art/urud-ch2.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1vkldnAJ7tZ90T3kw2Ga5OsJHckin8M4q" art/urud-ch3.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1b4iPovNOz9HS7kAGF0-J3WXU8hCmnHgX" art/urud-ch4.jpg
+          dljpg "https://drive.google.com/uc?export=download&id=1vse6XvZ8Fvg0jVO3yzqMgUTrxHswk4fh" art/urud-ch5.jpg
+
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
@@ -101,11 +157,11 @@ jobs:
           set -euo pipefail
           git config user.name "muse-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add videos files
+          git add videos files art
           if git diff --cached --quiet; then
             echo "nothing new to commit"
             exit 0
           fi
-          git commit -m "Sync lesson videos from Drive"
+          git commit -m "Sync lesson videos and art from Drive"
           git pull --rebase --autostash origin main
           git push
