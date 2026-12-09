@@ -334,7 +334,7 @@ html[data-aistyle] .ai-spk.is-dead{opacity:.3;cursor:default}
 @keyframes aiRise2{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes nbFadeOut{to{opacity:0}}
 @keyframes nbFadeIn{from{opacity:0}}
-</style>
+.dev-contact{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line-soft,rgba(0,0,0,.12));border-radius:14px;background:var(--surface,#fff)}.dev-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold,#c8a24a);color:#fff;font-weight:700;font-size:15px;letter-spacing:.5px;flex:none}.dev-body{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.6;text-align:right}.dev-body strong{font-size:12px;font-weight:600;color:var(--text-3,#777)}.dev-body .dev-name{font-weight:600}.dev-body a{color:var(--ink,#111);text-decoration:none;direction:ltr;unicode-bidi:embed;text-align:left}.dev-body a:hover{text-decoration:underline}.file-closing{display:flex;flex-direction:column;gap:12px;align-items:center}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1263,7 +1263,7 @@ function header(title, fact, intro) {
 return '<header class="file-header"><h1 class="file-title">' + esc(title) + '</h1><p class="file-fact">' + esc(fact) + '</p>'
 + (intro ? '<p class="file-intro">' + esc(intro) + '</p>' : '') + '</header>';
 }
-const closing = '<footer class="file-closing">Muse · الشرح بيتجهز فصل ورا فصل.</footer>';
+const closing = '<footer class="file-closing"><div class="dev-contact"><span class="dev-badge">AH</span><span class="dev-body"><strong>التواصل مع المطور</strong><span class="dev-name">Ahmed Hassan</span><a href="mailto:ahassangad205@gmail.com">ahassangad205@gmail.com</a><a href="https://wa.me/201115740975" target="_blank" rel="noopener">واتساب · +20 111 574 0975</a></span></div><span class="file-closing-note">Muse · الشرح بيتجهز فصل ورا فصل.</span></footer>';
 const backLink = (href, label) => '<nav class="ls-nav" aria-label="رجوع"><a class="ls-back" href="' + href + '" data-link>' + label + '</a></nav>';
 const page = (inner) => '<main dir="rtl" lang="ar" class="file-card"><div class="ls-page">' + inner + '</div></main>';
 const brandBar = '<div class="ls-brand"><a class="ls-brand-mark" href="' + to('/') + '" data-link>Muse</a><span class="ls-brand-tag">التربية الموسيقية</span><span class="ls-auth" data-auth-slot></span></div>';
