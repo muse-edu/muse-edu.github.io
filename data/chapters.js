@@ -97,6 +97,7 @@ sources: [
 ],
 },
 'arabiyya/ch1': {
+captions: 'https://muse-edu.github.io/videos/captions/ar-ch1.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/arabiyya-ch1/arabiyya-ch1-720.mp4' },
 ],
