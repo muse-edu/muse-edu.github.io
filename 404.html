@@ -582,7 +582,9 @@ function arAsk(key, q) {
   if (top.cov < 0.45 || top.score < 2.2) {
     return { ok: false, text: 'السؤال ده برة الفصل شوية، ومش لاقيه في الملخص. بس أقرب حاجة ليه في الفصل: «' + top.doc.u.s + '» — تحب أسألك عنها؟' };
   }
-  const parts = [arClip(top.doc.u.a, 420)];
+  const raw = top.doc.u.a || '';
+  const rich = raw.indexOf('؛') > 0 && raw.indexOf(':') > 0;
+  const parts = [arClip(raw, rich ? 1400 : 420)];
   const second = scored[1];
   if (second && second.cov >= 0.4 && second.score >= top.score * 0.7 && second.doc.u.s !== top.doc.u.s
       && second.doc.u.a !== top.doc.u.a) {
@@ -2055,4 +2057,4 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 </body>
-  </html>
+    </html>
