@@ -748,6 +748,7 @@ let currentUser = null;
 let pendingCloud = {};
 let cloudTimer = 0;
 let authBusy = false;
+let authWatched = false;
 
 function loadFirebase() {
     if (!fbLoading) {
@@ -811,6 +812,7 @@ async function startSignIn() {
     try {
         try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ }
         const h = await loadFirebase();
+        watchAuth();
         const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const mobile = touch || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
         if (mobile) {
@@ -919,6 +921,8 @@ async function flushCloud() {
 }
 
 function watchAuth() {
+    if (authWatched) return;
+    authWatched = true;
     loadFirebase().then((h) => {
         h.authMod.getRedirectResult(h.auth).catch(() => {});
         h.authMod.onAuthStateChanged(h.auth, (user) => {
