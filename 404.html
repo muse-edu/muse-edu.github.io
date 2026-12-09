@@ -310,6 +310,30 @@ html[data-aistyle] .ai-spk.is-dead{opacity:.3;cursor:default}
 @media (prefers-reduced-motion: reduce){
   .nb-reveal{opacity:1;transform:none}
 }
+/* ===== motion v2: bolder, still additive ===== */
+@media (prefers-reduced-motion: no-preference){
+  .nb-reveal{transform:translate3d(0,22px,0) scale(.985);transition:opacity .34s ease-out,transform .46s cubic-bezier(.16,.84,.24,1);transition-delay:calc(var(--nb-d,0) * 1ms)}
+  .nb-reveal.nb-in{transform:none}
+  .nb-hero{position:relative;isolation:isolate}
+  .nb-hero::before{content:'';position:absolute;inset:-12% -30% -6%;z-index:-1;pointer-events:none;background:radial-gradient(58% 52% at 50% calc(26% + var(--nb-depth,0px)),rgba(224,185,106,.17),transparent 70%)}
+  .nb-hero::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.6;background:linear-gradient(105deg,transparent 36%,rgba(248,231,189,.17) 48%,transparent 60%);background-size:280% 100%;animation:nbSheen 9s linear infinite}
+  .nb-h1{background-image:linear-gradient(100deg,#e0b96a 0%,#fff6dc 42%,#f8e7bd 58%,#e0b96a 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:nbType 7.5s ease-in-out infinite}
+  .nb-card,.ls-card{position:relative;overflow:hidden}
+  .nb-card::after,.ls-card::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(240px 200px at var(--mx,50%) var(--my,0%),rgba(224,185,106,.20),transparent 70%);transition:opacity .25s ease-out}
+  .nb-card:hover::after,.ls-card:hover::after,.nb-card:focus-visible::after,.ls-card:focus-visible::after{opacity:1}
+  .nb-card:active,.ls-card:active{transform:translateY(1px) scale(.972)}
+  .ai-fab.is-busy{animation:fabBusy .85s ease-in-out infinite}
+  .ai-sheet:not([hidden]){animation:aiRise2 .26s cubic-bezier(.16,.84,.24,1) both}
+  ::view-transition-group(chapmorph){animation-duration:.34s;animation-timing-function:cubic-bezier(.16,.84,.24,1)}
+  ::view-transition-old(root){animation:nbFadeOut .16s ease-in both}
+  ::view-transition-new(root){animation:nbFadeIn .24s ease-out both}
+}
+@keyframes nbSheen{0%{background-position:170% 0}60%,100%{background-position:-90% 0}}
+@keyframes nbType{0%,68%{background-position:150% 0}86%,100%{background-position:-70% 0}}
+@keyframes fabBusy{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes aiRise2{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nbFadeOut{to{opacity:0}}
+@keyframes nbFadeIn{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -926,8 +950,9 @@ function aiRich(text) {
 
 function aiRichInto(el, text) {
   if (!el) return;
-  const html = aiRich(text);
-  if (html.indexOf('<table') < 0 && html.indexOf('<ol') < 0 && html.indexOf('<ul') < 0) {
+  let html = aiRich(text);
+  if (/\*\*[^*]+\*\*/.test(text)) html = html.replace(/\*\*([^*\n]{1,90})\*\*/g, '<strong>$1</strong>');
+  if (html.indexOf('<table') < 0 && html.indexOf('<ol') < 0 && html.indexOf('<ul') < 0 && html.indexOf('<strong') < 0) {
     el.textContent = text;
     return;
   }
@@ -1245,6 +1270,8 @@ function aiSmallTalk(q) {
 function aiThinking() {
   const log = document.getElementById('aiLog');
   if (!log) return null;
+  const fabB = document.getElementById('aiFab');
+  if (fabB) fabB.classList.add('is-busy');
   const el = document.createElement('div');
   el.className = 'ai-msg ai-bot ai-typing';
   el.innerHTML = '<i></i><i></i><i></i>';
@@ -1254,6 +1281,8 @@ function aiThinking() {
 }
 
 function aiThinkingDone(el, text) {
+  const fabD = document.getElementById('aiFab');
+  if (fabD) fabD.classList.remove('is-busy');
   if (el && el.parentNode) el.remove();
   aiPush('bot', text || '');
 }
@@ -2089,9 +2118,59 @@ function motionInit() {
   } catch (e) {}
 }
 
+function motionBoost() {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cards = document.querySelectorAll('.nb-card, .ls-card, .nb-sec, .nb-now, .file-group');
+    for (let i = 0; i < cards.length; i++) {
+      if (!cards[i].style.getPropertyValue('--nb-d')) cards[i].style.setProperty('--nb-d', String((i % 6) * 55));
+    }
+    const hero = document.querySelector('.nb-hero');
+    if (hero && !hero.__nbBoost) {
+      hero.__nbBoost = 1;
+      let raf = 0;
+      const upd = function () {
+        raf = 0;
+        const y = window.scrollY || window.pageYOffset || 0;
+        hero.style.setProperty('--nb-depth', (Math.min(y, 600) * 0.06).toFixed(1) + 'px');
+      };
+      window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      upd();
+    }
+    const ptr = document.querySelectorAll('.nb-card, .ls-card');
+    for (let j = 0; j < ptr.length; j++) {
+      (function (el) {
+        if (el.__nbPtr) return;
+        el.__nbPtr = 1;
+        el.addEventListener('pointermove', function (e) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+          el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+        }, { passive: true });
+      })(ptr[j]);
+    }
+    if (window.CSS && CSS.supports && CSS.supports('view-transition-name: chapmorph')) {
+      const links = document.querySelectorAll('a[data-link]');
+      for (let k = 0; k < links.length; k++) {
+        (function (a) {
+          if (a.__nbMorph) return;
+          a.__nbMorph = 1;
+          a.addEventListener('click', function () {
+            const card = a.closest('.ls-card, .nb-card');
+            if (card) { try { card.style.viewTransitionName = 'chapmorph'; } catch (e) {} }
+          });
+        })(links[k]);
+      }
+      const title = document.querySelector('h1.file-title');
+      if (title && !title.__nbMorph) { title.__nbMorph = 1; try { title.style.viewTransitionName = 'chapmorph'; } catch (e) {} }
+    }
+  } catch (e) {}
+}
+
 function render() {
 const html = viewFor(currentPath());
-const paint = () => { root.innerHTML = page(html); bindPlayer(); bindAssist(); syncAuthUI(); motionInit(); };
+const paint = () => { root.innerHTML = page(html); bindPlayer(); bindAssist(); syncAuthUI(); motionInit(); motionBoost(); };
 if (document.startViewTransition && !reducedMotion) document.startViewTransition(paint);
 else paint();
 window.scrollTo(0, 0);
