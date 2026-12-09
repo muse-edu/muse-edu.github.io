@@ -211,12 +211,27 @@ jobs:
             ls -l "$out"
           done
 
+      - name: Download fonts
+        run: |
+          set -euo pipefail
+          mkdir -p fonts
+          f() {
+            curl -sSL --retry 3 --retry-delay 2 -o "fonts/$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"
+            sz=$(stat -c%s "fonts/$2")
+            if [ "$sz" -lt 4000 ]; then echo "::error::font $2 came back too small ($sz bytes)"; exit 1; fi
+            echo "fonts/$2 $sz bytes"
+          }
+          f 1APrOsuM5-JGUvIeRf4w7GnMfPRjKvkKv tajawal-400-ar.woff2
+          f 1RfR6fQ7b_hEN4Vh3lP2xpeUlNLe48MQR tajawal-400-latin.woff2
+          f 1NkzUo339rsX3xGukvyAZ4s1b2SYfI3w- tajawal-700-ar.woff2
+          f 1TmKVZwDqp4GtTMX3J4RLI6cYniX4_Pjw tajawal-700-latin.woff2
+
       - name: Commit videos
         run: |
           set -euo pipefail
           git config user.name "muse-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add videos files art assist
+          git add videos files art assist fonts
           if git diff --cached --quiet; then
             echo "nothing new to commit"
             exit 0
