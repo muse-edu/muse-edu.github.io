@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/videos.yml'
 
+concurrency:
+  group: sync-videos
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -95,6 +99,7 @@ jobs:
           dl "https://drive.google.com/uc?export=download&id=1P4Ww158bOSeJofTIuaRzVBCMJfs0MJuq" videos/manahij-ch2-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1gVpcQcgXxUJ7nI4l3FhvhaSd1AS3NaOU" videos/manahij-ch3-720.mp4
           dl "https://drive.google.com/uc?export=download&id=1BdYcmnrszXKZBeDIX3G2SKKRtcV7TxsN" videos/manahij-ch4-720.mp4
+          dl "https://drive.google.com/uc?export=download&id=1Gie43Z_yzMvkUxJpD5A3-1jSQHpNrXjm" videos/nazariya-ch1-720.mp4
 
       - name: Download lesson PDFs from Drive
         run: |
@@ -128,6 +133,7 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1Jk_oxdwn29YfLzZ8ei47Xt_iMiTXg38g" files/board-tarikh-ch5-v3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=14anVjyqvgi2XLpSEEWq8OFhi_LKgt1MV" files/board-tarikh-ch8-v4.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1XXKCVAMXuVj7IcBstP7Ur1lOOV8ZwXMm" files/board-manahij-ch4.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1qS1X4_xxLP9WWcbMGgdpt1HB7u2K61ST" files/board-nazariya-ch1.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1bcgqNVFn0sdWJJOAZBHZscrtddLTA3TP" files/board-madkhal-ch2.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1UQs362K-9DvJwbqFDuFsK657sJfCJXyD" files/board-madkhal-ch3.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1o5QzhXj9qgbADOuWFIOy8_bP0o7vEkfX" files/board-madkhal-ch4.pdf
