@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>دروس الفرقة الأولى</title>
-<meta name="description" content="شرح مواد الفرقة الأولى — كلية التربية النوعية، قسم التربية الموسيقية." />
+<title>Muse</title>
+<meta name="description" content="Muse — شرح مواد الفرقة الأولى، كلية التربية النوعية، قسم التربية الموسيقية." />
 <style>
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: #14100e; }
@@ -41,6 +41,25 @@ body { background: #14100e; }
 .ls-page .file-intro { color: #b3a493; }
 .ls-page .file-closing { color: #8d8073; }
 .ls-page .file-p { color: #c9bcac; }
+
+.ls-page .ls-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid #2a2320;
+}
+.ls-page .ls-brand-mark {
+    font-family: var(--file-font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: #c8a45c;
+    text-decoration: none;
+}
+.ls-page .ls-brand-tag { font-size: 11px; color: #8d8073; }
+.ls-page .file-title.ls-wordmark { letter-spacing: .08em; color: #c8a45c; }
 
 .ls-nav { margin: -4px 0 24px; }
 .ls-back {
@@ -395,9 +414,10 @@ function header(title, fact, intro) {
     return '<header class="file-header"><h1 class="file-title">' + esc(title) + '</h1><p class="file-fact">' + esc(fact) + '</p>'
         + (intro ? '<p class="file-intro">' + esc(intro) + '</p>' : '') + '</header>';
 }
-const closing = '<footer class="file-closing">الشرح بيتجهز فصل ورا فصل.</footer>';
+const closing = '<footer class="file-closing">Muse · الشرح بيتجهز فصل ورا فصل.</footer>';
 const backLink = (href, label) => '<nav class="ls-nav" aria-label="رجوع"><a class="ls-back" href="' + href + '" data-link>' + label + '</a></nav>';
 const page = (inner) => '<main dir="rtl" lang="ar" class="file-card"><div class="ls-page">' + inner + '</div></main>';
+const brandBar = '<div class="ls-brand"><a class="ls-brand-mark" href="' + to('/') + '" data-link>Muse</a><span class="ls-brand-tag">التربية الموسيقية</span></div>';
 
 function pdfButton(name, label, hint) {
     const inner = dlIcon + '<span class="ls-file-text"><span class="ls-file-label">' + label + '</span><span class="ls-file-hint">' + hint + '</span></span>';
@@ -420,7 +440,9 @@ function cardHtml(subject, chapter, index) {
 }
 
 function homeView() {
-    return header('دروس الفرقة الأولى', subjects.length + ' مواد · ' + chapterCount + ' فصل', 'اختار المادة، وبعدها الفصل، وتلاقي شرحه على السبورة بالفيديو.')
+    return '<header class="file-header"><h1 class="file-title ls-wordmark">Muse</h1>'
+        + '<p class="file-fact">' + subjects.length + ' مواد · ' + chapterCount + ' فصل</p>'
+        + '<p class="file-intro">اختار المادة، وبعدها الفصل، وتلاقي شرحه على السبورة بالفيديو.</p></header>'
         + '<div class="ls-home"><section class="file-group"><h2 class="file-group-heading">المواد</h2><div class="ls-grid">'
         + subjects.map((subject) => '<a class="ls-subject" href="' + to('/subject/' + subject.slug) + '" data-link>'
             + '<span class="ls-subject-name">' + esc(subject.name) + '</span>'
@@ -431,7 +453,7 @@ function homeView() {
 function subjectView(subject) {
     const pages = subject.chapters.reduce((total, chapter) => total + (chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0), 0);
     const fact = subject.chapters.length + ' فصول' + (pages ? ' · ' + pages + ' صفحة' : '');
-    return header(subject.name, fact)
+    return brandBar + header(subject.name, fact)
         + backLink(to('/'), 'كل المواد')
         + '<section class="file-group"><h2 class="file-group-heading">الفصول</h2><div class="ls-cards">'
         + subject.chapters.map((chapter, index) => cardHtml(subject, chapter, index)).join('')
@@ -449,7 +471,7 @@ function chapterView(subject, chapter) {
     const pointsHtml = points.length
         ? '<ul class="file-bullets">' + points.map((point) => '<li>' + esc(point) + '</li>').join('') + '</ul>'
         : '<p class="file-p">النقط هتظهر هنا مع الفيديو.</p>';
-    return header(chapter.title, subject.name)
+    return brandBar + header(chapter.title, subject.name)
         + backLink(to('/subject/' + subject.slug), 'كل الفصول')
         + '<div class="ls-stage">' + stage + '</div>'
         + '<div class="ls-files">'
@@ -461,7 +483,7 @@ function chapterView(subject, chapter) {
 }
 
 function missingView() {
-    return header('الصفحة مش موجودة', 'دروس الفرقة الأولى')
+    return brandBar + header('الصفحة مش موجودة', 'Muse')
         + '<section class="file-group"><h2 class="file-group-heading">رجوع</h2><p class="file-p">يمكن اللينك قديم. ارجع للمواد واختار من الأول.</p></section>'
         + backLink(to('/'), 'كل المواد') + closing;
 }
