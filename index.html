@@ -1274,8 +1274,7 @@ const last = lastSeen();
 const first = subjects[0];
 const startHref = last ? to('/chapter/' + last.key)
 : (first && first.chapters[0] ? to('/chapter/' + first.slug + '/' + first.chapters[0].slug) : to('/'));
-return '<div class="ls-auth-row"><span class="ls-auth" data-auth-slot></span></div>'
-+ brandBar
+return brandBar
 + '<section class="nb-hero"><span class="nb-tag">نبض — الفصل بيلعب دلوقتي</span>'
 + '<h1 class="nb-h1">شرحك الصوتي، واقف عندك في أي وقت.</h1>'
 + '<p class="nb-lede">كل فصل فيديو وسبورة وملخص، والمساعد يجاوبك من الملخص. كمّل من المكان اللي وقفت فيه.</p>'
