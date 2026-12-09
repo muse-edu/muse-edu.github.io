@@ -88,6 +88,9 @@ jobs:
           dlpdf "https://drive.google.com/uc?export=download&id=1J8p7JlDs4C13EPrV0b_7fm2wTlY9hJlR" files/board-tarikh-ch7.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=1Z33dMvyppBHnBWujNZ0YqtCvDMC7E8qc" files/board-tarikh-ch8.pdf
           dlpdf "https://drive.google.com/uc?export=download&id=13clNCD8OQrXwyqUFU1-9-HQZDGhFfHty" files/board-manahij-ch1.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1c6E2LmJTew_eU6RXSizC5Fp6iDpaONQi" files/board-tarikh-ch6-v2.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1fwjCv90VdgiBHSPA7k0m4P9U24aR6d37" files/board-tarikh-ch7-v2.pdf
+          dlpdf "https://drive.google.com/uc?export=download&id=1vvhTE11jAHprOmcp_VnEhDRgsaS0lHc5" files/board-tarikh-ch8-v2.pdf
 
       - name: Download chapter art from Drive
         run: |
