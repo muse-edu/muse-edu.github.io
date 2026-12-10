@@ -19,6 +19,7 @@
   }
   function did() {
     try {
+      if (window.MuseSave && window.MuseSave.code) { var c = String(window.MuseSave.code() || ''); if (c) return c; }
       if (typeof window.getDid === 'function') { var d = window.getDid(); if (d) return d; }
     } catch (e) {}
     try { return (localStorage.getItem('muse_did') || localStorage.getItem('muse-lb-id') || '').trim(); } catch (e) { return ''; }
