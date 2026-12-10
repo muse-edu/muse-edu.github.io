@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أرينا التحدي — Muse</title>
+<meta name="description" content="اعمل غرفة تحدي على فصل من المنهج، ابعت الكود لزمايلك، والكل يجاوب نفس السؤال في نفس اللحظة. الأول تطلعله شهادة.">
+<meta name="theme-color" content="#14100e">
+<link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-400-ar.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-700-ar.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#14100e;--panel:#1b1512;--line:rgba(217,178,100,.22);--gold:#d9b264;--gold2:#f7e6b4;--txt:#efe4d2;--mut:#a39482;--red:#e58a78;--grn:#8fd19e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{color:var(--txt);font-family:Tajawal,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;line-height:1.7;
+background:radial-gradient(900px 520px at 50% -12%,rgba(217,178,100,.2),rgba(217,178,100,0) 62%),radial-gradient(600px 400px at 100% 100%,rgba(140,60,40,.12),rgba(0,0,0,0) 70%),linear-gradient(180deg,#171210,#0c0a09 60%) #14100e;background-attachment:fixed}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{font-size:20px;font-weight:700;color:var(--gold2);letter-spacing:.16em}
+.back{font-size:13px;color:var(--mut)}
+.title{font-size:26px;font-weight:700;margin:6px 0 4px;background:linear-gradient(160deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--txt);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
+select option{background:#1b1512;color:var(--txt)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);cursor:pointer}
+.seg button.on{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#2a1d08;border-color:transparent}
+.btn{display:block;width:100%;font:inherit;font-size:17px;font-weight:700;padding:13px 16px;border-radius:14px;border:0;cursor:pointer;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#2a1d08;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--gold2);border:1px solid var(--line)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0 14px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.err{display:none;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(229,138,120,.5);background:rgba(229,138,120,.1);color:#ffd4c9;font-size:14px}
+.err.on{display:block}
+.codeinp{text-align:center;letter-spacing:.35em;font-size:22px;font-weight:700;text-transform:uppercase;direction:ltr}
+.hide{display:none!important}
+/* lobby */
+.codebox{position:relative;text-align:center;padding:22px 12px 16px;border-radius:20px;border:1px solid var(--gold);background:radial-gradient(400px 160px at 50% 0,rgba(217,178,100,.22),rgba(217,178,100,0)),rgba(0,0,0,.3);box-shadow:0 0 0 5px rgba(217,178,100,.07),0 18px 50px rgba(0,0,0,.45)}
+.codebox small{color:var(--mut);font-size:13px}
+.code{direction:ltr;font-size:clamp(38px,13vw,64px);font-weight:700;letter-spacing:.18em;margin:2px 0 6px;color:var(--gold2);text-shadow:0 0 28px rgba(217,178,100,.45)}
+.row{display:flex;gap:8px}.row .btn{margin-top:8px;font-size:15px;padding:11px 8px}
+.count{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
+.count b{font-size:22px;color:var(--gold2)}.count span{color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;max-width:100%;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14px;animation:pop .35s ease both}
+.chip i{flex:none}
+.chip em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#2a1d08;font-style:normal}
+.wait{text-align:center;color:var(--mut);font-size:14px;margin:14px 0 0}
+/* question */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.qmeta{font-size:13px;color:var(--mut)}.qmeta b{display:block;color:var(--gold2);font-size:18px}
+.ring{position:relative;width:70px;height:70px;flex:none}
+.ring svg{width:70px;height:70px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bgc{stroke:rgba(255,255,255,.09)}
+.ring .fgc{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.low .fgc{stroke:var(--red)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold2)}
+.qtxt{font-size:clamp(20px,5.4vw,27px);font-weight:700;line-height:1.75;margin:4px 0 16px;overflow-wrap:anywhere}
+.chs{display:grid;gap:10px}
+.ch{display:flex;gap:12px;align-items:center;text-align:start;width:100%;font:inherit;font-size:clamp(16px,4.4vw,19px);color:var(--txt);padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));cursor:pointer;transition:transform .15s,border-color .2s,background .2s;overflow-wrap:anywhere;line-height:1.65}
+.ch:active{transform:scale(.985)}
+.ch .lt{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;background:rgba(217,178,100,.14);color:var(--gold2)}
+.ch.sel{border-color:var(--gold);background:rgba(217,178,100,.14)}
+.ch.ok{border-color:var(--grn);background:rgba(143,209,158,.16);animation:flash .6s}
+.ch.bad{border-color:var(--red);background:rgba(229,138,120,.16);animation:shake .45s}
+.chs.lock .ch{cursor:default;opacity:.78}.chs.lock .ch.sel,.chs.lock .ch.ok,.chs.lock .ch.bad{opacity:1}
+.status{margin-top:14px;text-align:center;font-size:14.5px;color:var(--gold2)}
+.src{margin-top:12px;font-size:12.5px;color:var(--mut);border-inline-start:3px solid var(--line);padding:2px 10px;line-height:1.8}
+.src b{color:var(--gold);font-weight:700}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
+/* result */
+.podium{text-align:center;padding:20px 12px 16px;border-radius:22px;border:1px solid var(--gold);background:radial-gradient(420px 200px at 50% 0,rgba(217,178,100,.3),rgba(217,178,100,0)),rgba(0,0,0,.3);margin-bottom:14px}
+.crown{width:64px;height:48px;margin:0 auto -2px;display:block;filter:drop-shadow(0 4px 14px rgba(217,178,100,.5));animation:float 3s ease-in-out infinite}
+.pav{width:84px;height:84px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;color:#2a1d08;border:3px solid var(--gold2);box-shadow:0 0 0 6px rgba(217,178,100,.14)}
+.pname{font-size:24px;font-weight:700;color:var(--gold2);overflow-wrap:anywhere}
+.pscore{color:var(--mut);font-size:14px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);animation:pop .4s ease both}
+.rank li.me{border-color:var(--gold);background:rgba(217,178,100,.12)}
+.rank .n{flex:none;width:26px;text-align:center;font-weight:700;color:var(--gold2)}
+.rank .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .sc{flex:none;font-weight:700;color:var(--gold2)}.rank .tm{flex:none;font-size:12px;color:var(--mut);min-width:44px;text-align:end}
+.certbox{margin-top:12px}.certbox .seg button{font-size:15px}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+.toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:0 auto;padding:11px 14px;border-radius:14px;background:#2a1f16;border:1px solid var(--gold);color:var(--gold2);font-size:14px;text-align:center;z-index:9;opacity:0;transform:translateY(12px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.net{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(229,138,120,.5);background:rgba(229,138,120,.12);color:#ffd4c9;font-size:14px;text-align:center}
+.net.on{display:block}
+canvas#cv{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(143,209,158,.7)}100%{box-shadow:0 0 0 16px rgba(143,209,158,0)}}
+@keyframes shake{20%,60%{transform:translateX(6px)}40%,80%{transform:translateX(-6px)}}
+@keyframes float{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="/">Muse</a><a class="back" href="/me/">ملفي</a></div>
+  <div class="net" id="net">الاتصال انقطع، بحاول أرجع تلقائي…</div>
+
+  <!-- 1: اختيار -->
+  <section id="s-pick">
+    <h1 class="title">أرينا التحدي</h1>
+    <p class="sub">كلكم على نفس السؤال في نفس اللحظة، من نص الكتاب نفسه. الغرفة بتشيل لحد ٥٠.</p>
+    <div class="card">
+      <label for="pName">اسمك</label>
+      <input id="pName" maxlength="20" autocomplete="off" placeholder="اسمك اللي هيظهر للكل">
+      <label for="pSub">المادة</label>
+      <select id="pSub"></select>
+      <label for="pCh">الفصل</label>
+      <select id="pCh"></select>
+      <label>عدد الأسئلة</label>
+      <div class="seg" id="pCount"><button type="button" data-n="5" class="on">٥</button><button type="button" data-n="10">١٠</button><button type="button" data-n="15">١٥</button></div>
+      <button class="btn" id="bCreate" type="button">اعمل غرفة</button>
+      <div class="err" id="eCreate"></div>
+    </div>
+    <div class="or">أو</div>
+    <div class="card">
+      <label for="pCode">كود الغرفة</label>
+      <input id="pCode" class="codeinp" maxlength="6" autocomplete="off" inputmode="latin" placeholder="······">
+      <button class="btn ghost" id="bJoin" type="button">ادخل الغرفة</button>
+      <div class="err" id="eJoin"></div>
+    </div>
+  </section>
+
+  <!-- 2: لوبي -->
+  <section id="s-lobby" class="hide">
+    <div class="codebox">
+      <small>كود الغرفة، ابعته لزمايلك</small>
+      <div class="code" id="lCode">······</div>
+      <div class="row">
+        <button class="btn ghost" id="bCopy" type="button">انسخ الكود</button>
+        <button class="btn ghost" id="bShare" type="button">ابعته واتساب</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="count"><b id="lCount">١ داخل</b><span id="lMeta"></span></div>
+      <div class="chips" id="lChips"></div>
+    </div>
+    <button class="btn" id="bStart" type="button">ابدأ التحدي</button>
+    <p class="wait" id="lWait"></p>
+    <div class="err" id="eLobby"></div>
+  </section>
+
+  <!-- 3: سؤال -->
+  <section id="s-q" class="hide">
+    <div class="qhead">
+      <div class="qmeta"><b id="qNum">سؤال ١ من ٥</b><span id="qAns">جاوب ٠ من ١</span></div>
+      <div class="ring" id="ring"><svg viewBox="0 0 70 70"><circle class="bgc" cx="35" cy="35" r="30"></circle><circle class="fgc" id="fg" cx="35" cy="35" r="30" stroke-dasharray="188.5" stroke-dashoffset="0"></circle></svg><b id="qTime">٢٠</b></div>
+    </div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="card" style="margin-top:12px">
+      <div class="qtxt" id="qTxt"></div>
+      <div class="chs" id="qChs"></div>
+      <div class="status" id="qStatus"></div>
+      <div class="src hide" id="qSrc"></div>
+    </div>
+  </section>
+
+  <!-- 4: نتيجة -->
+  <section id="s-res" class="hide">
+    <div class="podium">
+      <svg class="crown" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40 L2 12 L18 26 L32 4 L46 26 L62 12 L60 40 Z" fill="#d9b264" stroke="#f7e6b4" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="42" width="56" height="5" rx="2" fill="#f7e6b4"/></svg>
+      <div class="pav" id="pAv"></div>
+      <div class="pname" id="pName2"></div>
+      <div class="pscore" id="pScore"></div>
+    </div>
+    <div class="card certbox hide" id="certCard">
+      <b style="color:var(--gold2)" id="certTitle">مبروك، شهادتك جاهزة</b>
+      <label>الشهادة بصيغة</label>
+      <div class="seg" id="cVar"><button type="button" data-v="girls">بنات</button><button type="button" data-v="boys">ولاد</button></div>
+      <div class="row"><button class="btn" id="bPng" type="button" disabled>نزّل الشهادة PNG</button><button class="btn ghost" id="bPdf" type="button" disabled>PDF</button></div>
+      <p class="hint" id="cHint">اختار بنات أو ولاد الأول.</p>
+    </div>
+    <div class="card"><ol class="rank" id="rList"></ol></div>
+    <button class="btn ghost" id="bAgain" type="button">تحدي جديد</button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<canvas id="cv"></canvas>
+
+<script src="/cert-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://muse-assistant.muse-edu.workers.dev/duel/';
+  var CHAPTERS = [{"n": "مدخل العلوم التربوية والنفسية", "c": [{"k": "madkhal/ch1", "t": "الحياة الجامعية", "f": "madkhal-ch1.vtt"}, {"k": "madkhal/ch2", "t": "التربية", "f": "madkhal-ch2.vtt"}, {"k": "madkhal/ch3", "t": "مهنة التعليم", "f": "madkhal-ch3.vtt"}, {"k": "madkhal/ch4", "t": "المعلم النوعي وتحقيق التربية الوجدانية", "f": "madkhal-ch4.vtt"}, {"k": "madkhal/ch5", "t": "كليات التربية النوعية وتحقيق التنافسية", "f": "madkhal-ch5.vtt"}, {"k": "madkhal/ch6", "t": "نحو دور فعال للمؤسسات الإيوائية في تربية الأطفال المعرضين للانحراف (دراسة حالة)", "f": "madkhal-ch6.vtt"}]}, {"n": "تاريخ الموسيقى العالمية", "c": [{"k": "tarikh/ch1", "t": "الموسيقى البدائية", "f": "tarikh-ch1.vtt"}, {"k": "tarikh/ch2", "t": "نشأة الآلات الموسيقية وتطورها", "f": "tarikh-ch2.vtt"}, {"k": "tarikh/ch3", "t": "الحضارة المصرية القديمة", "f": "tarikh-ch3.vtt"}, {"k": "tarikh/ch4", "t": "الحضارة الآشورية والبابلية القديمة", "f": "tarikh-ch4.vtt"}, {"k": "tarikh/ch5", "t": "الحضارة اليونانية القديمة", "f": "tarikh-ch5.vtt"}, {"k": "tarikh/ch6", "t": "الموسيقى القبطية وآلاتها", "f": "tarikh-ch6.vtt"}, {"k": "tarikh/ch7", "t": "الموسيقى في العصور الوسطى", "f": "tarikh-ch7.vtt"}, {"k": "tarikh/ch8", "t": "عصر الفن القديم وعصر الفن الحديث والموسيقى الشعبية", "f": "tarikh-ch8.vtt"}]}, {"n": "المناهج وتنظيماتها", "c": [{"k": "manahij/ch1", "t": "تطور مفهوم المنهج", "f": "manahij-ch1.vtt"}, {"k": "manahij/ch2", "t": "تنظيم المنهج وأسس بنائه", "f": "manahij-ch2.vtt"}, {"k": "manahij/ch3", "t": "أنواع المناهج الدراسية", "f": "manahij-ch3.vtt"}, {"k": "manahij/ch4", "t": "عناصر بناء المنهج", "f": "manahij-ch4.vtt"}]}, {"n": "قواعد الموسيقى النظرية", "c": [{"k": "nazariya/ch1", "t": "المقدمة", "f": "nazariya-ch1.vtt"}, {"k": "nazariya/ch2", "t": "التدوين الموسيقي", "f": "nazariya-ch2.vtt"}, {"k": "nazariya/ch3", "t": "السلالم الكبيرة والصغيرة", "f": "nazariya-ch3.vtt"}, {"k": "nazariya/ch4", "t": "تمارين على السلالم", "f": "nazariya-ch4.vtt"}, {"k": "nazariya/ch5", "t": "المسافات الموسيقية", "f": "nazariya-ch5.vtt"}, {"k": "nazariya/ch6", "t": "التآلفات الثلاثية وانتساباتها", "f": "nazariya-ch6.vtt"}, {"k": "nazariya/ch7", "t": "إشارات الاختصار", "f": "nazariya-ch7.vtt"}, {"k": "nazariya/ch8", "t": "الإيقاع والموازين", "f": "nazariya-ch8.vtt"}, {"k": "nazariya/ch9", "t": "تدريبات على ما سبق دراسته", "f": "nazariya-ch9.vtt"}]}, {"n": "قواعد الموسيقى العربية (١)", "c": [{"k": "arabiyya/ch1", "t": "تمهيد وعلامات التحويل", "f": "ar-ch1.vtt"}, {"k": "arabiyya/ch2", "t": "الموسيقى العربية: الأبعاد الصوتية", "f": "arabiyya-ch2.vtt"}, {"k": "arabiyya/ch3", "t": "تقسيم البعد الصوتي إلى أرباع الدرجات", "f": "arabiyya-ch3.vtt"}, {"k": "arabiyya/ch4", "t": "الأجناس الموسيقية العربية", "f": "arabiyya-ch4.vtt"}, {"k": "arabiyya/ch5", "t": "المقام والجمع", "f": "arabiyya-ch5.vtt"}, {"k": "arabiyya/ch6", "t": "المقامات الأساسية في الموسيقى العربية", "f": "arabiyya-ch6.vtt"}, {"k": "arabiyya/ch7", "t": "الأوزان (الضروب أو الأصول)", "f": "arabiyya-ch7.vtt"}]}, {"n": "عروض موسيقى", "c": [{"k": "urud/ch1", "t": "مقدمة علم العروض وموسيقى الشعر", "f": "urud-ch1.vtt"}, {"k": "urud/ch2", "t": "الموازين الشعرية والكتابة العروضية", "f": "urud-ch2.vtt"}, {"k": "urud/ch3-p1", "t": "التفاعيل وأوزان الشعر — جزء ١", "f": "urud-ch3a.vtt"}, {"k": "urud/ch3-p2", "t": "الأوزان من الطويل للرجز — جزء ٢", "f": "urud-ch3b.vtt"}, {"k": "urud/ch3-p3", "t": "من السريع للمقتضب — جزء ٣", "f": "urud-ch3c.vtt"}, {"k": "urud/ch4", "t": "دوائر البحور", "f": "urud-ch4.vtt"}, {"k": "urud/ch5", "t": "إخضاع الموازين الشعرية للموازين الموسيقية الشائعة", "f": "urud-ch5.vtt"}]}];
+  var $ = function (id) { return document.getElementById(id); };
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); }
+  var COLORS = ['#d9b264', '#e6a07a', '#9fd0a8', '#a9c4ea', '#d8a9d6', '#f0cf7a', '#e58a78', '#8fcbc4'];
+  function colorOf(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+  function initial(name) { return Array.from(name.trim())[0] || '؟'; }
+
+  var S = { code: '', name: '', owner: false, chapterTitle: '', count: 5, version: 0, st: null, screen: 'pick',
+            qIndex: -1, answeredIdx: -1, myScoreAtAnswer: 0, deadline: 0, fails: 0, polling: false, seen: {}, variant: '' };
+
+  /* ---------- حفظ الجلسة ---------- */
+  function save() { try { sessionStorage.setItem('muse-duel', JSON.stringify({ code: S.code, name: S.name, owner: S.owner, ct: S.chapterTitle })); } catch (e) {} }
+  function clear() { try { sessionStorage.removeItem('muse-duel'); } catch (e) {} }
+
+  /* ---------- شاشات ---------- */
+  function show(id) {
+    ['pick', 'lobby', 'q', 'res'].forEach(function (k) { $('s-' + k).classList.toggle('hide', k !== id); });
+    S.screen = id; window.scrollTo(0, 0);
+  }
+  var tt;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+  function setErr(id, msg) { var e = $(id); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
+
+  /* ---------- API ---------- */
+  var ERR = { not_found: 'الكود غلط أو الغرفة خلصت.', full: 'الغرفة اتملت (٥٠ لاعب).', started: 'التحدي بدأ خلاص، مينفعش تدخل دلوقتي.',
+              not_owner: 'صاحب الغرفة بس هو اللي يبدأ.', bad_code: 'الكود لازم يكون ٦ حروف.', bad_name: 'اكتب اسمك (لحد ٢٠ حرف).' };
+  function errText(j, status) {
+    if (status === 429) return 'استنى دقيقة وجرّب تاني.';
+    if (j && j.message) return j.message;
+    if (j && ERR[j.error]) return ERR[j.error];
+    return 'حصلت مشكلة، جرّب تاني.';
+  }
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function poll() {
+    if (S.polling || !S.code) return;
+    S.polling = true;
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
+    var url = API + 'state?code=' + encodeURIComponent(S.code) + '&name=' + encodeURIComponent(S.name) + (S.version ? '&v=' + S.version : '');
+    fetch(url, { signal: ctl.signal, cache: 'no-store' }).then(function (r) {
+      clearTimeout(to);
+      if (r.status === 304) return { same: true };
+      return r.json().then(function (j) { j._status = r.status; return j; });
+    }).then(function (j) {
+      S.polling = false;
+      if (j.same) { netOk(); return; }
+      if (j.ok === false) {
+        if (j.error === 'not_found') { gone('الغرفة خلصت أو اتمسحت.'); return; }
+        netBad(); return;
+      }
+      netOk(); apply(j);
+    }).catch(function () { clearTimeout(to); S.polling = false; netBad(); });
+  }
+  function netOk() { S.fails = 0; $('net').classList.remove('on'); }
+  function netBad() { S.fails++; if (S.fails >= 3) $('net').classList.add('on'); }
+  var loop = setInterval(function () { if (!document.hidden) poll(); }, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  function gone(msg) { clear(); S.code = ''; S.version = 0; S.st = null; $('net').classList.remove('on'); show('pick'); setErr('eJoin', msg); }
+
+  /* ---------- تطبيق الحالة (تحديث الجزء اللي اتغير بس) ---------- */
+  function apply(j) {
+    var prev = S.st;
+    S.st = j; S.version = j.version || S.version;
+    notifyLeft(prev, j);
+    if (j.status === 'waiting') { if (S.screen !== 'lobby') show('lobby'); renderLobby(j); }
+    else if (j.status === 'running') { if (S.screen !== 'q') show('q'); renderQ(j); }
+    else if (j.status === 'done') { if (S.screen !== 'res') { show('res'); renderRes(j); } }
+  }
+  function notifyLeft(prev, j) {
+    if (!prev || !prev.players || !j.players || j.status === 'done') return;
+    var now = {}; j.players.forEach(function (p) { now[p.name] = 1; });
+    prev.players.forEach(function (p) { if (!now[p.name] && p.name !== S.name) toast(p.name + ' خرج من التحدي'); });
+  }
+
+  /* لوبي: بنضيف/نشيل شيبس بس */
+  function renderLobby(j) {
+    var box = $('lChips'), have = {};
+    Array.prototype.forEach.call(box.children, function (c) { have[c.getAttribute('data-n')] = c; });
+    var names = {};
+    j.players.forEach(function (p) {
+      names[p.name] = 1;
+      if (!have[p.name]) {
+        var c = document.createElement('div'); c.className = 'chip'; c.setAttribute('data-n', p.name);
+        var a = document.createElement('i'); a.className = 'av'; a.style.background = colorOf(p.name); a.textContent = initial(p.name);
+        var t = document.createElement('em'); t.textContent = p.name + (p.name === S.name ? ' (أنت)' : '');
+        c.appendChild(a); c.appendChild(t); box.appendChild(c);
+      }
+    });
+    Object.keys(have).forEach(function (n) { if (!names[n]) have[n].remove(); });
+    $('lCode').textContent = S.code;
+    $('lCount').textContent = ar(j.players.length) + ' داخل';
+    $('lMeta').textContent = ar(j.total) + ' سؤال' + (S.chapterTitle ? ' · ' + S.chapterTitle : '');
+    var can = S.owner && j.players.length >= 2;
+    $('bStart').classList.toggle('hide', !S.owner);
+    $('bStart').disabled = !can;
+    $('lWait').textContent = S.owner ? (can ? '' : 'محتاج لاعب تاني على الأقل عشان تبدأ.') : 'مستني صاحب الغرفة يبدأ التحدي…';
+  }
+
+  /* سؤال */
+  var optEls = [];
+  function renderQ(j) {
+    var q = j.question; if (!q) return;
+    var n = j.players.length, got = j.players.filter(function (p) { return p.answered; }).length;
+    $('qAns').textContent = 'جاوب ' + ar(got) + ' من ' + ar(n);
+    $('qBar').style.width = Math.round(100 * got / Math.max(1, n)) + '%';
+    if (S.qIndex !== j.index) {
+      S.qIndex = j.index;
+      $('qNum').textContent = 'سؤال ' + ar(j.index + 1) + ' من ' + ar(j.total);
+      $('qTxt').textContent = q.q;
+      var box = $('qChs'); box.innerHTML = ''; box.classList.remove('lock'); optEls = [];
+      q.choices.forEach(function (c, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ch';
+        var l = document.createElement('span'); l.className = 'lt'; l.textContent = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'][i] || ar(i + 1);
+        var t = document.createElement('span'); t.textContent = c;
+        b.appendChild(l); b.appendChild(t); b.addEventListener('click', function () { choose(i); });
+        box.appendChild(b); optEls.push(b);
+      });
+      $('qStatus').textContent = ''; $('qSrc').classList.add('hide'); $('qSrc').textContent = '';
+      S.src = q.src || '';
+      var rem = j.endsAt - Date.now();
+      S.deadline = (rem > 0 && rem <= 21500) ? j.endsAt : Date.now() + 20000;
+      tickTimer();
+    }
+    var me = j.players.filter(function (p) { return p.name === S.name; })[0];
+    if (me && me.answered && S.answeredIdx !== j.index) { S.answeredIdx = j.index; lockUi(); }
+    if (S.answeredIdx === j.index && got < n) $('qStatus').textContent = 'جاوبت، مستني الباقي…';
+  }
+  function lockUi() { $('qChs').classList.add('lock'); showSrc(); }
+  function showSrc() {
+    if (!S.src) return; var e = $('qSrc'); e.textContent = '';
+    var b = document.createElement('b'); b.textContent = 'من الكتاب: '; e.appendChild(b); e.appendChild(document.createTextNode(S.src)); e.classList.remove('hide');
+  }
+  function choose(i) {
+    var j = S.st; if (!j || S.answeredIdx === j.index || $('qChs').classList.contains('lock')) return;
+    var idx = j.index, before = (j.players.filter(function (p) { return p.name === S.name; })[0] || {}).score || 0;
+    S.answeredIdx = idx; optEls[i].classList.add('sel'); lockUi(); $('qStatus').textContent = 'بيتسجّل…';
+    post('answer', { code: S.code, name: S.name, index: idx, choice: i }).then(function (r) {
+      if (r.ok === false) { S.answeredIdx = -1; $('qChs').classList.remove('lock'); optEls[i].classList.remove('sel'); $('qStatus').textContent = errText(r, r._status); return; }
+      var me = (r.players || []).filter(function (p) { return p.name === S.name; })[0];
+      if (r.index === idx || r.status === 'running' || r.status === 'done') {
+        var ok = me && me.score > before;
+        if (S.qIndex === idx) { optEls[i].classList.remove('sel'); optEls[i].classList.add(ok ? 'ok' : 'bad'); $('qStatus').textContent = ok ? 'إجابة صح ✓' : 'إجابة غلط'; }
+      }
+      netOk(); if (r.version && r.version >= S.version) apply(r);
+    }).catch(function () { $('qStatus').textContent = 'الإجابة اتبعتت؟ اتأكد من النت.'; });
+  }
+  var C = 2 * Math.PI * 30;
+  function tickTimer() {
+    if (S.screen !== 'q') return;
+    var ms = Math.max(0, S.deadline - Date.now()), s = Math.ceil(ms / 1000);
+    $('qTime').textContent = ar(s);
+    $('fg').setAttribute('stroke-dashoffset', String(C * (1 - ms / 20000)));
+    $('ring').classList.toggle('low', s <= 5);
+    if (ms === 0 && S.answeredIdx !== S.qIndex) $('qStatus').textContent = 'الوقت خلص…';
+  }
+  setInterval(tickTimer, 250);
+
+  /* نتيجة */
+  function winnersOf(j) {
+    var r = j.result || {}, sc = r.scores || j.players.map(function (p) { return { name: p.name, score: p.score, ms: 0 }; });
+    if (!sc.length) return [];
+    var top = Math.max.apply(null, sc.map(function (x) { return x.score; }));
+    if (r.tie) return sc.filter(function (x) { return x.score === top; }).map(function (x) { return x.name; });
+    return r.winner ? [r.winner] : [sc[0].name];
+  }
+  function renderRes(j) {
+    var r = j.result || {}, sc = (r.scores || j.players.map(function (p) { return { name: p.name, score: p.score, ms: 0 }; })).slice();
+    var win = winnersOf(j); S.winners = win;
+    $('pAv').style.background = colorOf(win[0] || ''); $('pAv').textContent = initial(win[0] || '');
+    $('pName2').textContent = win.length > 1 ? win.slice(0, 3).join(' و ') + (win.length > 3 ? ' و' + ar(win.length - 3) + ' كمان' : '') : (win[0] || '');
+    var topSc = sc.length ? sc[0].score : 0;
+    $('pScore').textContent = (win.length > 1 ? 'تعادل في المركز الأول' : 'الأول') + ' · ' + ar(topSc) + ' من ' + ar(j.total);
+    var list = $('rList'); list.innerHTML = '';
+    sc.forEach(function (x, i) {
+      var li = document.createElement('li'); if (x.name === S.name) li.className = 'me'; li.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = ar(i + 1);
+      var a = document.createElement('i'); a.className = 'av'; a.style.background = colorOf(x.name); a.textContent = initial(x.name);
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = x.name + (x.name === S.name ? ' (أنت)' : '');
+      var s = document.createElement('span'); s.className = 'sc'; s.textContent = ar(x.score);
+      var t = document.createElement('span'); t.className = 'tm'; t.textContent = x.ms ? ar((x.ms / 1000).toFixed(1)) + ' ث' : '';
+      li.appendChild(n); li.appendChild(a); li.appendChild(nm); li.appendChild(s); li.appendChild(t); list.appendChild(li);
+    });
+    var mine = win.indexOf(S.name) >= 0;
+    $('certCard').classList.toggle('hide', !mine);
+    if (mine) $('certTitle').textContent = win.length > 1 ? 'مبروك، تعادل في المركز الأول، شهادتك جاهزة' : 'مبروك الفوز، شهادتك جاهزة';
+    clear();
+  }
+
+  /* شهادة الفوز: نفس مولّد /certificate/ */
+  function certOpts() {
+    var girls = S.variant === 'girls';
+    var subject = S.chapterTitle || 'تحدي Muse';
+    return { name: S.name, rank: 'الأول', subject: '', variant: S.variant, dateISO: todayISO(),
+             line: (girls ? 'لفوزها' : 'لفوزه') + ' في تحدي ' + subject + ' على منصة Muse', _subject: subject };
+  }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function makeCert() {
+    var o = certOpts();
+    return loadFonts().then(function () { return vcode(o.name, 'duel-' + S.code, o._subject, o.dateISO); }).then(function (code) { o.code = code; render(o); return $('cv'); });
+  }
+  function dl(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1500); }
+  function fileSlug() { return String(S.name).replace(/\s+/g, '-'); }
+  $('cVar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('cVar').children, function (x) { x.classList.toggle('on', x === b); });
+    S.variant = b.getAttribute('data-v'); $('bPng').disabled = false; $('bPdf').disabled = false; $('cHint').textContent = 'الشهادة بمقاس A4، وخط الإمضاء فاضي.';
+  });
+  $('bPng').addEventListener('click', function () { makeCert().then(function (cv) { dl(cv.toDataURL('image/png'), 'muse-duel-certificate-' + fileSlug() + '.png'); }); });
+  $('bPdf').addEventListener('click', function () { makeCert().then(function (cv) { dl(URL.createObjectURL(canvasPdf(cv)), 'muse-duel-certificate-' + fileSlug() + '.pdf'); }); });
+  window.__duelCert = function (variant) { S.variant = variant || 'girls'; return makeCert().then(function (cv) { return cv.toDataURL('image/png').length; }); };
+
+  /* ---------- شاشة الاختيار ---------- */
+  var subSel = $('pSub'), chSel = $('pCh');
+  CHAPTERS.forEach(function (s, i) { var o = document.createElement('option'); o.value = i; o.textContent = s.n; subSel.appendChild(o); });
+  function fillCh() { chSel.innerHTML = ''; CHAPTERS[subSel.value].c.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.t; chSel.appendChild(o); }); }
+  subSel.addEventListener('change', fillCh); fillCh();
+  try { $('pName').value = (localStorage.getItem('muse-name') || '').slice(0, 20); } catch (e) {}
+  $('pCount').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('pCount').children, function (x) { x.classList.toggle('on', x === b); }); S.count = +b.getAttribute('data-n');
+  });
+  function cleanVtt(txt) {
+    return String(txt || '').replace(/\r/g, '').split(/\n{2,}/).map(function (b) {
+      var ls = b.split('\n').filter(function (l) { return l.indexOf('-->') < 0 && !/^\d\d:\d\d/.test(l) && l.indexOf('WEBVTT') < 0; });
+      return ls.join(' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }).filter(Boolean).join(' ');
+  }
+  function myName(id) { var n = $('pName').value.replace(/\s+/g, ' ').trim().slice(0, 20); if (!n) { setErr(id, ERR.bad_name); $('pName').focus(); return ''; } try { localStorage.setItem('muse-name', n); } catch (e) {} return n; }
+
+  $('bCreate').addEventListener('click', function () {
+    setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
+    var ch = CHAPTERS[subSel.value].c[chSel.value], btn = $('bCreate'); btn.disabled = true; btn.textContent = 'بيجهّز الأسئلة من الكتاب…';
+    fetch('/videos/captions/' + ch.f, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { return post('create', { name: name, chapter: ch.k, count: S.count, text: cleanVtt(t).slice(0, 6000) }); })
+      .then(function (j) {
+        btn.disabled = false; btn.textContent = 'اعمل غرفة';
+        if (!j.ok) { setErr('eCreate', errText(j, j._status)); return; }
+        S.code = j.code; S.name = name; S.owner = true; S.chapterTitle = ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
+        if (j.generated != null && j.generated < j.requested) toast('اتولّد ' + ar(j.generated) + ' سؤال من ' + ar(j.requested)); apply(j);
+      }).catch(function () { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
+  });
+  function joinCode(code, name) {
+    return post('join', { code: code, name: name }).then(function (j) {
+      if (!j.ok) { setErr('eJoin', errText(j, j._status)); return; }
+      S.code = j.code || code; S.name = name; S.owner = false; S.chapterTitle = ''; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save(); apply(j);
+    }).catch(function () { setErr('eJoin', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
+  }
+  $('bJoin').addEventListener('click', function () {
+    setErr('eJoin', ''); var name = myName('eJoin'); if (!name) return;
+    var code = $('pCode').value.trim().toUpperCase(); if (code.length !== 6) { setErr('eJoin', ERR.bad_code); return; }
+    joinCode(code, name);
+  });
+  $('pCode').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('bStart').addEventListener('click', function () {
+    setErr('eLobby', ''); var b = $('bStart'); b.disabled = true;
+    post('start', { code: S.code, name: S.name }).then(function (j) { if (!j.ok) { setErr('eLobby', errText(j, j._status)); b.disabled = false; } else if (j.status) apply(j); poll(); });
+  });
+  $('bCopy').addEventListener('click', function () {
+    var done = function () { toast('الكود اتنسخ'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.code).then(done, function () { toast(S.code); }); else toast(S.code);
+  });
+  $('bShare').addEventListener('click', function () {
+    var link = location.origin + '/duel/?c=' + S.code;
+    window.open('https://wa.me/?text=' + encodeURIComponent('تعالى نتحدى بعض على Muse. كود الغرفة: ' + S.code + '\n' + link), '_blank', 'noopener');
+  });
+  $('bAgain').addEventListener('click', function () { S.code = ''; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; $('lChips').innerHTML = ''; clear(); show('pick'); });
+
+  /* ---------- رابط الدعوة + استكمال جلسة ---------- */
+  var qs = new URLSearchParams(location.search), inv = (qs.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  var saved = null; try { saved = JSON.parse(sessionStorage.getItem('muse-duel') || 'null'); } catch (e) {}
+  if (inv) $('pCode').value = inv;
+  if (saved && saved.code && saved.name && !inv) {
+    S.code = saved.code; S.name = saved.name; S.owner = !!saved.owner; S.chapterTitle = saved.ct || ''; poll();
+  }
+  window.__duel = S;
+})();
+</script>
+</body>
+</html>
