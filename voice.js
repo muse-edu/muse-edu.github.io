@@ -40,6 +40,7 @@
         if (url.indexOf(TTS) === 0 && init && init.body && typeof init.body === 'string') {
           var body = JSON.parse(init.body);
           body.voice = get();
+          try { var did = (typeof window.getDid === 'function') ? window.getDid() : ''; if (did) body.did = did; } catch (e) {}
           init = Object.assign({}, init, { body: JSON.stringify(body) });
         }
       } catch (e) {}
