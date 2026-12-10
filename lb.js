@@ -96,6 +96,9 @@
   }
 
   function send(force) {
+    var pub = true;
+    try { var _s = JSON.parse(ls('muse-set') || '{}'); if (_s && _s.namePublic === false) pub = false; } catch (e) {}
+    if (!pub) return; // الطالب قافل ظهوره في لوحة الشرف
     var name = (ls(NAME_KEY) || '').trim().slice(0, 24);
     if (!name) return;
     var d = compute();

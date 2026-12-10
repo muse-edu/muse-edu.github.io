@@ -5,7 +5,14 @@
 (function () {
   if (window.MuseSet) return;
   var KEY = 'muse-set';
-  var DEFAULTS = { theme: 'auto', accent: 'gold', size: 'm', motion: true };
+  var DEFAULTS = {
+    theme: 'auto',
+    accent: 'gold',
+    size: 'm',
+    motion: true,
+    namePublic: true,
+    reminder: { on: false, time: '20:00' }
+  };
 
   function read() {
     var v = {};
@@ -14,6 +21,7 @@
     for (var k in DEFAULTS) if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
       out[k] = (v[k] === undefined || v[k] === null) ? DEFAULTS[k] : v[k];
     }
+    for (var j in v) if (Object.prototype.hasOwnProperty.call(v, j) && !(j in out)) out[j] = v[j];
     return out;
   }
 
@@ -42,7 +50,7 @@
     return s;
   }
 
-  window.MuseSet = { get: read, set: write, apply: apply, key: KEY };
+  window.MuseSet = { get: read, set: write, apply: apply, key: KEY, defaults: DEFAULTS };
 
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);

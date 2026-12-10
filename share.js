@@ -41,7 +41,19 @@
     + '.sh-toast.on{opacity:1;transform:translateY(0)}'
     + '.sh-about{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:16px 12px 4px;font-size:12px;color:#9b8d7d}'
     + '.sh-about a{color:#d9b264;text-decoration:none;border-bottom:1px solid rgba(217,178,100,.35);padding-bottom:1px}'
-    + '.sh-about a:hover{color:#f7e6b4}';
+    + '.sh-about a:hover{color:#f7e6b4}'
+    + '.sh-rem{position:fixed;inset-inline:12px;bottom:78px;margin:auto;max-width:420px;z-index:8500;display:flex;align-items:center;gap:12px;'
+    + 'padding:13px 14px;border-radius:16px;border:1px solid var(--m-line,rgba(217,178,100,.35));'
+    + 'background:var(--m-panel,#1b1512);color:var(--m-txt,#efe4d2);box-shadow:0 20px 44px -18px rgba(0,0,0,.9);'
+    + 'opacity:0;transform:translateY(14px);transition:opacity .3s ease,transform .3s ease}'
+    + '.sh-rem.on{opacity:1;transform:none}'
+    + '.sh-rem-ic{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;'
+    + 'background:linear-gradient(160deg,var(--m-accent-2,#f7e6b4),var(--m-accent,#d9b264));color:#241a09}'
+    + '.sh-rem-tx{flex:1;min-width:0;font-size:13px;line-height:1.6}'
+    + '.sh-rem-tx b{display:block;font-size:14px;font-weight:800;margin-bottom:2px}'
+    + '.sh-rem a{flex:0 0 auto;font-size:12.5px;font-weight:800;color:#241a09;background:linear-gradient(160deg,var(--m-accent-2,#f7e6b4),var(--m-accent,#d9b264));'
+    + 'padding:8px 14px;border-radius:999px;text-decoration:none}'
+    + '.sh-rem-x{flex:0 0 auto;background:none;border:0;color:var(--m-txt-3,#8d8073);font-size:17px;cursor:pointer;padding:0 2px;line-height:1}'
 
   function injectCSS() {
     if (document.getElementById('museShareCSS')) return;
@@ -374,6 +386,39 @@
     document.body.appendChild(fab);
   }
 
+  /* ---------- تذكير المراجعة اليومي ---------- */
+  function showReminder() {
+    if (document.querySelector('.sh-rem')) return;
+    var el = document.createElement('div');
+    el.className = 'sh-rem';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="sh-rem-ic" aria-hidden="true">'
+      + '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>'
+      + '</span>'
+      + '<span class="sh-rem-tx"><b>وقت المراجعة</b>٥ دقايق على بطاقات المراجعة وهتفضل فاكر.</span>'
+      + '<a href="/review/">راجع دلوقتي</a>'
+      + '<button type="button" class="sh-rem-x" aria-label="إقفال التذكير">×</button>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('on'); });
+    el.querySelector('.sh-rem-x').addEventListener('click', function () { el.remove(); });
+  }
+
+  function maybeRemind() {
+    try {
+      var s = JSON.parse(localStorage.getItem('muse-set') || '{}') || {};
+      var r = s.reminder;
+      if (!r || !r.on || !r.time) return;
+      if (/^\/(review|settings)\//.test(location.pathname)) return;
+      var now = new Date();
+      var stamp = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+      if (localStorage.getItem('muse-remind-last') === stamp) return;
+      var hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+      if (hm < r.time) return;
+      localStorage.setItem('muse-remind-last', stamp);
+      setTimeout(showReminder, 1200);
+    } catch (e) {}
+  }
+
   function loadLb() {
     if (document.getElementById('muse-lb-js')) return;
     var el = document.createElement('script');
@@ -402,6 +447,7 @@
   var mo = new MutationObserver(function () { scan(); });
   function start() {
     scan();
+    maybeRemind();
     mo.observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

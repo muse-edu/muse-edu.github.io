@@ -4,34 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الإعدادات — Muse</title>
-<meta name="description" content="إعدادات Muse: اسمك، صوت فهيم، وسرعة «اسمع الشرح».">
+<meta name="description" content="إعدادات Muse: الثيم واللون وحجم الخط والصوت وتذكير المراجعة وبياناتك.">
 <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Tajawal;src:url(/fonts/tajawal-400-ar.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Tajawal;src:url(/fonts/tajawal-700-ar.woff2) format('woff2');font-weight:700;font-display:swap}
-:root{--bg:#14100e;--panel:#1b1512;--line:rgba(217,178,100,.22);--gold:#d9b264;--gold2:#f7e6b4;--txt:#efe4d2;--mut:#9b8d7d}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#241a14 0%,var(--bg) 55%) no-repeat var(--bg);color:var(--txt);font-family:Tajawal,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-a{color:var(--gold);text-decoration:none}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
-.brand{font-size:20px;font-weight:700;color:var(--gold2);letter-spacing:.5px}
-.back{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
-h1{font-size:22px;margin:6px 0 4px;color:var(--gold2)}
-.sub{color:var(--mut);font-size:13.5px;margin:0 0 22px;line-height:1.7}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.lbl{font-size:15px;font-weight:700}
-.hint{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.6}
-input[type=text]{background:#120e0c;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:15px;min-width:200px;outline:none}
-input[type=text]:focus{border-color:var(--gold)}
-.seg{display:flex;gap:8px;flex-wrap:wrap}
-.seg button{background:#120e0c;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:14px;padding:9px 16px;border-radius:11px;cursor:pointer}
-.seg button.on{background:linear-gradient(180deg,#e8c988,#cfa457);color:#1a1208;border-color:#e8c988;font-weight:700}
-.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;background:#d9b264;color:#1a1208;font-weight:700;font-size:13.5px;padding:9px 18px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:50}
+body{margin:0;font-family:Tajawal,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+a{text-decoration:none}
+.wrap{max-width:780px;margin:0 auto;padding:16px 16px 70px}
+
+/* رأس الصفحة */
+.ph{display:flex;align-items:center;gap:10px;padding:10px 2px 16px;border-bottom:1px solid var(--m-line-soft);margin-bottom:22px}
+.ph-brand{font-size:17px;font-weight:700;letter-spacing:.16em;color:var(--m-txt);display:inline-flex;align-items:center}
+.ph-brand::before{content:"";width:11px;height:11px;border-radius:50%;margin-inline-end:9px;background:radial-gradient(circle at 34% 30%,var(--m-accent-2),var(--m-accent) 48%,var(--m-accent-deep));box-shadow:0 0 0 3px rgba(217,178,100,.12)}
+.ph-links{margin-inline-start:auto;display:flex;gap:8px}
+.ph-links a{font-size:12.5px;font-weight:600;color:var(--m-txt-2);border:1px solid var(--m-line-soft);border-radius:999px;padding:7px 13px;transition:color .2s,border-color .2s}
+.ph-links a:hover{color:var(--m-accent-2);border-color:var(--m-accent)}
+
+h1{font-size:clamp(24px,5vw,32px);font-weight:800;margin:0 0 6px;color:var(--m-txt);letter-spacing:-.01em}
+.sub{color:var(--m-txt-3);font-size:13.5px;line-height:1.8;margin:0 0 24px}
+
+/* مجموعات */
+.grp{margin-bottom:26px}
+.grp-t{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--m-txt-3);margin:0 2px 10px}
+.grp-t::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--m-line),transparent)}
+
+.card{background:var(--m-panel);border:1px solid var(--m-line-soft);border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:var(--m-shadow-1)}
+.card:last-child{margin-bottom:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.row-t{min-width:150px;flex:1}
+.lbl{display:block;font-size:15px;font-weight:700;color:var(--m-txt)}
+.hint{display:block;font-size:12.5px;color:var(--m-txt-3);margin-top:4px;line-height:1.65}
+
+/* اختيار مجزّأ */
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--m-panel-2);border:1px solid var(--m-line-soft)}
+.seg button{border:0;background:transparent;color:var(--m-txt-2);font-family:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .22s var(--m-ease),color .2s,box-shadow .25s}
+.seg button:hover{color:var(--m-txt)}
+.seg button.on{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));color:#241a09;box-shadow:0 6px 16px -8px rgba(217,178,100,.8),inset 0 1px 0 rgba(255,255,255,.45)}
+
+/* دوائر اللون */
+.swatches{display:flex;gap:10px}
+.swatches button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;padding:3px;background:transparent;cursor:pointer;transition:transform .2s var(--m-ease),border-color .2s}
+.swatches button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.swatches button[data-v="gold"] i{background:linear-gradient(150deg,#f7e6b4,#d9b264 52%,#b98f3c)}
+.swatches button[data-v="blue"] i{background:linear-gradient(150deg,#d6e6ff,#6f9fe0 52%,#3c6ea8)}
+.swatches button[data-v="purple"] i{background:linear-gradient(150deg,#e6dbff,#a58ae6 52%,#6d4fb0)}
+.swatches button[data-v="green"] i{background:linear-gradient(150deg,#d9f5e6,#7fc9a4 52%,#3f8a66)}
+.swatches button.on{border-color:var(--m-accent);transform:scale(1.06)}
+.swatches button:hover{transform:scale(1.06)}
+
+/* سويتش */
+.sw{position:relative;flex:0 0 auto;width:52px;height:30px;border-radius:999px;border:1px solid var(--m-line);background:var(--m-panel-2);cursor:pointer;padding:0;transition:background .25s var(--m-ease),border-color .25s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#fff,var(--m-txt-2));box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s var(--m-ease),background .25s}
+.sw[aria-checked="true"]{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));border-color:var(--m-accent)}
+.sw[aria-checked="true"]::after{transform:translateX(-22px);background:#fffdf6}
+
+/* سلايدر */
+.slider{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:999px;background:var(--m-panel-2);outline:none;border:1px solid var(--m-line-soft)}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));border:2px solid var(--m-panel);box-shadow:0 4px 12px -4px rgba(217,178,100,.9);cursor:pointer}
+.slider input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--m-accent);border:2px solid var(--m-panel);cursor:pointer}
+.slider b{font-size:12.5px;font-weight:700;color:var(--m-accent);min-width:46px;text-align:center}
+
+/* حقل الاسم والوقت */
+input[type=text],input[type=time]{background:var(--m-panel-2);border:1px solid var(--m-line-soft);color:var(--m-txt);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:15px;outline:none;min-width:170px;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=time]:focus{border-color:var(--m-accent);box-shadow:0 0 0 3px rgba(217,178,100,.12)}
+input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+
+/* أزرار */
+.btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:11px 18px;cursor:pointer;border:1px solid var(--m-line);background:var(--m-panel-2);color:var(--m-txt);transition:transform .2s var(--m-ease),border-color .2s,color .2s,background .2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--m-accent);color:var(--m-accent-2)}
+.btn.gold{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 58%,var(--m-accent-deep));color:#241a09;border-color:transparent;box-shadow:0 10px 24px -12px rgba(217,178,100,.9)}
+.btn.danger{color:#e8a08c;border-color:rgba(232,160,140,.4)}
+.btn.danger:hover{background:rgba(232,160,140,.1);color:#f2b6a4}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent));color:#241a09;font-weight:800;font-size:13px;padding:10px 20px;border-radius:999px;opacity:0;transform:translateY(10px);transition:.24s;pointer-events:none;z-index:60;box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:none}
-.foot{color:var(--mut);font-size:12.5px;line-height:1.9;margin-top:8px}
+.foot{color:var(--m-txt-3);font-size:12px;line-height:1.9;margin-top:22px;text-align:center}
+@media (max-width:520px){
+  .row{gap:10px}
+  .seg button{padding:8px 13px;font-size:13px}
+  input[type=text],input[type=time]{min-width:0;width:100%}
+  .row-t{min-width:100%}
+}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/muse-ui.css">
@@ -39,93 +97,369 @@ input[type=text]:focus{border-color:var(--gold)}
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <a class="brand" href="/">Muse</a>
-    <a class="back" href="/me/">ملفي</a>
-  </div>
+  <header class="ph">
+    <a class="ph-brand" href="/">Muse</a>
+    <nav class="ph-links">
+      <a href="/me/">ملفي</a>
+      <a href="/leaderboard/">لوحة الشرف</a>
+    </nav>
+  </header>
 
   <h1>الإعدادات</h1>
-  <p class="sub">كل حاجة هنا بتتحفظ على جهازك لوحده. مفيش حساب ولا بيانات بتطلع من المتصفح.</p>
+  <p class="sub">كل حاجة هنا بتتحفظ على جهازك، وبتتطبّق على كل صفحات الموقع من أول لحظة.</p>
 
-  <div class="card">
-    <div class="row">
-      <div>
-        <div class="lbl">اسمك</div>
-        <div class="hint">اسم أول بس. بيظهر في «ملفي» و«لوحة الشرف».</div>
-      </div>
-      <input type="text" id="name" maxlength="24" placeholder="اكتب اسمك" autocomplete="off">
-    </div>
-  </div>
+  <section class="grp">
+    <h2 class="grp-t">الشكل</h2>
 
-  <div class="card">
-    <div class="row">
-      <div>
-        <div class="lbl">صوت فهيم</div>
-        <div class="hint">الصوت اللي بيشرح بيه فهيم في المحادثة.</div>
-      </div>
-      <div class="seg" id="voice">
-        <button type="button" data-v="female">ست</button>
-        <button type="button" data-v="male">راجل</button>
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">الثيم</span>
+          <span class="hint">فاتح، غامق، أو زي إعداد جهازك.</span>
+        </div>
+        <div class="seg" id="segTheme" role="group" aria-label="الثيم">
+          <button type="button" data-v="light">فاتح</button>
+          <button type="button" data-v="dark">غامق</button>
+          <button type="button" data-v="auto">تلقائي</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="row">
-      <div>
-        <div class="lbl">سرعة «اسمع الشرح»</div>
-        <div class="hint">سرعة قراءة نص الفصل بصوت المتصفح.</div>
-      </div>
-      <div class="seg" id="rate">
-        <button type="button" data-r="0.85">هادي</button>
-        <button type="button" data-r="1">عادي</button>
-        <button type="button" data-r="1.15">سريع</button>
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">اللون الأساسي</span>
+          <span class="hint">لون الأزرار واللمسات في الموقع كله.</span>
+        </div>
+        <div class="swatches" id="segAccent" role="group" aria-label="اللون الأساسي">
+          <button type="button" data-v="gold" aria-label="دهبي"><i></i></button>
+          <button type="button" data-v="blue" aria-label="أزرق"><i></i></button>
+          <button type="button" data-v="purple" aria-label="بنفسجي"><i></i></button>
+          <button type="button" data-v="green" aria-label="أخضر"><i></i></button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <p class="foot">الإعدادات بتتطبق على الصفحات اللي بتفتح بعد كده. لو غيّرت الاسم، هيتغيّر في «ملفي» على طول.</p>
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">حجم الخط</span>
+          <span class="hint">بيكبّر كل نص الموقع، مش الشرح بس.</span>
+        </div>
+        <div class="seg" id="segSize" role="group" aria-label="حجم الخط">
+          <button type="button" data-v="s">صغير</button>
+          <button type="button" data-v="m">متوسط</button>
+          <button type="button" data-v="l">كبير</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">تقليل الحركة</span>
+          <span class="hint">بيوقف الأنيميشن واللمعات لو بتتعب عينك.</span>
+        </div>
+        <button type="button" class="sw" id="swMotion" role="switch" aria-checked="false" aria-label="تقليل الحركة"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2 class="grp-t">الصوت</h2>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">صوت القارئ</span>
+          <span class="hint">الصوت اللي بيقرا بيه «اسمع الشرح» وفهيم.</span>
+        </div>
+        <div class="seg" id="segVoice" role="group" aria-label="صوت القارئ">
+          <button type="button" data-v="female">ست</button>
+          <button type="button" data-v="male">راجل</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">سرعة «اسمع الشرح»</span>
+          <span class="hint">جرّبها وسمّع أول سطر، هتلاقيها اتحفظت.</span>
+        </div>
+      </div>
+      <div class="slider">
+        <b id="rateOut">عادي</b>
+        <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="0.97" aria-label="سرعة القراءة">
+      </div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2 class="grp-t">لوحة الشرف والتذكير</h2>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">اسمك</span>
+          <span class="hint">اسم أول بس، بيظهر في «ملفي» و«لوحة الشرف».</span>
+        </div>
+        <input type="text" id="name" maxlength="24" placeholder="اكتب اسمك" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">إظهار اسمي في لوحة الشرف</span>
+          <span class="hint" id="namePubHint">لما تقفلها، نقاطك مش بتترفع للوحة خالص.</span>
+        </div>
+        <button type="button" class="sw" id="swName" role="switch" aria-checked="true" aria-label="إظهار اسمي في لوحة الشرف"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">تذكير يومي بالمراجعة</span>
+          <span class="hint">أول ما تفتح الموقع بعد الوقت ده، هيطلعلك تذكير بالمراجعة.</span>
+        </div>
+        <button type="button" class="sw" id="swRemind" role="switch" aria-checked="false" aria-label="تذكير يومي بالمراجعة"></button>
+      </div>
+      <div class="row" id="remindRow" style="margin-top:12px" hidden>
+        <div class="row-t"><span class="lbl">وقت التذكير</span></div>
+        <input type="time" id="remindTime" value="20:00" aria-label="وقت التذكير">
+      </div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2 class="grp-t">بياناتك</h2>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">تصدير ملاحظاتك</span>
+          <span class="hint">بينزّل ملف فيه كل ملاحظاتك على الفصول، تقدر تحتفظ بيه أو تطبعه.</span>
+        </div>
+        <button type="button" class="btn" id="expNotes">نزّل ملف الملاحظات</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
+          <span class="lbl">مسح بياناتي من الجهاز</span>
+          <span class="hint">بيمسح التقدّم والملاحظات والاسم والإعدادات من المتصفح. مفيش رجوع.</span>
+        </div>
+        <button type="button" class="btn danger" id="wipe">امسح كل حاجة</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Muse — الفرقة الأولى، قسم الموسيقى. مفيش بيانات بتطلع من جهازك غير اسمك ونقاطك لو سبت لوحة الشرف مفتوحة.</p>
 </div>
 <div class="toast" id="toast">تم الحفظ</div>
 
 <script>
-(function(){
-  var NAME='muse-name', VOICE='muse-voice', RATE='muse-listen-rate';
-  function get(k,d){ try{ var v=localStorage.getItem(k); return (v===null||v==='')?d:v; }catch(e){ return d; } }
-  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-  var toast=document.getElementById('toast'), tt=null;
-  function say(){ toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove('on'); },1400); }
+(function () {
+  var NAME = 'muse-name', VOICE = 'muse-voice', RATE = 'muse-listen-rate', REMIND_LAST = 'muse-remind-last';
+  function ls(k, d) { try { var v = localStorage.getItem(k); return (v === null || v === '') ? d : v; } catch (e) { return d; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  var nameEl=document.getElementById('name');
-  nameEl.value=get(NAME,'');
-  nameEl.addEventListener('input',function(){
-    var v=nameEl.value.replace(/\s+/g,' ').trim().slice(0,24);
-    set(NAME,v);
-    try{ window.dispatchEvent(new CustomEvent('muse-name',{detail:v})); }catch(e){}
-  });
-  nameEl.addEventListener('change',say);
-
-  var vb=document.querySelectorAll('#voice button');
-  function paintVoice(){
-    var v=get(VOICE,'female');
-    for(var i=0;i<vb.length;i++) vb[i].classList.toggle('on', vb[i].getAttribute('data-v')===v);
+  var toastEl = document.getElementById('toast'), tt = null;
+  function toast(msg) {
+    if (msg) toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(tt);
+    tt = setTimeout(function () { toastEl.classList.remove('on'); }, 1500);
   }
-  for(var i=0;i<vb.length;i++) vb[i].addEventListener('click',function(){
-    set(VOICE,this.getAttribute('data-v'));
-    try{ if(typeof window.MUSE_SAVE_VOICE==='function') window.MUSE_SAVE_VOICE(this.getAttribute('data-v')); }catch(e){}
-    paintVoice(); say();
-  });
 
-  var rb=document.querySelectorAll('#rate button');
-  function paintRate(){
-    var r=parseFloat(get(RATE,'1'))||1;
-    for(var j=0;j<rb.length;j++) rb[j].classList.toggle('on', parseFloat(rb[j].getAttribute('data-r'))===r);
+  var S = window.MuseSet || { get: function () { return {}; }, set: function () {} };
+
+  /* ---------- اختيارات مجزّأة ---------- */
+  function seg(id, key, after) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    var btns = box.querySelectorAll('button');
+    function paint(v) {
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-v') === v;
+        btns[i].classList.toggle('on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+      var v = this.getAttribute('data-v');
+      var patch = {}; patch[key] = v;
+      S.set(patch);
+      paint(v);
+      toast();
+      if (after) after(v);
+    });
+    paint(S.get()[key]);
   }
-  for(var j=0;j<rb.length;j++) rb[j].addEventListener('click',function(){
-    set(RATE,this.getAttribute('data-r')); paintRate(); say();
+
+  /* ---------- سويتش ---------- */
+  function sw(id, get, set) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    function paint(v) { el.setAttribute('aria-checked', v ? 'true' : 'false'); }
+    paint(!!get());
+    el.addEventListener('click', function () {
+      var next = el.getAttribute('aria-checked') !== 'true';
+      paint(next);
+      set(next);
+      toast();
+    });
+  }
+
+  /* ---------- الثيم / اللون / الحجم / الحركة ---------- */
+  seg('segTheme', 'theme');
+  seg('segAccent', 'accent');
+  seg('segSize', 'size');
+  sw('swMotion', function () { return S.get().motion === false; }, function (v) { S.set({ motion: !v }); });
+
+  /* ---------- الصوت ---------- */
+  var vb = document.querySelectorAll('#segVoice button');
+  function paintVoice() {
+    var v = ls(VOICE, 'female');
+    for (var i = 0; i < vb.length; i++) {
+      var on = vb[i].getAttribute('data-v') === v;
+      vb[i].classList.toggle('on', on);
+      vb[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  for (var i = 0; i < vb.length; i++) vb[i].addEventListener('click', function () {
+    lset(VOICE, this.getAttribute('data-v'));
+    try { if (typeof window.MUSE_SAVE_VOICE === 'function') window.MUSE_SAVE_VOICE(this.getAttribute('data-v')); } catch (e) {}
+    paintVoice(); toast();
+  });
+  paintVoice();
+
+  var rateEl = document.getElementById('rate'), rateOut = document.getElementById('rateOut');
+  function rateLabel(r) {
+    if (r <= 0.82) return 'هادي';
+    if (r >= 1.15) return 'سريع';
+    return 'عادي';
+  }
+  function paintRate() {
+    var r = parseFloat(ls(RATE, '0.97')) || 0.97;
+    if (r < 0.7) r = 0.7;
+    if (r > 1.4) r = 1.4;
+    rateEl.value = r;
+    rateOut.textContent = rateLabel(r) + ' · ' + r.toFixed(2) + '×';
+  }
+  rateEl.addEventListener('input', function () {
+    var r = parseFloat(this.value) || 0.97;
+    lset(RATE, String(r));
+    rateOut.textContent = rateLabel(r) + ' · ' + r.toFixed(2) + '×';
+  });
+  rateEl.addEventListener('change', function () { toast(); });
+  paintRate();
+
+  /* ---------- الاسم ---------- */
+  var nameEl = document.getElementById('name');
+  nameEl.value = ls(NAME, '');
+  nameEl.addEventListener('input', function () {
+    var v = nameEl.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+    lset(NAME, v);
+    try { window.dispatchEvent(new CustomEvent('muse-name', { detail: v })); } catch (e) {}
+  });
+  nameEl.addEventListener('change', function () { toast(); });
+
+  /* ---------- إظهار الاسم في لوحة الشرف ---------- */
+  sw('swName', function () { return S.get().namePublic !== false; }, function (v) {
+    S.set({ namePublic: v });
+    var hint = document.getElementById('namePubHint');
+    hint.textContent = v
+      ? 'لما تقفلها، نقاطك مش بتترفع للوحة خالص.'
+      : 'مقفولة: نقاطك بتتحفظ على جهازك بس ومش بتترفع للوحة.';
   });
 
-  paintVoice(); paintRate();
+  /* ---------- التذكير اليومي ---------- */
+  var remindRow = document.getElementById('remindRow');
+  var remindTime = document.getElementById('remindTime');
+  function reminder() { var r = S.get().reminder || {}; return { on: !!r.on, time: r.time || '20:00' }; }
+  function paintRemind() {
+    var r = reminder();
+    remindTime.value = r.time;
+    remindRow.hidden = !r.on;
+    var el = document.getElementById('swRemind');
+    el.setAttribute('aria-checked', r.on ? 'true' : 'false');
+  }
+  document.getElementById('swRemind').addEventListener('click', function () {
+    var r = reminder();
+    var next = !r.on;
+    S.set({ reminder: { on: next, time: r.time } });
+    paintRemind();
+    toast(next ? 'هنفكّرك كل يوم الساعة ' + r.time : 'التذكير اتوقف');
+  });
+  remindTime.addEventListener('change', function () {
+    var r = reminder();
+    var t = remindTime.value || '20:00';
+    S.set({ reminder: { on: r.on, time: t } });
+    try { localStorage.removeItem(REMIND_LAST); } catch (e) {}
+    toast('التذكير بقى الساعة ' + t);
+  });
+  paintRemind();
+
+  /* ---------- تصدير الملاحظات ---------- */
+  function notesMap() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('ls-notes') !== 0) continue;
+        var v = JSON.parse(localStorage.getItem(k) || '{}');
+        if (!v || typeof v !== 'object') continue;
+        for (var key in v) if (Object.prototype.hasOwnProperty.call(v, key)) out[key] = v[key];
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  document.getElementById('expNotes').addEventListener('click', function () {
+    var notes = notesMap();
+    var keys = Object.keys(notes);
+    if (!keys.length) { toast('مفيش ملاحظات تتصدّر لسه'); return; }
+    var lines = ['ملاحظاتي على Muse', 'الطالب: ' + (ls(NAME, '') || '—'), 'تاريخ التصدير: ' + new Date().toLocaleString('ar-EG'), ''];
+    keys.sort().forEach(function (k) {
+      var item = notes[k];
+      var text = '';
+      if (typeof item === 'string') text = item;
+      else if (Array.isArray(item)) text = item.map(function (x) { return (x && (x.t || x.text)) || ''; }).join('\n');
+      else if (item && typeof item === 'object') text = item.text || item.t || JSON.stringify(item);
+      lines.push('— ' + k + ' —');
+      lines.push(String(text || '').trim() || '(فاضي)');
+      lines.push('');
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'muse-notes-' + new Date().toISOString().slice(0, 10) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('نزل ملف فيه ' + keys.length + ' فصل');
+  });
+
+  /* ---------- مسح البيانات ---------- */
+  document.getElementById('wipe').addEventListener('click', function () {
+    var notes = Object.keys(notesMap()).length;
+    if (!window.confirm('هيتمسح كل حاجة من المتصفح: التقدّم (' + notes + ' فصل فيه ملاحظات)، الملاحظات، الاسم، والإعدادات. متأكد؟')) return;
+    if (!window.confirm('آخر تأكيد — مفيش رجوع بعد كده. أمسح؟')) return;
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf('muse-') === 0 || k.indexOf('ls-') === 0)) kill.push(k);
+      }
+      kill.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    toast('اتمسح. بنعيد تحميل الصفحة…');
+    setTimeout(function () { location.href = '/'; }, 900);
+  });
 })();
 </script>
 <script src="/share.js" defer></script>
