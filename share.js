@@ -420,12 +420,20 @@
   }
 
   function loadLb() {
-    if (document.getElementById('muse-lb-js')) return;
-    var el = document.createElement('script');
-    el.id = 'muse-lb-js';
-    el.src = '/lb.js';
-    el.defer = true;
-    document.head.appendChild(el);
+    if (!document.getElementById('muse-lb-js')) {
+      var el = document.createElement('script');
+      el.id = 'muse-lb-js';
+      el.src = '/lb.js';
+      el.defer = true;
+      document.head.appendChild(el);
+    }
+    if (!document.getElementById('muse-week-js')) {
+      var wk = document.createElement('script');
+      wk.id = 'muse-week-js';
+      wk.src = '/week.js';
+      wk.defer = true;
+      document.head.appendChild(wk);
+    }
   }
 
   function scan() {
