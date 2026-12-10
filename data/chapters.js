@@ -289,7 +289,7 @@ sources: [
 ],
 },
 'urud/ch5': {
-captions: 'https://muse-edu.github.io/videos/captions/urud-ch5-v2.vtt',
+captions: 'https://muse-edu.github.io/videos/captions/urud-ch5.vtt',
 sources: [
 { label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-ch2/1-urood-ch5-0de9dc0e.mp4' },
 ],
