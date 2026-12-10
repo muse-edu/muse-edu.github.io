@@ -58,6 +58,17 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(240,193,105,.45);background:rgba(240,193,105,.1);color:var(--gold-lt);font-size:13.5px;font-weight:700}
 @media(max-width:420px){.card{padding:20px 15px}h1{font-size:22px}}
+
+.namebox{margin:0 0 14px;padding:14px;border:1px solid rgba(217,178,100,.35);border-radius:14px;background:rgba(217,178,100,.06)}
+.namebox label{display:block;font-size:14px;font-weight:700;color:#f7e6b4;margin-bottom:8px}
+.namerow{display:flex;gap:8px}
+.namerow input{flex:1;min-width:0;background:#120e0c;border:1px solid rgba(217,178,100,.3);color:#efe4d2;border-radius:11px;padding:10px 12px;font-family:inherit;font-size:15px;outline:none}
+.namerow input:focus{border-color:#d9b264}
+.namerow button{background:linear-gradient(180deg,#e8c988,#cfa457);color:#1a1208;border:0;border-radius:11px;padding:0 18px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.namebox .hint{margin:8px 0 0;font-size:12px;color:#9b8d7d}
+.quicklinks{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}
+.quicklinks a{font-size:12.5px;border:1px solid rgba(217,178,100,.3);border-radius:999px;padding:6px 12px;color:#d9b264;text-decoration:none}
+.quicklinks a:hover{background:rgba(217,178,100,.1);color:#f7e6b4}
 </style>
 </head>
 <body>
@@ -65,6 +76,12 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
 <div class="brand"><span></span><b>Muse</b><span></span></div>
 <main class="card">
 <h1>ملفي</h1>
+<div class="namebox" id="namebox" hidden>
+  <label for="myname">اسمك إيه؟</label>
+  <div class="namerow"><input id="myname" type="text" maxlength="24" placeholder="اسمك الأول" autocomplete="off"><button id="namesave" type="button">تمام</button></div>
+  <p class="hint">اسم أول بس — بيظهر في لوحة الشرف، ومفيش أي بيانات تانية.</p>
+</div>
+<div class="quicklinks"><a href="/leaderboard/">لوحة الشرف</a><a href="/settings/">تعديل الاسم</a><a href="/review/">مراجعة سريعة</a></div>
 <p class="fact">كل الأرقام دي من نشاطك على الجهاز ده</p>
 
 <div class="tiles">
@@ -217,6 +234,27 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
       rx.appendChild(li);
     });
   }
+})();
+
+(function(){
+  var NAME='muse-name';
+  function get(){ try{ return (localStorage.getItem(NAME)||'').trim(); }catch(e){ return ''; } }
+  function set(v){ try{ localStorage.setItem(NAME,v); }catch(e){} }
+  var h1=document.querySelector('main.card h1'), box=document.getElementById('namebox'),
+      inp=document.getElementById('myname'), btn=document.getElementById('namesave');
+  function paint(){
+    var n=get();
+    h1.textContent = n ? 'ملفي — ' + n : 'ملفي';
+    box.hidden = !!n;
+  }
+  function save(){
+    var v=(inp.value||'').replace(/\s+/g,' ').trim().slice(0,24);
+    if(!v){ inp.focus(); return; }
+    set(v); paint();
+  }
+  btn.addEventListener('click', save);
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); save(); } });
+  paint();
 })();
 </script>
 </body>
