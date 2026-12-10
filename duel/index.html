@@ -135,7 +135,12 @@ canvas#fx.on{display:block}
 .wq .tg{margin-top:6px;font-size:12px;color:var(--mut)}
 .wq .tg a.gotoch{color:var(--acc2);font-weight:700;text-decoration:underline;white-space:nowrap}
 .wq .sk{font-size:12.5px;color:var(--mut);margin-top:4px}
-.certbox img{display:block;width:100%;height:auto;margin:10px 0;border-radius:var(--radS);border:1px solid var(--line);background:#fffdf6}
+.certpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.certpick .cv{display:block;padding:6px;border-radius:var(--radS);border:2px solid var(--line);background:var(--card2);cursor:pointer}
+.certpick .cv img{display:block;width:100%;height:auto;border-radius:6px;background:#fffdf6}
+.certpick .cv span{display:block;font-size:12.5px;color:var(--mut);margin-top:5px}
+.certpick .cv.on{border-color:var(--acc)}
+.certpick .cv.on span{color:var(--acc2);font-weight:700}
 .certbox .row{display:flex;gap:8px;flex-wrap:wrap}.certbox .row .btn{flex:1 1 150px}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 @keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -409,9 +414,12 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     </div>
     <div class="card certbox hide" id="certCard">
       <b style="color:var(--gold2)" id="certTitle">مبروك الفوز، شهادتك جاهزة</b>
-      <img id="certImg" alt="شهادة إنجاز من موقع Muse" />
+      <div class="certpick" id="certPick">
+        <button type="button" class="cv on" data-style="boys"><img id="cvBoys" alt="الشهادة — نسخة الولاد" /><span>ولاد</span></button>
+        <button type="button" class="cv" data-style="girls"><img id="cvGirls" alt="الشهادة — نسخة البنات" /><span>بنات</span></button>
+      </div>
       <div class="row"><button class="btn" id="bCertPng" type="button" disabled>نزّل الشهادة PNG</button><button class="btn ghost" id="bCertSvg" type="button" disabled>SVG</button></div>
-      <p class="hint" id="cHint">الشهادة فيها اسمك ونتيجتك وتاريخ النهارده.</p>
+      <p class="hint" id="cHint">اختار النسخة اللي تحبها، الولاد أو البنات، ونزّلها.</p>
     </div>
     <div class="card"><ol class="rank" id="rList"></ol></div>
     <button class="btn ghost" id="bAgain" type="button">تحدي جديد</button>
@@ -760,17 +768,58 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       .catch(function () { if (tries > 0) setTimeout(function () { fetchAnalysis(tries - 1); }, 1500); });
   }
 
-  /* شهادة الفوز: SVG من الـWorker (result.certificate.url) */
+  /* شهادة الفوز: SVG من الـWorker (result.certificate.url) + نسختين ولاد/بنات */
   var CERT_BASE = API.replace(/\/duel\/$/, '');
+  var CERT_STYLE = 'boys';
   function certAbs(u) { return u && u.charAt(0) === '/' ? CERT_BASE + u : u; }
   function certInfo() { return S.cert || null; }
+  function certUrlFor(style) {
+    var c = certInfo() || {};
+    var direct = c['url_' + style];
+    if (direct) return certAbs(direct);
+    var u = certAbs(c.url); if (!u) return '';
+    if (/[?&]style=/.test(u)) return u.replace(/([?&])style=[^&]*/, '$1style=' + encodeURIComponent(style));
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'style=' + encodeURIComponent(style);
+  }
+  function certBlobFor(style) {
+    if (S.certBlobs && S.certBlobs[style]) return Promise.resolve(S.certBlobs[style]);
+    var u = certUrlFor(style); if (!u) return Promise.reject(0);
+    return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { S.certBlobs = S.certBlobs || {}; S.certBlobs[style] = b; return b; });
+  }
+  function certBtns() {
+    var ready = !!(S.certBlobs && S.certBlobs[CERT_STYLE]);
+    $('bCertPng').disabled = !ready; $('bCertSvg').disabled = !ready;
+  }
+  function pickStyle(style, silent) {
+    CERT_STYLE = style;
+    Array.prototype.forEach.call($('certPick').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-style') === style);
+    });
+    certBtns();
+    if (!silent) sfx('sel');
+    certBlobFor(style).then(certBtns).catch(function () { certBtns(); });
+  }
   function loadCert(c) {
-    var url = certAbs(c && c.url); if (!url) return;
-    var im = $('certImg'); im.src = url; im.alt = 'شهادة إنجاز' + (c.name ? ' — ' + c.name : '');
+    S.cert = c; S.certBlobs = {};
+    if (!c || !c.url) return;
+    $('cvBoys').src = certUrlFor('boys'); $('cvGirls').src = certUrlFor('girls');
     $('cHint').textContent = 'نتيجة ' + ar(c.score) + ' من ' + ar(c.total) + (c.date_text ? ' · بتاريخ ' + c.date_text : '') + '.';
-    fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-      .then(function (b) { S.certBlob = b; $('bCertPng').disabled = false; $('bCertSvg').disabled = false; })
-      .catch(function () { $('bCertPng').disabled = true; $('bCertSvg').disabled = false; $('bCertSvg').textContent = 'افتح الشهادة'; });
+    pickStyle(CERT_STYLE, true);
+    /* لو السيرفر بيرجّع نفس التصميم للنسختين، نعرض نسخة واحدة بدل اختيار فاضي */
+    Promise.all([certBlobFor('boys'), certBlobFor('girls')]).then(function (bs) {
+      certBtns();
+      var same = bs[0].size === bs[1].size;
+      if (same) return Promise.all([bs[0].text(), bs[1].text()]).then(function (tx) { return tx[0] === tx[1]; });
+      return false;
+    }).then(function (same) {
+      S.certSame = !!same;
+      var girlsBtn = $('certPick').querySelector('[data-style="girls"]');
+      if (girlsBtn) girlsBtn.classList.toggle('hide', !!same);
+      $('certPick').style.gridTemplateColumns = same ? '1fr' : '';
+      if (same && CERT_STYLE === 'girls') pickStyle('boys', true);
+      $('cHint').textContent = 'نتيجة ' + ar(c.score) + ' من ' + ar(c.total) + (c.date_text ? ' · بتاريخ ' + c.date_text : '') + (same ? '.' : '. اختار نسخة الولاد أو البنات.');
+    }).catch(function () {});
   }
   function saveBlob(b, name) {
     var f = null; try { f = new File([b], name, { type: b.type || 'application/octet-stream' }); } catch (e) {}
@@ -778,12 +827,13 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 2000);
   }
-  function certPng() {
+  function certPng(blob) {
     return new Promise(function (res, rej) {
-      var b = S.certBlob; if (!b) return rej(0);
-      var im = new Image(), u = URL.createObjectURL(b);
+      if (!blob) return rej(0);
+      var im = new Image(), u = URL.createObjectURL(blob);
       im.onload = function () {
-        var k = 2, cv = document.createElement('canvas'); cv.width = 1123 * k; cv.height = 794 * k;
+        var w = im.naturalWidth || 1240, h = im.naturalHeight || 1754, k = Math.min(2, 2400 / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
         var cx = cv.getContext('2d'); cx.fillStyle = '#fffdf6'; cx.fillRect(0, 0, cv.width, cv.height);
         cx.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
         if (cv.toBlob) cv.toBlob(function (o) { o ? res(o) : rej(0); }, 'image/png'); else rej(0);
@@ -791,15 +841,19 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       im.onerror = function () { rej(0); }; im.src = u;
     });
   }
+  $('certPick').addEventListener('click', function (e) {
+    var b = e.target.closest('.cv'); if (!b) return;
+    pickStyle(b.getAttribute('data-style'));
+  });
   $('bCertPng').addEventListener('click', function () {
     var b0 = this; b0.disabled = true;
-    certPng().then(function (o) { saveBlob(o, 'muse-certificate-' + (S.code || 'duel') + '.png'); b0.disabled = false; toast('الشهادة اتنزلت'); })
-      .catch(function () { b0.disabled = false; var u = certAbs((certInfo() || {}).url); if (u) window.open(u, '_blank', 'noopener'); });
+    certBlobFor(CERT_STYLE).then(certPng).then(function (o) {
+      saveBlob(o, 'muse-certificate-' + (S.code || 'duel') + '-' + CERT_STYLE + '.png'); b0.disabled = false; toast('الشهادة اتنزلت');
+    }).catch(function () { b0.disabled = false; var u = certUrlFor(CERT_STYLE); if (u) window.open(u, '_blank', 'noopener'); });
   });
   $('bCertSvg').addEventListener('click', function () {
-    var u = certAbs((certInfo() || {}).url);
-    if (S.certBlob) saveBlob(S.certBlob, 'muse-certificate-' + (S.code || 'duel') + '.svg');
-    else if (u) window.open(u, '_blank', 'noopener');
+    certBlobFor(CERT_STYLE).then(function (b) { saveBlob(b, 'muse-certificate-' + (S.code || 'duel') + '-' + CERT_STYLE + '.svg'); })
+      .catch(function () { var u = certUrlFor(CERT_STYLE); if (u) window.open(u, '_blank', 'noopener'); });
   });
 
 
