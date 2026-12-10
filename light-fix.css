@@ -1,0 +1,94 @@
+/* Muse — تصحيحات الثيم الفاتح: نصوص وأسطح بتباين مقروء على الكريمي.
+   بيتحمّل بعد theme.css في كل الصفحات. الوضع الغامق مش بيتلمس. */
+
+html[data-theme="light"] .hero-nm,
+html[data-theme="light"] .card b,
+html[data-theme="light"] .card strong,
+html[data-theme="light"] .tile b,
+html[data-theme="light"] .kpi b,
+html[data-theme="light"] .hero b { color: #8a6320 !important; }
+
+html[data-theme="light"] .hero-nm { color: #241a09 !important; }
+
+html[data-theme="light"] .card span,
+html[data-theme="light"] .card em,
+html[data-theme="light"] .card small,
+html[data-theme="light"] .sect,
+html[data-theme="light"] .md-sec,
+html[data-theme="light"] .tile span,
+html[data-theme="light"] .note,
+html[data-theme="light"] .sub-h em,
+html[data-theme="light"] .list span,
+html[data-theme="light"] .fact { color: #5f5140 !important; }
+
+html[data-theme="light"] .fact { color: #7a5a1d !important; }
+html[data-theme="light"] .v { color: #8a6320 !important; }
+
+html[data-theme="light"] .tile {
+  background: #fffdf8 !important;
+  border-color: rgba(150, 116, 60, .28) !important;
+}
+
+html[data-theme="light"] .btn {
+  background: linear-gradient(160deg, #f7e6b4, #e0bd77) !important;
+  border-color: rgba(150, 116, 60, .5) !important;
+  color: #241a09 !important;
+}
+html[data-theme="light"] .btn.ghost,
+html[data-theme="light"] .btn-ghost {
+  background: #fffdf8 !important;
+  border-color: rgba(150, 116, 60, .45) !important;
+  color: #5b4213 !important;
+}
+
+html[data-theme="light"] .back { color: #8a6320 !important; border-color: rgba(150, 116, 60, .45) !important; }
+
+html[data-theme="light"] .badge {
+  background: #fffdf8 !important;
+  border-color: rgba(150, 116, 60, .35) !important;
+  color: #4a3510 !important;
+}
+html[data-theme="light"] .badge.is-on {
+  background: #f6e7c2 !important;
+  border-color: #b5862f !important;
+  color: #4a3510 !important;
+}
+html[data-theme="light"] .badge.is-off { opacity: .55; }
+
+html[data-theme="light"] .empty {
+  background: #fffdf8 !important;
+  border-color: rgba(150, 116, 60, .4) !important;
+  color: #5f5140 !important;
+}
+
+html[data-theme="light"] .bar { background: rgba(36, 26, 9, .12) !important; }
+html[data-theme="light"] .list li { border-bottom-color: rgba(36, 26, 9, .1) !important; }
+html[data-theme="light"] .tbar { background: rgba(36, 26, 9, .14) !important; }
+html[data-theme="light"] .tbar i { background: linear-gradient(90deg, #b5862f, #8a6320) !important; }
+
+html[data-theme="light"] small,
+html[data-theme="light"] .nb-who,
+html[data-theme="light"] .muse-save-state,
+html[data-theme="light"] .md-sec,
+html[data-theme="light"] .foot { color: #6b5a42 !important; }
+
+html[data-theme="light"] .tab { color: #5f5140 !important; }
+html[data-theme="light"] .tab.on,
+html[data-theme="light"] .tab.is-on { color: #241a09 !important; background: #f6e7c2 !important; }
+
+html[data-theme="light"] .kpi b,
+html[data-theme="light"] .podium b,
+html[data-theme="light"] .stat b,
+html[data-theme="light"] .ring b { color: #8a6320 !important; }
+
+html[data-theme="light"] a:not(.btn):not(.btn-ghost):not(.back) { color: #8a6320 !important; }
+
+html[data-theme="light"] .sps-t { color: #241a09 !important; }
+html[data-theme="light"] .sps-go { color: #241a09 !important; background: #f6e7c2 !important; border-color: #b5862f !important; }
+html[data-theme="light"] .sps-s { color: #5f5140 !important; }
+html[data-theme="light"] .ls-progress-text { color: #8a6320 !important; }
+html[data-theme="light"] .nb-now-t { color: #241a09 !important; }
+html[data-theme="light"] .nb-now-s { color: #5f5140 !important; }
+html[data-theme="light"] .sh-duel-n { color: #2f6b1e !important; }
+html[data-theme="light"] .file-closing-note { color: #6b5a42 !important; }
+
