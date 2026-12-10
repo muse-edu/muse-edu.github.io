@@ -2360,6 +2360,7 @@ function watchAuth() {
         h.authMod.onAuthStateChanged(h.auth, (user) => {
             const first = user && (!currentUser || currentUser.uid !== user.uid);
             currentUser = user;
+            try { if (user && user.uid) localStorage.setItem('muse-g-uid', user.uid); else localStorage.removeItem('muse-g-uid'); } catch (error) {  }
             profilePhoto = '';
             if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) {  } }
             if (user) adoptScope(user.uid);
