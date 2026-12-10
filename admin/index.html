@@ -70,6 +70,17 @@
     <p class="hint">الباسكود بيتكتب هنا كل مرة، ومش بيتحفظ في الموقع.</p>
   </section>
 
+  <section id="setup" class="card hide">
+    <h2>اعمل باسكود للوحة التحكم</h2>
+    <p class="hint" style="margin:-6px 0 14px">أول مرة بس. الباسكود ده هو اللي هيدخلك بعد كده، وبيتحفظ مشفّر على السيرفر.</p>
+    <label for="sPass">الباسكود</label>
+    <input id="sPass" type="password" autocomplete="new-password" placeholder="٨ حروف على الأقل" dir="ltr">
+    <label for="sPass2">تأكيد الباسكود</label>
+    <input id="sPass2" type="password" autocomplete="new-password" placeholder="••••••••" dir="ltr">
+    <button class="btn" id="bSetup" type="button">حفظ وادخل</button>
+    <div class="err" id="eSetup"></div>
+  </section>
+
   <section id="dash" class="hide">
     <div class="row2">
       <button class="btn ghost" id="bRefresh" type="button">تحديث الأرقام</button>
@@ -105,7 +116,15 @@
   function showDash(on) {
     $('login').classList.toggle('hide', on);
     $('dash').classList.toggle('hide', !on);
+    if (on) $('setup').classList.add('hide');
   }
+  function showSetup(on) {
+    $('setup').classList.toggle('hide', !on);
+    $('login').classList.toggle('hide', on);
+    $('dash').classList.add('hide');
+  }
+  function setSetupErr(msg) { var e = $('eSetup'); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
+  var OWNER_EMAIL = 'ahassangad205@gmail.com';
 
   function kpi(v, label) {
     return '<div class="kpi"><b>' + num(v) + '</b><span>' + label + '</span></div>';
@@ -151,6 +170,42 @@
       .then(function () { $('bRefresh').disabled = false; });
   }
 
+  function setupStatus() {
+    fetch(API + '/api/admin/setup-status', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok === true && j.needs_setup === true) showSetup(true);
+        else showSetup(false);
+      })
+      .catch(function () { showSetup(false); });
+  }
+
+  function doSetup() {
+    var a = ($('sPass').value || '').trim(), b = ($('sPass2').value || '').trim();
+    setSetupErr('');
+    if (a.length < 8) { setSetupErr('الباسكود لازم ٨ حروف أو أرقام على الأقل.'); return; }
+    if (a !== b) { setSetupErr('التأكيد مش مطابق للباسكود.'); return; }
+    var btn = $('bSetup'); btn.disabled = true; btn.textContent = 'بيحفظ…';
+    fetch(API + '/api/admin/setup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: OWNER_EMAIL, passcode: a })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; });
+    }).then(function (j) {
+      btn.disabled = false; btn.textContent = 'حفظ وادخل';
+      if (j && j._s === 409) { setSetupErr('في باسكود متسجّل بالفعل، ادخل بيه.'); showSetup(false); return; }
+      if (!j || j.ok !== true) { setSetupErr('مش قادر أحفظ الباسكود دلوقتي، جرّب تاني.'); return; }
+      if (j.token) { setToken(j.token); $('sPass').value = ''; $('sPass2').value = ''; load(); logOwnerVisit(); return; }
+      $('aEmail').value = OWNER_EMAIL; $('aPass').value = a;
+      showSetup(false);
+      $('sPass').value = ''; $('sPass2').value = '';
+      login();
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'حفظ وادخل';
+      setSetupErr('مفيش اتصال بالسيرفر، جرّب تاني.');
+    });
+  }
+
   function login() {
     var email = ($('aEmail').value || '').trim(), pass = ($('aPass').value || '').trim();
     if (!email || !pass) { setErr('اكتب الإيميل والباسكود.'); return; }
@@ -170,18 +225,33 @@
       setToken(j.token);
       $('aPass').value = '';
       load();
+      logOwnerVisit();
     }).catch(function () {
       b.disabled = false; b.textContent = 'دخول';
       setErr('مفيش اتصال بالسيرفر، جرّب تاني.');
     });
   }
 
+  /* زيارة المالك مش طالب: بنعلّمها admin عشان الـWorker يتجاهلها */
+  function logOwnerVisit() {
+    try {
+      var d = '';
+      try { d = (typeof window.getDid === 'function') ? window.getDid() : (localStorage.getItem('muse_did') || ''); } catch (e) {}
+      fetch(API + '/stats/log', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ did: d, type: 'visit', admin: true })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  $('bSetup').addEventListener('click', doSetup);
+  $('sPass2').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSetup(); });
   $('bLogin').addEventListener('click', login);
   $('aPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   $('bRefresh').addEventListener('click', load);
   $('bOut').addEventListener('click', function () { setToken(''); showDash(false); setErr(''); });
 
-  if (token()) load(); else showDash(false);
+  if (token()) { load(); logOwnerVisit(); } else { showDash(false); setupStatus(); }
 })();
 </script>
 </body>
