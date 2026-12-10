@@ -87,6 +87,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .arena{position:relative;border-radius:calc(var(--rad) + 6px);border:var(--bd) var(--bstyle) var(--line);background:linear-gradient(180deg,var(--card),var(--card2));padding:18px 12px 8px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden;backdrop-filter:blur(var(--blur))}
 .arena:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 50% 0,var(--glow),transparent 70%);pointer-events:none}
 .pod{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;gap:8px;position:relative}
+.pod.one{grid-template-columns:1fr;max-width:240px;margin:0 auto}
+.pod.two{grid-template-columns:1fr 1.2fr;max-width:330px;margin:0 auto}
 .slot{text-align:center;animation:rise .5s ease both}
 .slot .pav{width:58px;height:58px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#241a0c;border:3px solid var(--acc2);box-shadow:0 0 0 5px rgba(217,178,100,.12)}
 .slot.first .pav{width:78px;height:78px;font-size:34px;border-width:4px}
@@ -95,7 +97,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .slot .sc{font-size:12.5px;color:var(--mut)}
 .slot .base{margin-top:6px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,rgba(217,178,100,.35),rgba(217,178,100,.08));border:1px solid var(--line);border-bottom:0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:13px;font-weight:700;color:var(--acc2)}
 .slot.first .base{height:64px}.slot.second .base{height:44px}.slot.third .base{height:32px}
-.crown{width:54px;height:40px;margin:0 auto -4px;display:block;filter:drop-shadow(0 4px 14px rgba(217,178,100,.5));animation:float 3s ease-in-out infinite}
+.crown{width:48px;height:36px;margin:0 auto 4px;display:block;filter:drop-shadow(0 4px 14px rgba(217,178,100,.5));animation:float 3s ease-in-out infinite}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rank li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radS);border:1px solid var(--line);background:var(--card);animation:pop .4s ease both}
 .rank li.me{border-color:var(--acc);background:rgba(217,178,100,.12)}
@@ -588,7 +590,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     var r = j.result || {}, sc = (r.scores || j.players.map(function (p) { return { name: p.name, score: p.score, ms: 0 }; })).slice();
     var win = winnersOf(j); S.winners = win;
     var top3 = sc.slice(0, 3);
-    var pod = $('pod'); pod.innerHTML = '';
+    var pod = $('pod'); pod.innerHTML = ''; pod.className = 'pod' + (top3.length === 1 ? ' one' : (top3.length === 2 ? ' two' : ''));
     var slots = [{ i: 1, cls: 'second' }, { i: 0, cls: 'first' }, { i: 2, cls: 'third' }];
     slots.forEach(function (sl, n) {
       var x = top3[sl.i];
@@ -601,7 +603,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       var b = document.createElement('div'); b.className = 'base'; b.textContent = ar(sl.i + 1); d.appendChild(b);
       pod.appendChild(d);
     });
-    if (win.indexOf(S.name) >= 0) { burst(120); sfx('win'); }
+    if (win.indexOf(S.name) >= 0) { burst(70); sfx('win'); }
     var list = $('rList'); list.innerHTML = '';
     sc.forEach(function (x, i) {
       var li = document.createElement('li'); if (x.name === S.name) li.className = 'me'; li.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
@@ -741,7 +743,12 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   /* ---------- شاشة الاختيار ---------- */
   var subSel = $('pSub'), chSel = $('pCh');
   CHAPTERS.forEach(function (s, i) { var o = document.createElement('option'); o.value = i; o.textContent = s.n; subSel.appendChild(o); });
-  function fillCh() { chSel.innerHTML = ''; CHAPTERS[subSel.value].c.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.t; chSel.appendChild(o); }); }
+  function fillCh() {
+    chSel.innerHTML = '';
+    var all = document.createElement('option'); all.value = '-1'; all.textContent = 'المادة كلها'; chSel.appendChild(all);
+    CHAPTERS[subSel.value].c.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.t; chSel.appendChild(o); });
+    chSel.value = '-1';
+  }
   subSel.addEventListener('change', fillCh); fillCh();
   try { $('pName').value = (localStorage.getItem('muse-name') || '').slice(0, 20); } catch (e) {}
   $('pCount').addEventListener('click', function (e) {
@@ -762,22 +769,35 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
 
   $('bCreate').addEventListener('click', function () {
     setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
-    var ch = CHAPTERS[subSel.value].c[chSel.value], btn = $('bCreate'); btn.disabled = true; btn.textContent = 'بيجهّز الأسئلة من الكتاب…';
-    var subj = CHAPTERS[subSel.value], startAt = +chSel.value;
-    var extra = S.count > 25 ? 4 : 1;
-    var picks = subj.c.slice(startAt, startAt + extra);
+    var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = $('bCreate'); btn.disabled = true; btn.textContent = (S.count > 25 || whole) ? 'بيجهّز الأسئلة من الكتاب… ممكن ياخد ١٠ ثواني' : 'بيجهّز الأسئلة من الكتاب…';
+    var subj = CHAPTERS[subSel.value], startAt = +chSel.value, whole = startAt < 0;
+    var picks;
+    if (whole) {
+      var all = subj.c.slice();
+      if (all.length > 8) {
+        var step = all.length / 8, pick = [];
+        for (var z = 0; z < 8; z++) pick.push(all[Math.floor(z * step)]);
+        picks = pick;
+      } else picks = all;
+      S.spanChapters = picks.length;
+    } else {
+      var extra = S.count > 25 ? 4 : 1;
+      picks = subj.c.slice(startAt, startAt + extra);
+      S.spanChapters = picks.length;
+    }
     Promise.all(picks.map(function (c) {
       return fetch('/videos/captions/' + c.f, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
         .then(function (t) { return { chapter: c.k, text: cleanVtt(t).slice(0, 6000) }; }).catch(function () { return null; });
     })).then(function (list) {
       list = list.filter(function (x) { return x && x.text && x.text.length >= 200; });
       if (!list.length) { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش نص كفاية للفصل ده.'); return null; }
-      return post('create', { name: name, chapter: ch.k, count: S.count, secs: S.secs, chapters: list, text: list[0].text });
+      return post('create', { name: name, chapter: list[0].chapter, count: S.count, secs: S.secs, chapters: list, text: list[0].text });
     })
       .then(function (j) {
         btn.disabled = false; btn.textContent = 'اعمل غرفة';
+        if (whole && S.spanChapters) toast('أسئلة من ' + ar(S.spanChapters) + ' فصل');
         if (!j.ok) { setErr('eCreate', errText(j, j._status)); return; }
-        S.code = j.code; S.name = name; S.owner = true; S.chapterTitle = ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
+        S.code = j.code; S.name = name; S.owner = true; S.chapterTitle = whole ? (CHAPTERS[subSel.value].n + ' — كل الفصول') : ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
         if (j && j.total != null && j.requested != null && j.total < j.requested) toast('الغرفة فيها ' + ar(j.total) + ' سؤال من ' + ar(j.requested)); apply(j);
       }).catch(function () { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
   });
