@@ -134,6 +134,7 @@
   /* ---------- القائمة الجانبية ---------- */
   var NAV = [
     { href: '/me/', label: 'ملفي' },
+    { href: '/leaderboard/', label: 'لوحة الشرف' },
     { href: '/about/', label: 'عن الموقع' },
     { href: '/stats/', label: 'الإحصائيات', soon: true },
     { href: '/settings/', label: 'الإعدادات' },
@@ -229,7 +230,7 @@
     panel.innerHTML = '<div class="muse-drawer-head"><b>Muse</b><button type="button" class="muse-x" aria-label="إقفال القائمة">✕</button></div>'
       + '<nav class="muse-nav">' + items + '</nav>'
       + recentHtml
-      + '<div class="muse-drawer-foot">منصّة Muse — شرح مبسّط لمنهج تانية ثانوي.</div>';
+      + '<div class="muse-drawer-foot">منصّة Muse — شرح لمنهج الفرقة الأولى، قسم الموسيقى.</div>';
 
     var fab = document.createElement('button');
     fab.type = 'button';
