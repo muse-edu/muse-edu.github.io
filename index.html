@@ -2394,8 +2394,9 @@ function notesPlain(all) {
     Object.keys(all).forEach((key) => {
         const book = {};
         Object.keys(all[key] || {}).forEach((seg) => {
-            const text = noteText(all[key][seg] && all[key][seg].text);
-            if (text) book[seg] = text;
+            const entry = all[key][seg] || {};
+            const text = noteText(entry.text);
+            if (text) book[seg] = { text: text, t: (typeof entry.t === "number" ? entry.t : null), at: entry.at || 0 };
         });
         if (Object.keys(book).length) out[key] = book;
     });
@@ -2404,16 +2405,16 @@ function notesPlain(all) {
 function notesChanged() { try { document.dispatchEvent(new CustomEvent("muse:notes")); } catch (error) { } }
 let pendingNotes = {};
 let notesTimer = 0;
-function saveNoteLocal(key, seg, text) {
+function saveNoteLocal(key, seg, text, t) {
     const all = readNotesLocal();
     if (!all[key]) all[key] = {};
-    all[key][String(seg)] = { text: noteText(text), at: Date.now() };
+    all[key][String(seg)] = { text: noteText(text), at: Date.now(), t: (typeof t === "number" ? t : null) };
     writeNotesLocal(all);
 }
-function queueNote(key, seg, text) {
+function queueNote(key, seg, text, t) {
     if (!currentUser) return;
     const book = pendingNotes[key] || {};
-    book[String(seg)] = { text: noteText(text), at: Date.now() };
+    book[String(seg)] = { text: noteText(text), at: Date.now(), t: (typeof t === "number" ? t : null) };
     pendingNotes[key] = book;
     window.clearTimeout(notesTimer);
     notesTimer = window.setTimeout(flushNotes, 900);
@@ -2456,11 +2457,14 @@ function mergeNotesCloud(user) {
                     const mineText = mineEntry ? noteText(mineEntry.text) : "";
                     const theirText = theirEntry ? noteText(theirEntry.text) : "";
                     const pick = mineAt >= theirAt ? mineText : theirText;
+                    const mineT = mineEntry && typeof mineEntry.t === "number" ? mineEntry.t : null;
+                    const theirT = theirEntry && typeof theirEntry.t === "number" ? theirEntry.t : null;
+                    const pickT = mineAt >= theirAt ? mineT : theirT;
                     if (pick) {
-                        book[seg] = { text: pick, at: Math.max(mineAt, theirAt) || now };
+                        book[seg] = { text: pick, at: Math.max(mineAt, theirAt) || now, t: pickT };
                         if (mineText && mineText !== theirText && mineAt >= theirAt) {
                             if (!up[key]) up[key] = {};
-                            up[key][seg] = { text: mineText, at: now };
+                            up[key][seg] = { text: mineText, at: now, t: mineT };
                         }
                     }
                 });
@@ -2479,7 +2483,7 @@ function mergeNotesCloud(user) {
 }
 window.MUSE_NOTES = {
     signedIn: () => Boolean(currentUser),
-    save: (key, seg, text) => { saveNoteLocal(key, seg, text); queueNote(key, seg, text); },
+    save: (key, seg, text, t) => { saveNoteLocal(key, seg, text, t); queueNote(key, seg, text, t); },
     allBooks: () => notesPlain(readNotesLocal())
 };
 
@@ -2504,4 +2508,4 @@ render();</script>
 <script src="/player.js"></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
-</html>
+  </html>
