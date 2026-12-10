@@ -83,12 +83,13 @@
         var out = bubble('bot', '');
         out.innerHTML = '<i></i>';
         var res = null;
+        var did = (typeof window.getDid === 'function') ? window.getDid() : '';
         var payload = {
           messages: [
             { role: 'system', content: 'الفصل: ' + title },
             { role: 'user', content: 'اختبرني في الجزء ده بسؤال واحد قصير' }
           ],
-          uid: '', chapter: chapterText, stream: true, mode: 'quiz', segment: segment
+          uid: did, did: did, chapter: chapterText, stream: true, mode: 'quiz', segment: segment
         };
         fetch(WORKER, {
           method: 'POST',
