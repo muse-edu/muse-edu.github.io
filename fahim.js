@@ -9,6 +9,7 @@
   var CSS = '.fa-fab{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:1px solid #3a3029;background:linear-gradient(160deg,#c8a45c,#8f6f34);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:60;cursor:pointer;padding:0}'
     + '.fa-fab img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}'
     + '.fa-fab:active{transform:scale(.96)}'
+    + '.fa-sheet[hidden]{display:none!important}'
     + '.fa-sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:#191411;border-top:1px solid #322922;border-radius:20px 20px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.62);max-height:78vh;display:flex;flex-direction:column;direction:rtl;font-family:Tajawal,system-ui,sans-serif}'
     + '.fa-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #2e2620}'
     + '.fa-ava{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#2a221c}'
