@@ -39,7 +39,8 @@
     + '.mp-toast.show{opacity:1}'
     + '.mp-toast.l{inset-inline-start:11%}.mp-toast.r{inset-inline-end:11%}'
     + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}'
-    + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}';
+    + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}'
+    + '.nb-now .nb-now-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}';
 
   function fmt(t) {
     if (!isFinite(t) || t < 0) t = 0;
@@ -94,6 +95,8 @@
 
     var chKey = video.getAttribute('data-key') || mp.getAttribute('data-key') || '';
     function noteDur() { noteDuration(chKey, video.duration); }
+    video.addEventListener('pause', function () { flushPos(chKey, video); });
+    window.addEventListener('pagehide', function () { if (!video.paused) flushPos(chKey, video); });
     video.addEventListener('loadedmetadata', noteDur);
     video.addEventListener('durationchange', noteDur);
     video.addEventListener('timeupdate', paint);
@@ -168,6 +171,25 @@
     writeMap(DUR_KEY, m);
   }
 
+  function posKeyFor() {
+    var key = 'ls-pos';
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('ls-pos:') === 0) { key = k; break; }
+      }
+    } catch (e) {}
+    return key;
+  }
+
+  function flushPos(key, video) {
+    if (!key || !video || !isFinite(video.duration) || video.duration <= 0) return;
+    var store = posKeyFor(), m = readMap(store);
+    var pct = Math.min(100, Math.round((video.currentTime / video.duration) * 100));
+    m[key] = { p: Math.max(0, Math.round(video.currentTime)), t: Date.now(), pct: pct };
+    writeMap(store, m);
+  }
+
   function allPos() {
     var out = {}, keys = ['ls-pos'];
     try {
@@ -221,7 +243,8 @@
     var dur = readMap(DUR_KEY)[best.key] || 0;
     var left = dur ? Math.max(0, Math.round(dur - best.p)) : 0;
     if (left > 5 && best.pct < 96) {
-      line.textContent = 'فاضل ' + fmt(left) + ' · ' + info.subject.name + ' · الفصل ' + info.index;
+      var wide = (window.innerWidth || 0) >= 520;
+      line.textContent = 'فاضل ' + fmt(left) + (wide ? ' · ' + info.subject.name : '') + ' · الفصل ' + info.index;
     }
   }
 
