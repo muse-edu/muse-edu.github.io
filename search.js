@@ -122,6 +122,13 @@
       }
     }
 
+    var pages = data.pages || [];
+    for (var pi = 0; pi < pages.length; pi++) {
+      var pg = pages[pi], nt2 = norm(pg.t || ''), nd2 = norm(pg.d || '');
+      if (nt2.indexOf(nq) > -1) out.push({ kind: 'page', url: pg.u, title: pg.t, sub: pg.d || 'صفحة', score: 260 });
+      else if (nd2.indexOf(nq) > -1) out.push({ kind: 'page', url: pg.u, title: pg.t, sub: pg.d || 'صفحة', score: 110 });
+    }
+
     Object.keys(notes).forEach(function (k) {
       var book = notes[k] || {};
       Object.keys(book).forEach(function (seg) {
@@ -138,6 +145,7 @@
   }
 
   function go(item) {
+    if (item.kind === 'page' && item.url) { location.href = item.url; return; }
     var url = '/chapter/' + item.k + '/';
     if (item.kind === 'seg' && typeof item.sec === 'number') url += '?t=' + Math.round(item.sec);
     if (item.kind === 'note' && typeof item.sec === 'number') url += '?t=' + Math.round(item.sec);
@@ -157,17 +165,17 @@
     box.hidden = false;
     var group = '';
     items.forEach(function (it, i) {
-      var g = it.kind === 'note' ? 'ملاحظاتك' : 'الفصول والشرح';
+      var g = it.kind === 'note' ? 'ملاحظاتك' : (it.kind === 'page' ? 'صفحات' : 'الفصول والشرح');
       if (g !== group) { group = g; box.appendChild(el('div', 'msrch-g', g)); }
       var row = el('button', 'msrch-r');
       row.type = 'button';
       row.setAttribute('data-i', i);
-      var ic = it.kind === 'note' ? '✎' : (it.kind === 'seg' ? '▶' : '≡');
+      var ic = it.kind === 'note' ? '✎' : (it.kind === 'page' ? '★' : (it.kind === 'seg' ? '▶' : '≡'));
       row.appendChild(el('span', 'msrch-ic', ic));
       var tx = el('span', 'msrch-tx');
       var title = it.kind === 'note' ? (it.sub.length > 46 ? it.sub.slice(0, 44) + '…' : it.sub) : it.title;
       tx.appendChild(el('span', 'msrch-ti', esc(title)));
-      var sub = it.kind === 'note' ? 'ملاحظتك على ' + it.k : it.sub;
+      var sub = it.kind === 'note' ? 'ملاحظتك على ' + it.k : (it.kind === 'page' ? (it.sub || '') : it.sub);
       tx.appendChild(el('span', 'msrch-su', esc(sub)));
       if (it.text && it.kind === 'seg') tx.appendChild(el('span', 'msrch-sn', snippet(it.text, q)));
       row.appendChild(tx);
