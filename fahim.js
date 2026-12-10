@@ -228,6 +228,23 @@
     })();
   }
 
+  function logAsk(q) {
+    try {
+      var did = (typeof window.getDid === 'function') ? window.getDid() : '';
+      if (!did) return;
+      var m = /^\/chapter\/([^\/]+)\/([^\/]+)/.exec(location.pathname);
+      var key = m ? (m[1] + '/' + m[2]) : '';
+      var h = document.querySelector('h1.file-title');
+      var title = h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) : '';
+      fetch('https://muse-assistant.muse-edu.workers.dev/stats/log', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ did: did, type: 'ask', chapter: key, title: title, question: String(q).slice(0, 240) })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function general(q, out) {
     var did = (typeof window.getDid === 'function') ? window.getDid() : '';
     var payload = { messages: [{ role: 'user', content: q }], uid: did, did: did, chapter: '', stream: true, mode: 'general' };
@@ -259,6 +276,7 @@
     q = String(q || '').trim();
     if (!q) return;
     say('me', q);
+    logAsk(q);
     var out = say('bot', '…');
     out.classList.add('fa-wait');
     resetFlags();
