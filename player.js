@@ -41,8 +41,9 @@
     + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}'
     + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}'
     + '.nb-now .nb-now-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
-    + '.mp .mp-chap{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(74%,248px);z-index:6;display:none;flex-direction:column;'
-    + 'background:#120e0b;border-inline-end:1px solid rgba(240,193,105,.22)}'
+    + '.mp .mp-chap{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(40%,300px);z-index:6;display:none;flex-direction:column;'
+    + 'background:rgba(10,7,5,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);'
+    + 'border-inline-end:1px solid rgba(240,193,105,.28);box-shadow:0 0 26px rgba(0,0,0,.5)}'
     + '.mp .mp-chap.show{display:flex}'
     + '.mp .mp-chap-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-size:11.5px;color:#f0c169;border-bottom:1px solid rgba(255,255,255,.08)}'
     + '.mp .mp-chap-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
@@ -53,9 +54,11 @@
     + '.mp .mp-chap-item.is-on{background:rgba(240,193,105,.15);color:#fff}'
     + '.mp .mp-chap-t{flex:none;min-width:32px;font-size:11px;color:#f0c169;font-variant-numeric:tabular-nums;padding-top:1px}'
     + '@media (max-width:600px){'
-    + '.mp .mp-chap{inset:0;width:auto;height:auto;border-inline-end:0}'
-    + '.mp .mp-chap-h{padding:10px 12px;font-size:12px}'
-    + '.mp .mp-chap-item{padding:10px 12px;font-size:12.5px}}';
+    + '.mp .mp-chap{position:fixed;inset-inline:0;top:auto;bottom:0;width:auto;height:auto;max-height:56vh;border-inline-end:0;'
+    + 'border-top:1px solid rgba(240,193,105,.3);border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.6);z-index:9999}'
+    + '.mp .mp-chap-h{padding:14px 14px 10px;font-size:13px}'
+    + '.mp .mp-chap-item{padding:11px 14px;font-size:12.5px}'
+    + '.mp .mp-chap-body{padding-bottom:10px}}';
 
   function fmt(t) {
     if (!isFinite(t) || t < 0) t = 0;
