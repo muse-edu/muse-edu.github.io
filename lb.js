@@ -15,6 +15,7 @@
   }
 
   function id() {
+    try { if (typeof window.getDid === 'function') { var d0 = window.getDid(); if (d0) { lset(ID_KEY, d0); return d0; } } } catch (e) {}
     var v = ls(ID_KEY);
     if (v && /^[A-Za-z0-9_-]{4,}$/.test(v)) return v;
     var s = '';
@@ -113,7 +114,7 @@
     }
     if (last.at && now - last.at < 15000 && !force) return; // حماية من التكرار السريع
 
-    var body = { id: id(), name: name, points: d.points };
+    var body = { id: id(), name: name, points: d.points, did: id() };
     if (d.subject) body.subject = d.subject;
 
     fetch(API, {
