@@ -89,6 +89,17 @@
 
   window.MuseSet = { get: read, set: write, apply: apply, key: KEY, defaults: DEFAULTS };
 
+  /* حفظ التقدم التلقائي — بيتحمّل على كل صفحة إلا لوحة التحكم والشهادة */
+  try {
+    if (!/^\/(admin|certificate)\//.test(location.pathname) && !document.getElementById('muse-progress-js')) {
+      var ps = document.createElement('script');
+      ps.id = 'muse-progress-js';
+      ps.src = '/progress.js';
+      ps.defer = true;
+      (document.head || document.documentElement).appendChild(ps);
+    }
+  } catch (e) {}
+
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   try {
