@@ -20,6 +20,7 @@
     + '.fa-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:120px}'
     + '.fa-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.75;white-space:pre-wrap}'
     + '.fa-bot{background:#221b16;border:1px solid #2e2620;border-start-start-radius:5px;color:#ece1d1;align-self:flex-start}'
+    + '.fa-wait{opacity:.62}'
     + '.fa-me{background:rgba(200,164,92,.18);border:1px solid rgba(200,164,92,.34);border-end-end-radius:5px;color:#f7efe2;align-self:flex-end}'
     + '.fa-lnk{display:block;margin-top:7px;padding:9px 11px;border:1px solid rgba(200,164,92,.28);border-radius:11px;background:rgba(200,164,92,.08);color:#f0dfbd;text-decoration:none}'
     + '.fa-lnk b{display:block;color:#e8d3a4;font-size:12.5px;font-weight:600;line-height:1.45}'
@@ -147,11 +148,66 @@
     return b;
   }
 
+  var WORKER = 'https://muse-assistant.muse-edu.workers.dev/';
+
+  function consumeSSE(res, out) {
+    var reader = res.body.getReader(), dec = new TextDecoder(), buf = '', text = '';
+    function line(raw) {
+      raw = String(raw || '').trim();
+      if (raw.indexOf('{') !== 0) return;
+      var d;
+      try { d = JSON.parse(raw); } catch (e) { return; }
+      if (d && typeof d.delta === 'string' && d.delta) {
+        text += d.delta;
+        out.textContent = text;
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+    return (function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { if (buf) line(buf); return text; }
+        buf += dec.decode(r.value, { stream: true });
+        var parts = buf.split('\n');
+        buf = parts.pop();
+        parts.forEach(line);
+        return pump();
+      });
+    })();
+  }
+
+  function general(q, out) {
+    var payload = { messages: [{ role: 'user', content: q }], uid: '', chapter: '', stream: true, mode: 'general' };
+    return fetch(WORKER, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'accept': 'text/event-stream' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      var ct = ((r.headers && r.headers.get && r.headers.get('content-type')) || '').toLowerCase();
+      if (r.ok && r.body && ct.indexOf('event-stream') > -1) return consumeSSE(r, out);
+      return r.json().then(function (d) {
+        var t = (d && (d.reply || d.answer || d.text)) || '';
+        if (t) { out.textContent = t; log.scrollTop = log.scrollHeight; }
+        return t;
+      });
+    });
+  }
+
   function ask(q) {
     q = String(q || '').trim();
     if (!q) return;
     say('me', q);
-    setTimeout(function () { answer(q); }, 120);
+    var out = say('bot', '…');
+    out.classList.add('fa-wait');
+    general(q, out).then(function (t) {
+      out.classList.remove('fa-wait');
+      if (t && String(t).trim()) return;
+      if (out.parentNode) out.parentNode.removeChild(out);
+      answer(q);
+    }).catch(function () {
+      out.classList.remove('fa-wait');
+      if (out.parentNode) out.parentNode.removeChild(out);
+      answer(q);
+    });
   }
 
   function mount() {
@@ -203,8 +259,8 @@
       sheet.hidden = false;
       if (!opened) {
         opened = true;
-        answer('');
-        setChips(['المواد', 'أبدأ منين؟', 'عروض', 'موسيقى عربية']);
+        say('bot', 'أهلاً بيك. أنا فهيم.\nاسألني أي حاجة: عن المنهج، أو أي حاجة في الدراسة، وأنا أجاوبك. وجوه الفصل بشرحلك من شرح الفصل نفسه.');
+        setChips(['المواد', 'أبدأ منين؟', 'إزاي أذاكر بفاعلية؟', 'عروض']);
       }
       setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
     }
