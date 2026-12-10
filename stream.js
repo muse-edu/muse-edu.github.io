@@ -132,6 +132,10 @@
       var payload = {};
       try { payload = JSON.parse(body) || {}; } catch (e) { payload = {}; }
       payload.stream = true;
+      try {
+        var did = (typeof window.getDid === 'function') ? window.getDid() : '';
+        if (did) { payload.did = did; if (!payload.uid) payload.uid = did; body = JSON.stringify(payload); }
+      } catch (e) {}
       var el = bubble();
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       var watchdog = setTimeout(function () {
