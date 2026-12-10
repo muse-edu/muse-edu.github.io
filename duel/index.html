@@ -36,6 +36,14 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
 input,select{width:100%;font:inherit;font-size:16px;color:var(--txt);background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:var(--radS);padding:11px 13px;min-width:0}
 select option{background:#1b1512;color:var(--txt)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nt{margin:8px 0 2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(217,178,100,.45);background:rgba(217,178,100,.08)}
+.nt-msg{margin:0 0 10px;font-size:14px;color:#f7e6b4;line-height:1.6}
+.nt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nt-chip{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid rgba(217,178,100,.55);background:rgba(20,16,14,.55);color:#f7e6b4;cursor:pointer}
+.nt-chip:hover{background:rgba(217,178,100,.22)}
+html[data-theme="light"] .nt{background:rgba(217,178,100,.14);border-color:rgba(150,110,40,.45)}
+html[data-theme="light"] .nt-msg{color:#5a4318}
+html[data-theme="light"] .nt-chip{background:#fffaf0;color:#5a4318;border-color:rgba(150,110,40,.45)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{flex:1 1 0;min-width:52px;font:inherit;font-size:16px;font-weight:700;padding:10px 0;border-radius:var(--radS);border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
 .seg.six button{min-width:44px;font-size:15px;padding:9px 0}
@@ -326,6 +334,10 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     <div class="card">
       <label for="pName">اسمك</label>
       <input id="pName" maxlength="20" autocomplete="off" placeholder="اسمك اللي هيظهر للكل">
+      <div class="nt" id="nt" hidden>
+        <p class="nt-msg">الاسم ده موجود بالفعل. اختار واحد من دول:</p>
+        <div class="nt-chips" id="ntChips"></div>
+      </div>
       <label for="pSub">المادة</label>
       <select id="pSub"></select>
       <label for="pCh">الفصل</label>
@@ -769,8 +781,56 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   }
   function myName(id) { var n = $('pName').value.replace(/\s+/g, ' ').trim().slice(0, 20); if (!n) { setErr(id, ERR.bad_name); $('pName').focus(); return ''; } try { localStorage.setItem('muse-name', n); } catch (e) {} return n; }
 
+  /* ---------- الاسم المتكرر ---------- */
+  var WBASE = API.replace(/duel\/$/, '');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function stuCode() {
+    try { if (window.MuseSave && window.MuseSave.code) return String(window.MuseSave.code() || ''); } catch (e) {}
+    try { return String(localStorage.getItem('muse_did') || ''); } catch (e) { return ''; }
+  }
+  function hideTaken() { var t = $('nt'); if (t) t.hidden = true; }
+  function showTaken(list) {
+    var t = $('nt'), box = $('ntChips'); if (!t || !box) return;
+    box.innerHTML = (list || []).map(function (n) { return '<button type="button" class="nt-chip">' + esc(n) + '</button>'; }).join('');
+    Array.prototype.forEach.call(box.children, function (b) {
+      b.addEventListener('click', function () {
+        $('pName').value = b.textContent; hideTaken(); setErr('eCreate', ''); setErr('eJoin', ''); $('pName').focus();
+      });
+    });
+    t.hidden = false;
+  }
+  function claimName(name, errId) {
+    return fetch(WBASE + 'api/name/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: stuCode(), name: name }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (j && j.ok === true) { hideTaken(); return String(j.name || name); }
+        if (j && j.taken) { setErr(errId, 'الاسم ده موجود بالفعل.'); showTaken(j.suggestions || []); return ''; }
+        return name;
+      })
+      .catch(function () { return name; });
+  }
+  function checkNameSoon() {
+    var n = $('pName').value.replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (n.length < 3) { hideTaken(); return; }
+    fetch(WBASE + 'api/name/check?name=' + encodeURIComponent(n))
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (j && j.ok === true && j.taken) { setErr('eCreate', 'الاسم ده موجود بالفعل.'); setErr('eJoin', 'الاسم ده موجود بالفعل.'); showTaken(j.suggestions || []); }
+        else { hideTaken(); setErr('eCreate', ''); setErr('eJoin', ''); }
+      }).catch(function () {});
+  }
+
   function startCreate(solo) {
     setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
+    var b0 = solo ? $('bSolo') : $('bCreate'); if (b0.disabled) return;
+    b0.disabled = true;
+    claimName(name, 'eCreate').then(function (ok) {
+      b0.disabled = false;
+      if (!ok) return;
+      startCreateGo(solo, ok);
+    });
+  }
+  function startCreateGo(solo, name) {
     var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = solo ? $('bSolo') : $('bCreate'), idle = solo ? 'العب لوحدي' : 'اعمل غرفة';
     var subj = CHAPTERS[subSel.value], startAt = +chSel.value, whole = startAt < 0;
     btn.disabled = true; btn.textContent = (S.count > 25 || whole) ? 'بيجهّز الأسئلة من الكتاب… ممكن ياخد ١٠ ثواني' : 'بيجهّز الأسئلة من الكتاب…';
@@ -822,8 +882,9 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   $('bJoin').addEventListener('click', function () {
     setErr('eJoin', ''); var name = myName('eJoin'); if (!name) return;
     var code = $('pCode').value.trim().toUpperCase(); if (code.length !== 6) { setErr('eJoin', ERR.bad_code); return; }
-    joinCode(code, name);
+    claimName(name, 'eJoin').then(function (ok) { if (!ok) return; joinCode(code, ok); });
   });
+  $('pName').addEventListener('blur', checkNameSoon);
   $('pCode').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
   $('bStart').addEventListener('click', function () {
     setErr('eLobby', ''); var b = $('bStart'); b.disabled = true;
