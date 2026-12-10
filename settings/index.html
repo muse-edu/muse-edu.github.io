@@ -40,7 +40,7 @@ h1{font-size:clamp(24px,5vw,32px);font-weight:800;margin:0 0 6px;color:var(--m-t
 
 /* اختيار مجزّأ */
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--m-panel-2);border:1px solid var(--m-line-soft)}
-.seg button{border:0;background:transparent;color:var(--m-txt-2);font-family:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .22s var(--m-ease),color .2s,box-shadow .25s}
+.seg button{border:0;background:transparent;color:var(--m-txt-2);font-family:inherit;font-size:13.5px;font-weight:700;min-height:44px;padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .22s var(--m-ease),color .2s,box-shadow .25s}
 .seg button:hover{color:var(--m-txt)}
 .seg button.on{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));color:#241a09;box-shadow:0 6px 16px -8px rgba(217,178,100,.8),inset 0 1px 0 rgba(255,255,255,.45)}
 
@@ -56,7 +56,12 @@ h1{font-size:clamp(24px,5vw,32px);font-weight:800;margin:0 0 6px;color:var(--m-t
 .swatches button:hover{transform:scale(1.06)}
 
 /* سويتش */
-.sw{position:relative;flex:0 0 auto;width:52px;height:30px;border-radius:999px;border:1px solid var(--m-line);background:var(--m-panel-2);cursor:pointer;padding:0;transition:background .25s var(--m-ease),border-color .25s}
+.sw{position:relative;flex:0 0 auto;width:58px;height:44px;border-radius:999px;border:0;background:transparent;cursor:pointer;padding:0}
+.sw:before{content:'';position:absolute;inset:7px 3px;border-radius:999px;border:1px solid var(--m-line);background:var(--m-panel-2);transition:background .25s var(--m-ease),border-color .25s}
+.sw:after{content:'';position:absolute;top:13px;inset-inline-start:9px;width:18px;height:18px;border-radius:50%;background:var(--m-txt-3);transition:transform .24s var(--m-ease),background .24s}
+.sw[aria-checked="true"]:before{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));border-color:transparent}
+.sw[aria-checked="true"]:after{transform:translateX(-24px);background:#241a09}
+.sw:disabled{opacity:.45;cursor:not-allowed}
 .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#fff,var(--m-txt-2));box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s var(--m-ease),background .25s}
 .sw[aria-checked="true"]{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 60%,var(--m-accent-deep));border-color:var(--m-accent)}
 .sw[aria-checked="true"]::after{transform:translateX(-22px);background:#fffdf6}
@@ -69,12 +74,12 @@ h1{font-size:clamp(24px,5vw,32px);font-weight:800;margin:0 0 6px;color:var(--m-t
 .slider b{font-size:12.5px;font-weight:700;color:var(--m-accent);min-width:46px;text-align:center}
 
 /* حقل الاسم والوقت */
-input[type=text],input[type=time]{background:var(--m-panel-2);border:1px solid var(--m-line-soft);color:var(--m-txt);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:15px;outline:none;min-width:170px;transition:border-color .2s,box-shadow .2s}
+input[type=text],input[type=time]{background:var(--m-panel-2);border:1px solid var(--m-line-soft);color:var(--m-txt);border-radius:12px;min-height:46px;padding:11px 13px;font-family:inherit;font-size:15px;outline:none;min-width:170px;transition:border-color .2s,box-shadow .2s}
 input[type=text]:focus,input[type=time]:focus{border-color:var(--m-accent);box-shadow:0 0 0 3px rgba(217,178,100,.12)}
 input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
 
 /* أزرار */
-.btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:11px 18px;cursor:pointer;border:1px solid var(--m-line);background:var(--m-panel-2);color:var(--m-txt);transition:transform .2s var(--m-ease),border-color .2s,color .2s,background .2s}
+.btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;min-height:46px;padding:11px 18px;cursor:pointer;border:1px solid var(--m-line);background:var(--m-panel-2);color:var(--m-txt);transition:transform .2s var(--m-ease),border-color .2s,color .2s,background .2s}
 .btn:hover{transform:translateY(-1px);border-color:var(--m-accent);color:var(--m-accent-2)}
 .btn.gold{background:linear-gradient(160deg,var(--m-accent-2),var(--m-accent) 58%,var(--m-accent-deep));color:#241a09;border-color:transparent;box-shadow:0 10px 24px -12px rgba(217,178,100,.9)}
 .btn.danger{color:#e8a08c;border-color:rgba(232,160,140,.4)}
@@ -221,6 +226,16 @@ input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nu
     <div class="card">
       <div class="row">
         <div class="row-t">
+          <span class="lbl">إظهار «تحدي الأسبوع» على لوحة الشرف</span>
+          <span class="hint" id="weekTabHint">لما تقفلها، كارت التحدي وشريط «فاضل لك» بيختفوا من اللوحة والرئيسية.</span>
+        </div>
+        <button type="button" class="sw" id="swWeek" role="switch" aria-checked="true" aria-label="إظهار تحدي الأسبوع"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="row-t">
           <span class="lbl">تذكير يومي بالمراجعة</span>
           <span class="hint">أول ما تفتح الموقع بعد الوقت ده، هيطلعلك تذكير بالمراجعة.</span>
         </div>
@@ -229,6 +244,13 @@ input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nu
       <div class="row" id="remindRow" style="margin-top:12px" hidden>
         <div class="row-t"><span class="lbl">وقت التذكير</span></div>
         <input type="time" id="remindTime" value="20:00" aria-label="وقت التذكير">
+      </div>
+      <div class="row" id="notifyRow" style="margin-top:12px">
+        <div class="row-t">
+          <span class="lbl">إشعار من المتصفح</span>
+          <span class="hint" id="notifyHint">هنبعتلك إشعار من المتصفح وقت التذكير، مش بس شريط في الموقع.</span>
+        </div>
+        <button type="button" class="sw" id="swNotify" role="switch" aria-checked="false" aria-label="إشعار من المتصفح"></button>
       </div>
     </div>
   </section>
@@ -377,6 +399,63 @@ input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nu
       : 'مقفولة: نقاطك بتتحفظ على جهازك بس ومش بتترفع للوحة.';
   });
 
+  /* ---------- إظهار تحدي الأسبوع ---------- */
+  sw('swWeek', function () { return S.get().weekTab !== false; }, function (v) {
+    S.set({ weekTab: v });
+    var hint = document.getElementById('weekTabHint');
+    hint.textContent = v
+      ? 'لما تقفلها، كارت التحدي وشريط «فاضل لك» بيختفوا من اللوحة والرئيسية.'
+      : 'مقفول: كارت التحدي وشريط «فاضل لك» مش بيظهروا.';
+    try { window.dispatchEvent(new CustomEvent('museset', { detail: S.get() })); } catch (e) {}
+  });
+
+  /* ---------- إشعارات المتصفح ---------- */
+  var notifyHint = document.getElementById('notifyHint');
+  var notifySw = document.getElementById('swNotify');
+  var NOTIFY_DEFAULT_HINT = 'هنبعتلك إشعار من المتصفح وقت التذكير، مش بس شريط في الموقع.';
+  function notifySupported() {
+    try { return typeof window.Notification === 'function' || (window.Notification && window.Notification.permission); } catch (e) { return false; }
+  }
+  function paintNotify() {
+    var supported = notifySupported();
+    var perm = supported ? window.Notification.permission : 'unsupported';
+    var on = !!S.get().notify && perm === 'granted';
+    notifySw.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (!supported) {
+      notifySw.disabled = true;
+      notifySw.setAttribute('aria-disabled', 'true');
+      notifySw.classList.add('is-off');
+      notifyHint.textContent = 'المتصفح ده مش بيدعم الإشعارات، فالمفتاح مقفول. التذكير هيظهر جوه الموقع بس.';
+      return;
+    }
+    if (perm === 'denied') {
+      notifySw.disabled = true;
+      notifySw.setAttribute('aria-disabled', 'true');
+      notifySw.classList.add('is-off');
+      notifyHint.textContent = 'الإشعارات مرفوضة من إعدادات المتصفح. افتح صلاحيات الموقع وفعّل الإشعارات، وبعدها أعد تحميل الصفحة.';
+      return;
+    }
+    notifySw.disabled = false;
+    notifySw.removeAttribute('aria-disabled');
+    notifySw.classList.remove('is-off');
+    notifyHint.textContent = on
+      ? 'شغّال: هيوصلك إشعار من المتصفح وقت التذكير.'
+      : NOTIFY_DEFAULT_HINT;
+  }
+  notifySw.addEventListener('click', function () {
+    if (notifySw.disabled) return;
+    var cur = !!S.get().notify && notifySupported() && window.Notification.permission === 'granted';
+    if (cur) { S.set({ notify: false }); paintNotify(); toast('إشعار المتصفح اتوقف'); return; }
+    try {
+      Promise.resolve(window.Notification.requestPermission()).then(function (perm) {
+        if (perm === 'granted') { S.set({ notify: true }); toast('إشعار المتصفح اتفعّل'); }
+        else { S.set({ notify: false }); toast('من غير صلاحية الإشعارات، التذكير هيظهر جوه الموقع بس'); }
+        paintNotify();
+      }).catch(function () { S.set({ notify: false }); paintNotify(); });
+    } catch (e) { S.set({ notify: false }); paintNotify(); }
+  });
+  paintNotify();
+
   /* ---------- التذكير اليومي ---------- */
   var remindRow = document.getElementById('remindRow');
   var remindTime = document.getElementById('remindTime');
@@ -393,6 +472,7 @@ input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nu
     var next = !r.on;
     S.set({ reminder: { on: next, time: r.time } });
     paintRemind();
+    try { paintNotify(); } catch (e) {}
     toast(next ? 'هنفكّرك كل يوم الساعة ' + r.time : 'التذكير اتوقف');
   });
   remindTime.addEventListener('change', function () {
@@ -457,7 +537,7 @@ input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nu
       }
       kill.forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
-    toast('اتمسح. بنعيد تحميل الصفحة…');
+    toast('اتمسح كله: الاسم والنقاط والإعدادات والملاحظات. بنبدأ من جديد…');
     setTimeout(function () { location.href = '/'; }, 900);
   });
 })();
