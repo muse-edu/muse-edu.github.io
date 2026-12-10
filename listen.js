@@ -152,6 +152,7 @@
             toast('جهازك مش فيه صوت عربي متاح للمتصفح');
             return;
           }
+          lsGenderNote(synth.getVoices(), S.voice);
           S.on = true; S.i = 0;
           setLabel(btn, true, 'بيقرأ الشرح بصوت ' + (/(EG)/i.test(S.voice.lang) ? 'مصري' : 'عربي') + '…');
           speakNext(btn);
@@ -161,11 +162,70 @@
     }
     S.voice = pickVoice();
     if (!S.voice) { toast('جهازك مش فيه صوت عربي متاح للمتصفح'); return; }
+    lsGenderNote(synth.getVoices(), S.voice);
     S.on = true; S.i = 0;
     setLabel(btn, true, 'بيقرأ الشرح…');
     speakNext(btn);
   }
 
+
+  /* «اختبرني على الفصل ده» — زرار جنب «اسمع الشرح» بيفتح اختبار الفصل في صفحة المراجعة */
+  function chapterKey() {
+    var m = /^\/chapter\/([^\/]+)\/([^\/]+)/.exec(location.pathname);
+    return m ? (m[1] + '/' + m[2]) : '';
+  }
+  function nextChapterPath(key) {
+    try {
+      var S = (typeof subjects !== 'undefined') ? subjects : window.subjects;
+      if (!S || !key) return '';
+      var parts = key.split('/'), i, j;
+      for (i = 0; i < S.length; i++) {
+        if (S[i].slug !== parts[0]) continue;
+        var chs = S[i].chapters || [];
+        for (j = 0; j < chs.length; j++) {
+          if (chs[j].slug === parts[1] && chs[j + 1]) return '/chapter/' + parts[0] + '/' + chs[j + 1].slug + '/';
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+  function quizNode() {
+    var key = chapterKey();
+    if (!key) return null;
+    var wrap = document.createElement('span');
+    wrap.className = 'ls-quiz-wrap';
+    function link() {
+      var a = document.createElement('a');
+      a.className = 'ls-listen';
+      a.style.textDecoration = 'none';
+      a.href = '/review/?k=' + encodeURIComponent(key) + '&mode=quiz'
+        + '&back=' + encodeURIComponent(location.pathname)
+        + (nextChapterPath(key) ? '&next=' + encodeURIComponent(nextChapterPath(key)) : '');
+      a.textContent = 'اختبرني على الفصل ده';
+      return a;
+    }
+    var a = link();
+    wrap.appendChild(a);
+    fetch('/data/review.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var cards = (d && d.cards) || [], n = 0;
+        cards.forEach(function (c) { if (c && c.k === key) n += 1; });
+        if (!n) {
+          var sp = document.createElement('span');
+          sp.className = 'ls-listen-note';
+          sp.textContent = 'مفيش أسئلة للفصل ده في بنك الأسئلة لسه';
+          wrap.innerHTML = '';
+          wrap.appendChild(sp);
+        } else {
+          var ARD = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+          var nn = String(n).split('').map(function (d) { return ARD[+d] || d; }).join('');
+          a.textContent = 'اختبرني على الفصل ده · ' + nn + ' أسئلة';
+        }
+      })
+      .catch(function () {});
+    return wrap;
+  }
   function mount() {
     var head = document.querySelector('.file-header');
     if (!head || head.querySelector('.ls-listen')) return;
@@ -180,6 +240,8 @@
       start(b);
     });
     head.appendChild(b);
+    var q = quizNode();
+    if (q) head.appendChild(q);
     var note = document.createElement('span');
     note.className = 'ls-listen-note';
     head.appendChild(note);
