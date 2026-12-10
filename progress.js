@@ -28,6 +28,10 @@
 
   /* ---------- كود الطالب ---------- */
   function code() {
+    /* حساب جوجل أولاً: الـuid بتاع Firebase هو نفس الـsub، مش إيميل */
+    var g = '';
+    try { g = String(ls('muse-g-uid') || '').trim(); } catch (e) {}
+    if (/^[A-Za-z0-9_-]{6,64}$/.test(g)) return 'g' + g;
     var c = '';
     try { if (typeof window.getDid === 'function') c = String(window.getDid() || ''); } catch (e) {}
     if (!c) c = String(ls(UID) || '');
@@ -283,8 +287,16 @@
   function boot() {
     restore();
 
+    var lastCode = code();
     setInterval(function () {
       if (busy) return;
+      var c = code();
+      if (c !== lastCode) {           /* الطالب سجّل دخول أو خرج: نسترجع حسابه الأول */
+        lastCode = c;
+        lset(SNAP, '');
+        restore();
+        return;
+      }
       var d = collect();
       if (!hasProgress(d)) return;
       if (sig(d) === (ls(SNAP) || '')) return;
