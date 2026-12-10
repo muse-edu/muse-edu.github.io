@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<title>شهادة تقدير · Muse</title>
+<meta name="theme-color" content="#14100e">
+<link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/tajawal-400-ar.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/tajawal-700-ar.woff2) format('woff2')}
+:root{--bg:#14100e;--line:rgba(217,178,100,.24);--gold:#d9b264;--gold-lt:#f7e6b4;--ink:#f1e8dc;--mute:#9b8d7d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1100px 620px at 50% -10%,#221a14 0%,#14100e 62%,#0f0b09 100%);color:var(--ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 48px}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 18px}
+.brand b{font-size:19px;letter-spacing:.5px;background:linear-gradient(160deg,var(--gold-lt),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{width:34px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1{margin:0 0 4px;font-size:23px;color:var(--gold-lt)}
+.sub{margin:0 0 18px;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,rgba(27,21,18,.96),rgba(20,16,14,.98));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+label{display:block;font-size:12.5px;color:var(--mute);margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],select{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(217,178,100,.28);border-radius:10px;font-size:15px;background:rgba(0,0,0,.28);color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid rgba(217,178,100,.5);outline-offset:1px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:44px;padding:9px 6px;border-radius:10px;border:1px solid rgba(217,178,100,.28);background:rgba(255,255,255,.03);color:var(--gold);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button.on{background:rgba(240,193,105,.16);color:#fff3d6;border-color:rgba(240,193,105,.6)}
+.actions{display:grid;gap:9px;margin-top:18px}
+button.main{min-height:46px;border-radius:11px;border:1px solid rgba(240,193,105,.5);background:linear-gradient(180deg,rgba(240,193,105,.26),rgba(240,193,105,.12));color:#fff3d6;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+button.ghost{min-height:44px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--gold);font-size:14px;font-family:inherit;cursor:pointer}
+button.wa{border-color:rgba(127,214,164,.5);background:rgba(127,214,164,.12);color:#e8fff1}
+.code{margin-top:14px;font-size:12.5px;color:var(--mute)}
+.code b{font-family:ui-monospace,Menlo,monospace;color:var(--gold-lt);letter-spacing:.6px;direction:ltr;display:inline-block}
+.hint{font-size:11.5px;color:var(--mute);margin-top:10px;line-height:1.7}
+.stage{background:radial-gradient(600px 300px at 50% 0,rgba(217,178,100,.10),rgba(0,0,0,0)),#0e0b09;border:1px solid var(--line);border-radius:16px;padding:12px}
+canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 18px 44px rgba(0,0,0,.5);display:block}
+.status{font-size:12px;color:var(--mute);margin-top:8px;text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><span></span><b>Muse</b><span></span></div>
+<h1>شهادة تقدير</h1>
+<p class="sub">اكتب الاسم والمركز، اختار التصميم، ونزّل الشهادة جاهزة للطبع. كود التحقق بيتولّد لوحده من الاسم والمركز والتاريخ.</p>
+
+<div class="grid">
+  <div class="panel">
+    <label for="name">اسم الطالب</label>
+    <input id="name" type="text" placeholder="الاسم بالكامل" autocomplete="off" value="">
+
+    <label for="rank">المركز</label>
+    <select id="rank">
+      <option value="الأول">الأول</option>
+      <option value="الثاني">الثاني</option>
+      <option value="الثالث">الثالث</option>
+    </select>
+
+    <label for="subject">المادة أو الدورة (اختياري)</label>
+    <input id="subject" type="text" placeholder="مثال: مقدمة في التربية الموسيقية" autocomplete="off" value="">
+
+    <label>التصميم</label>
+    <div class="seg" id="variant">
+      <button type="button" data-v="girls" class="on">بنات — كريمي</button>
+      <button type="button" data-v="boys">ولاد — غامق</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="main" id="dlPng">تنزيل الشهادة PNG</button>
+      <button type="button" class="ghost" id="dlPdf">تنزيل PDF (A4)</button>
+      <button type="button" class="ghost wa" id="wa">ابعتها على واتساب</button>
+    </div>
+    <div class="code">كود التحقق: <b id="code">—</b></div>
+    <p class="hint">خط الإمضاء بيتساب فاضي في الصورة — الإمضاء الحقيقي بيتضاف بعدين. الشهادة بمقاس A4 (٢٤٨٠×٣٥٠٨).</p>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="status" id="status">بيجهّز المعاينة…</div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---------- خطوط الشهادة ---------- */
+var FONTS = [
+  ['ArefRuqaa', '/fonts/cert/ArefRuqaa-Bold.ttf', { weight: '700' }],
+  ['Playfair', '/fonts/cert/PlayfairDisplay-SemiBold.ttf', { weight: '600' }],
+  ['Tajawal', '/fonts/tajawal-400-ar.woff2', { weight: '400' }],
+  ['Tajawal', '/fonts/tajawal-700-ar.woff2', { weight: '700' }]
+];
+function loadFonts() {
+  return Promise.all(FONTS.map(function (f) {
+    try {
+      var face = new FontFace(f[0], 'url("' + f[1] + '")', f[2]);
+      return face.load().then(function () { document.fonts.add(face); }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }));
+}
+
+/* ---------- باليتات ---------- */
+var PALETTES = {
+  girls: {
+    paperCenter: [254, 250, 243], paperEdge: [243, 228, 212], glow: [255, 246, 232],
+    goldHi: [242, 218, 166], goldMid: [201, 162, 74], goldLo: [146, 108, 36],
+    titleHi: [146, 44, 70], titleLo: [100, 24, 44],
+    body: [72, 57, 47], bodySoft: [126, 103, 86],
+    medalOuter: [160, 44, 72], medalInner: [104, 22, 44],
+    dash: [252, 243, 228], flower: [196, 128, 141], flowerCenter: [178, 132, 54],
+    petalLine: [150, 84, 100], code: [132, 108, 86], logo: [240, 214, 158], rule: [150, 120, 90]
+  },
+  boys: {
+    paperCenter: [46, 35, 23], paperEdge: [11, 9, 6], glow: [96, 74, 40],
+    goldHi: [252, 230, 178], goldMid: [214, 174, 98], goldLo: [140, 100, 36],
+    titleHi: [255, 238, 196], titleLo: [204, 158, 82],
+    body: [236, 224, 205], bodySoft: [186, 166, 138],
+    medalOuter: [104, 74, 40], medalInner: [40, 28, 17],
+    dash: [250, 231, 188], flower: [126, 96, 48], flowerCenter: [248, 230, 186],
+    petalLine: [240, 208, 146], code: [172, 148, 116], logo: [244, 216, 160], rule: [170, 140, 98]
+  }
+};
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var BASE = { CW: 2216, CH: 2896 };
+function rgb(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
+
+var noiseTile = null;
+function getNoise() {
+  if (noiseTile) return noiseTile;
+  var s = 180, c = document.createElement('canvas');
+  c.width = c.height = s;
+  var g = c.getContext('2d'), img = g.createImageData(s, s);
+  for (var i = 0; i < s * s; i++) {
+    var v = 128 + (Math.random() - 0.5) * 255;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  noiseTile = c;
+  return c;
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function goldGrad(ctx, x, y, w, h, pal) {
+  var a = 35 * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+  var cx = x + w / 2, cy = y + h / 2;
+  var half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+  var g = ctx.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
+  g.addColorStop(0, rgb(pal.goldHi));
+  g.addColorStop(0.42, rgb(pal.goldMid));
+  g.addColorStop(1, rgb(pal.goldLo));
+  return g;
+}
+function setRTL(ctx) { ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; }
+function fitSize(ctx, text, font, maxW, start, min) {
+  var size = start;
+  min = min || 40;
+  do {
+    ctx.font = ((font.weight || '') + ' ' + size + 'px ' + font.family).trim();
+    if (ctx.measureText(text).width <= maxW) return size;
+    size -= 2;
+  } while (size > min);
+  return min;
+}
+function drawText(ctx, text, x, y, size, family, weight, fill) {
+  ctx.font = weight + ' ' + size + 'px ' + family;
+  ctx.fillStyle = fill;
+  ctx.fillText(text, x, y);
+}
+function drawGradText(ctx, text, x, y, size, family, weight, pal) {
+  ctx.font = weight + ' ' + size + 'px ' + family;
+  var m = ctx.measureText(text);
+  var top = y - (m.actualBoundingBoxAscent || size * 0.75);
+  var bot = y + (m.actualBoundingBoxDescent || size * 0.25);
+  var g = ctx.createLinearGradient(0, top, 0, bot);
+  g.addColorStop(0, rgb(pal.titleHi));
+  g.addColorStop(1, rgb(pal.titleLo));
+  ctx.fillStyle = g;
+  ctx.fillText(text, x, y);
+}
+function hairline(ctx, x0, x1, y, pal, alpha) {
+  ctx.save();
+  ctx.strokeStyle = rgb(pal.rule, alpha);
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  ctx.restore();
+}
+function rosette(ctx, cx, cy, s, pal) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  var R = s * 0.30, i;
+  for (i = 0; i < 5; i++) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / 5;
+    ctx.save();
+    ctx.rotate(ang);
+    var g = ctx.createRadialGradient(0, -R * 0.9, R * 0.1, 0, -R * 0.9, R * 1.15);
+    g.addColorStop(0, rgb(pal.flower, 1));
+    g.addColorStop(1, rgb(pal.petalLine, 0.85));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, -R * 0.92, R * 0.62, R * 1.02, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  var gc = ctx.createRadialGradient(-s * 0.03, -s * 0.05, s * 0.01, 0, 0, s * 0.19);
+  gc.addColorStop(0, rgb(pal.flowerCenter, 1));
+  gc.addColorStop(1, rgb(pal.goldLo, 1));
+  ctx.fillStyle = gc;
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.17, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function divider(ctx, cx, y, w, pal) {
+  var half = w / 2;
+  var g = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+  g.addColorStop(0, rgb(pal.goldMid, 0));
+  g.addColorStop(0.5, rgb(pal.goldMid, 0.95));
+  g.addColorStop(1, rgb(pal.goldMid, 0));
+  ctx.save();
+  ctx.strokeStyle = g; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - half, y); ctx.lineTo(cx + half, y); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx, y);
+  ctx.fillStyle = rgb(pal.goldHi);
+  ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(11, 0); ctx.lineTo(0, 11); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = rgb(pal.goldLo, 0.9); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = rgb(pal.goldMid, 0.9);
+  for (var k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? 26 : -26, 0, 3.2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function medal(ctx, cx, cy, dia, pal) {
+  var R = dia / 2;
+  ctx.save();
+  var sh = ctx.createRadialGradient(cx, cy + dia * 0.06, R * 0.6, cx, cy + dia * 0.06, R * 1.15);
+  sh.addColorStop(0, 'rgba(0,0,0,0.30)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.arc(cx, cy + dia * 0.06, R * 1.15, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  var ring = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.8, cy + R);
+  ring.addColorStop(0, rgb(pal.goldHi));
+  ring.addColorStop(0.35, rgb(pal.goldMid));
+  ring.addColorStop(0.6, rgb(pal.goldHi));
+  ring.addColorStop(1, rgb(pal.goldLo));
+  ctx.fillStyle = ring;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+  var rr = R * 0.932;
+  var disc = ctx.createRadialGradient(cx - rr * 0.25, cy - rr * 0.3, rr * 0.1, cx, cy, rr);
+  disc.addColorStop(0, rgb(pal.medalOuter));
+  disc.addColorStop(1, rgb(pal.medalInner));
+  ctx.fillStyle = disc;
+  ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.clip();
+  var sheen = ctx.createRadialGradient(cx - rr * 0.35, cy - rr * 0.45, rr * 0.05, cx - rr * 0.35, cy - rr * 0.45, rr * 0.95);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.20)');
+  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = rgb(pal.dash, 0.95);
+  ctx.lineWidth = Math.max(2, dia * 0.012);
+  ctx.setLineDash([dia * 0.036, dia * 0.028]);
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  setRTL(ctx);
+  var fs = Math.round(dia * 0.235);
+  ctx.font = '600 ' + fs + 'px Playfair';
+  ctx.textAlign = 'left';
+  var tw = ctx.measureText('Muse').width;
+  var dot = fs * 0.30, gap = fs * 0.18, total = dot + gap + tw;
+  var x0 = cx - total / 2;
+  var gdot = ctx.createRadialGradient(x0 + dot * 0.38, cy - dot * 0.3, dot * 0.05, x0 + dot / 2, cy, dot * 0.6);
+  gdot.addColorStop(0, '#fff6dc');
+  gdot.addColorStop(1, '#a87828');
+  ctx.fillStyle = gdot;
+  ctx.beginPath(); ctx.arc(x0 + dot / 2, cy, dot / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = rgb(pal.logo);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Muse', x0 + dot + gap, cy + fs * 0.02);
+  ctx.restore();
+}
+
+/* ---------- كود التحقق ---------- */
+function vcode(name, rank, subject, dateISO) {
+  var raw = name.trim() + '|' + rank + '|' + subject.trim() + '|' + dateISO;
+  if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve('MS-000000');
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (buf) {
+    var hex = '';
+    var arr = new Uint8Array(buf);
+    for (var i = 0; i < arr.length; i++) hex += arr[i].toString(16).padStart(2, '0');
+    return 'MS-' + hex.toUpperCase().slice(0, 6);
+  });
+}
+function arDate(iso) {
+  if (!iso) return '';
+  var p = iso.split('-');
+  return parseInt(p[2], 10) + ' ' + AR_MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
+}
+
+/* ---------- الرسم ---------- */
+var W = 2480, H = 3508;
+function render(o) {
+  var pal = PALETTES[o.variant], dark = o.variant === 'boys';
+  var mb = Math.round(W * 172 / 2560);
+  var CW = W - 2 * mb, CH = H - 2 * mb;
+  var sx = CW / BASE.CW, sy = CH / BASE.CH;
+  function X(v) { return v * sx; }
+  function Y(v) { return v * sy; }
+
+  var cv = document.getElementById('cv');
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  setRTL(ctx);
+
+  var bd = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.1, W / 2, H / 2, Math.max(W, H) * 0.62);
+  if (dark) { bd.addColorStop(0, 'rgb(32,24,16)'); bd.addColorStop(1, 'rgb(7,6,4)'); }
+  else { bd.addColorStop(0, 'rgb(253,242,241)'); bd.addColorStop(1, 'rgb(234,212,214)'); }
+  ctx.fillStyle = bd;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.shadowColor = dark ? 'rgba(0,0,0,0.66)' : 'rgba(60,30,20,0.35)';
+  ctx.shadowBlur = 44; ctx.shadowOffsetY = 24;
+  ctx.fillStyle = dark ? '#1a130c' : '#fdf7ee';
+  roundRect(ctx, mb, mb, CW, CH, 44);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRect(ctx, mb, mb, CW, CH, 44);
+  ctx.clip();
+  var pp = ctx.createRadialGradient(mb + CW / 2, mb + CH / 2, Math.min(CW, CH) * 0.08, mb + CW / 2, mb + CH / 2, Math.max(CW, CH) * 0.62);
+  pp.addColorStop(0, rgb(pal.paperCenter));
+  pp.addColorStop(0.62, rgb(pal.paperCenter));
+  pp.addColorStop(1, rgb(pal.paperEdge));
+  ctx.fillStyle = pp;
+  ctx.fillRect(mb, mb, CW, CH);
+  var gl = ctx.createRadialGradient(mb + CW / 2, mb + CH * 0.46, 0, mb + CW / 2, mb + CH * 0.46, CW * 0.7);
+  gl.addColorStop(0, rgb(pal.glow, dark ? 0.16 : 0.30));
+  gl.addColorStop(1, rgb(pal.glow, 0));
+  ctx.fillStyle = gl;
+  ctx.fillRect(mb, mb, CW, CH);
+  ctx.globalAlpha = dark ? 0.055 : 0.045;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = ctx.createPattern(getNoise(), 'repeat');
+  ctx.fillRect(mb, mb, CW, CH);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(mb, mb);
+
+  var i1 = 44, i2 = 66;
+  ctx.strokeStyle = goldGrad(ctx, i1, i1, CW - 2 * i1, CH - 2 * i1, pal);
+  ctx.lineWidth = 5;
+  roundRect(ctx, i1, i1, CW - 2 * i1, CH - 2 * i1, 38);
+  ctx.stroke();
+  ctx.strokeStyle = rgb(pal.goldMid, 0.75);
+  ctx.lineWidth = 2;
+  roundRect(ctx, i1 + 5, i1 + 5, CW - 2 * (i1 + 5), CH - 2 * (i1 + 5), 34);
+  ctx.stroke();
+  ctx.strokeStyle = goldGrad(ctx, i2, i2, CW - 2 * i2, CH - 2 * i2, pal);
+  ctx.lineWidth = 2;
+  roundRect(ctx, i2, i2, CW - 2 * i2, CH - 2 * i2, 30);
+  ctx.stroke();
+
+  var off = i2 + 82;
+  [[off, off], [CW - off, off], [off, CH - off], [CW - off, CH - off]].forEach(function (p) { rosette(ctx, p[0], p[1], 78, pal); });
+
+  var cx = CW / 2;
+  setRTL(ctx);
+  ctx.textAlign = 'center';
+
+  var tSize = fitSize(ctx, 'شهادة تقدير', { family: 'ArefRuqaa', weight: '700' }, CW - 560, 272);
+  drawGradText(ctx, 'شهادة تقدير', cx, Y(428), tSize, 'ArefRuqaa', '700', pal);
+  divider(ctx, cx, Y(574), X(720), pal);
+
+  drawText(ctx, 'تُقدَّم بكل فخر إلى', cx, Y(664), 70, 'Tajawal', '400', rgb(pal.bodySoft));
+
+  var nSize = fitSize(ctx, o.name, { family: 'Tajawal', weight: '700' }, CW - 640, 205);
+  drawGradText(ctx, o.name, cx, Y(968), nSize, 'Tajawal', '700', pal);
+  hairline(ctx, cx - X(340) / 2, cx + X(340) / 2, Y(1042), pal, 0.67);
+
+  var pron = o.variant === 'girls' ? 'لحصولها' : 'لحصوله';
+  var line1 = pron + ' على المركز ' + o.rank + ' في تحدي الأسبوع على منصة Muse';
+  var l1Size = fitSize(ctx, line1, { family: 'Tajawal', weight: '400' }, CW - 520, 66);
+  drawText(ctx, line1, cx, Y(1152), l1Size, 'Tajawal', '400', rgb(pal.body));
+  if (o.subject) {
+    var sub = 'مادة: ' + o.subject;
+    var sSize = fitSize(ctx, sub, { family: 'Tajawal', weight: '700' }, CW - 620, 92);
+    drawGradText(ctx, sub, cx, Y(1256), sSize, 'Tajawal', '700', pal);
+  }
+  drawText(ctx, 'بتقدير امتياز، مع التمنيات بدوام التوفيق', cx, Y(1360), 62, 'Tajawal', '400', rgb(pal.bodySoft));
+
+  medal(ctx, cx, Y(1780), 430, pal);
+
+  var lineY = Y(2400), blockW = X(480);
+  var rightCx = cx + X(470), leftCx = cx - X(470);
+  hairline(ctx, rightCx - blockW / 2, rightCx + blockW / 2, lineY, pal, 0.95);
+  hairline(ctx, leftCx - blockW / 2, leftCx + blockW / 2, lineY, pal, 0.95);
+  drawText(ctx, 'التوقيع', rightCx, lineY + 62, 40, 'Tajawal', '400', rgb(pal.bodySoft));
+  drawText(ctx, 'التاريخ: ' + arDate(o.dateISO), leftCx, lineY - 46, 44, 'Tajawal', '400', rgb(pal.bodySoft));
+  drawText(ctx, 'كود التحقق: ' + o.code, leftCx, lineY + 72, 38, 'Tajawal', '400', rgb(pal.code));
+
+  ctx.save();
+  ctx.direction = 'ltr';
+  ctx.font = '400 34px Playfair';
+  ctx.fillStyle = rgb(pal.bodySoft, 0.84);
+  ctx.textAlign = 'center';
+  ctx.fillText('MUSE-EDU.GITHUB.IO', cx, CH - 140);
+  ctx.restore();
+
+  ctx.restore();
+  return cv;
+}
+
+/* ---------- PDF (A4) من غير أي مكتبة ---------- */
+function canvasPdf(cv) {
+  var dataUrl = cv.toDataURL('image/jpeg', 0.94);
+  var b64 = dataUrl.split(',')[1];
+  var bin = atob(b64);
+  var img = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
+
+  var pw = 595.28, ph = 841.89;
+  var chunks = [], len = 0, offsets = [];
+  function push(u8) { chunks.push(u8); len += u8.length; }
+  function pushStr(s) { var e = new TextEncoder().encode(s); push(e); }
+  function obj(n, body, stream) {
+    offsets[n] = len;
+    pushStr(n + ' 0 obj\n' + body + '\n');
+    if (stream) { pushStr('stream\n'); push(stream); pushStr('\nendstream\n'); }
+    pushStr('endobj\n');
+  }
+
+  pushStr('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  obj(4, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height +
+         ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
+  var content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+  obj(5, '<< /Length ' + content.length + ' >>', new TextEncoder().encode(content));
+
+  var xref = len;
+  var out = 'xref\n0 6\n0000000000 65535 f \n';
+  for (var k = 1; k <= 5; k++) out += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+  out += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  pushStr(out);
+
+  var all = new Uint8Array(len);
+  var pos = 0;
+  chunks.forEach(function (c) { all.set(c, pos); pos += c.length; });
+  return new Blob([all], { type: 'application/pdf' });
+}
+
+/* ---------- الحالة ---------- */
+var state = { variant: 'girls' };
+function todayISO() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+var DATE = todayISO();
+
+function vals() {
+  return {
+    name: (document.getElementById('name').value || '').trim() || 'اسم الطالب',
+    rank: document.getElementById('rank').value,
+    subject: (document.getElementById('subject').value || '').trim(),
+    dateISO: DATE,
+    variant: state.variant
+  };
+}
+
+var last = null;
+function update() {
+  var v = vals();
+  return vcode(v.name, v.rank, v.subject, v.dateISO).then(function (code) {
+    v.code = code;
+    last = v;
+    document.getElementById('code').textContent = code;
+    render(v);
+    document.getElementById('status').textContent = 'المعاينة جاهزة — ' + W + '×' + H;
+  });
+}
+
+function slug(s) { return String(s || 'student').replace(/\s+/g, '-'); }
+function download(blobOrUrl, filename) {
+  var a = document.createElement('a');
+  a.href = (typeof blobOrUrl === 'string') ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { if (typeof blobOrUrl !== 'string') URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+document.getElementById('dlPng').addEventListener('click', function () {
+  var cv = document.getElementById('cv');
+  download(cv.toDataURL('image/png'), 'muse-certificate-' + slug(vals().name) + '.png');
+});
+document.getElementById('dlPdf').addEventListener('click', function () {
+  var cv = document.getElementById('cv');
+  download(canvasPdf(cv), 'muse-certificate-' + slug(vals().name) + '.pdf');
+});
+document.getElementById('wa').addEventListener('click', function () {
+  var v = vals();
+  var msg = 'شهادة تقدير من Muse\n' + v.name + ' — المركز ' + v.rank +
+    ' في تحدي الأسبوع' + (v.subject ? ' — ' + v.subject : '') + '\nكود التحقق: ' + (last ? last.code : '');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+});
+document.getElementById('variant').addEventListener('click', function (e) {
+  var b = e.target.closest('button');
+  if (!b) return;
+  Array.prototype.forEach.call(e.currentTarget.children, function (x) { x.classList.remove('on'); });
+  b.classList.add('on');
+  state.variant = b.getAttribute('data-v');
+  update();
+});
+['name', 'subject', 'rank'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', function () { clearTimeout(window._t); window._t = setTimeout(update, 220); });
+  el.addEventListener('change', function () { update(); });
+});
+
+loadFonts().then(update).catch(update);
+</script>
+</body>
+</html>
