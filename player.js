@@ -16,22 +16,36 @@
     + '.mp .mp-row-seek{gap:8px;order:-1}'
     + '.mp .mp-row:not(.mp-row-seek){gap:2px;margin-top:2px}'
     + '.mp .mp-time{color:#f4ece0;font-size:12px;min-width:0;opacity:.95;font-variant-numeric:tabular-nums}'
-    + '.mp .mp-note{flex:none;border-top:1px solid rgba(240,193,105,.22);padding:10px 12px 12px;background:rgba(0,0,0,.25)}'
-    + '.mp .mp-note-h{font-size:11px;color:#cbb89c;margin-bottom:6px}'
-    + '.mp .mp-note-h b{color:#f0c169;font-weight:700}'
-    + '.mp .mp-note-t{width:100%;box-sizing:border-box;resize:vertical;min-height:52px;max-height:110px;border-radius:10px;'
-    + 'border:1px solid rgba(240,193,105,.28);background:rgba(255,255,255,.04);color:#f4ece0;font-family:inherit;font-size:12px;'
-    + 'line-height:1.6;padding:8px 10px;outline:none;direction:rtl}'
-    + '.mp .mp-note-t:focus{border-color:rgba(240,193,105,.75);background:rgba(255,255,255,.07)}'
-    + '.mp .mp-note-row{display:flex;align-items:center;gap:8px;margin-top:6px}'
-    + '.mp .mp-note-save{background:#f0c169;color:#14100e;border:0;border-radius:999px;padding:6px 14px;font-family:inherit;'
-    + 'font-size:11.5px;font-weight:700;cursor:pointer}'
-    + '.mp .mp-note-save:active{transform:scale(.97)}'
-    + '.mp .mp-note-msg{font-size:11px;color:#9ad0a0;opacity:0;transition:opacity .2s ease}'
-    + '.mp .mp-note-msg.show{opacity:1}'
     + '.mp .mp-chap-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#f0c169;margin-top:6px;box-shadow:0 0 6px rgba(240,193,105,.8)}'
     + '.mp .mp-btn.mp-notes{position:relative}'
     + '.mp .mp-note-bdot{position:absolute;top:4px;inset-inline-end:4px;width:6px;height:6px;border-radius:50%;background:#f0c169;box-shadow:0 0 5px rgba(240,193,105,.85)}'
+    + '.mp-notes-sec{max-width:980px;margin:16px auto 0;padding:0 14px;direction:rtl}'
+    + '.mp-notes-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}'
+    + '.mp-notes-head h3{margin:0;font-size:13.5px;font-weight:700;color:#f0c169;letter-spacing:.2px}'
+    + '.mpn-ic{width:24px;height:24px;border-radius:9px;display:grid;place-items:center;background:rgba(240,193,105,.12);border:1px solid rgba(240,193,105,.26);color:#f0c169}'
+    + '.mpn-count{margin-inline-start:auto;font-size:11px;color:#cbb89c;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:2px 9px;min-width:18px;text-align:center}'
+    + '.mpn-count:empty{display:none}'
+    + '.mpn-card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid rgba(240,193,105,.18);border-radius:18px;padding:14px;box-shadow:0 22px 44px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.03)}'
+    + '.mpn-list{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;padding:2px 2px 0}'
+    + '.mpn-item{position:relative;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:11px 34px 9px 13px;color:#f4ece0}'
+    + '.mpn-item p{margin:0 0 7px;font-size:13px;line-height:1.95;white-space:pre-wrap;word-break:break-word}'
+    + '.mpn-meta{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#9b8d7d}'
+    + '.mpn-chip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:10.5px;font-variant-numeric:tabular-nums;color:#f0c169;background:rgba(240,193,105,.12);border:1px solid rgba(240,193,105,.3);border-radius:999px;padding:2px 9px;cursor:pointer;transition:background .15s ease}'
+    + '.mpn-chip:hover{background:rgba(240,193,105,.22)}'
+    + '.mpn-del{position:absolute;top:7px;inset-inline-end:8px;background:none;border:0;color:#6f6257;font-size:15px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:7px}'
+    + '.mpn-del:hover{color:#e6b7a6;background:rgba(255,255,255,.06)}'
+    + '.mpn-empty{text-align:center;color:#8a7d6e;font-size:12px;padding:16px 8px 6px}'
+    + '.mpn-form{display:flex;align-items:flex-end;gap:8px;margin-top:12px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px}'
+    + '.mpn-input{flex:1;min-width:0;resize:none;overflow:hidden;min-height:44px;max-height:120px;border-radius:14px;border:1px solid rgba(240,193,105,.22);background:rgba(0,0,0,.3);color:#f4ece0;font-family:inherit;font-size:13px;line-height:1.75;padding:11px 13px;outline:none;direction:rtl}'
+    + '.mpn-input::placeholder{color:#8a7d6e}'
+    + '.mpn-input:focus{border-color:rgba(240,193,105,.62);background:rgba(0,0,0,.42)}'
+    + '.mpn-send{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#f0c169;color:#14100e;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -12px rgba(240,193,105,.9);transition:transform .12s ease,filter .12s ease}'
+    + '.mpn-send:hover{filter:brightness(1.06)}'
+    + '.mpn-send:active{transform:scale(.94)}'
+    + '.mpn-status{display:flex;align-items:center;gap:6px;font-size:11px;color:#9b8d7d;margin-top:9px;min-height:15px;opacity:0;transition:opacity .2s ease}'
+    + '.mpn-status.show{opacity:1}'
+    + '.mpn-status .dot{width:6px;height:6px;border-radius:50%;background:#f0c169;box-shadow:0 0 6px rgba(240,193,105,.85)}'
+    + '@media (max-width:600px){.mp-notes-sec{margin-top:14px;padding:0 10px}.mpn-card{padding:12px;border-radius:16px}.mpn-list{max-height:none;overflow:visible}.mpn-item{padding:10px 32px 8px 12px}.mpn-item p{font-size:12.5px;line-height:1.9}.mpn-send{width:40px;height:40px}}'
     + '.mp .mp-rip{position:absolute;top:0;bottom:0;width:50%;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:4}'
     + '.mp .mp-rip.l{inset-inline-start:0}.mp .mp-rip.r{inset-inline-end:0}'
     + '.mp .mp-rip span{width:80px;height:80px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;'
@@ -235,7 +249,7 @@
     var mode = 'idx';
     var lastLine = -1;
     var chapBtn = null;
-    var rowMain = mp.querySelector('.mp-row');
+    var rowMain = mp.querySelector('.mp-row:not(.mp-row-seek)') || mp.querySelector('.mp-row');
     if (rowMain) {
       chapBtn = document.createElement('button');
       chapBtn.type = 'button';
@@ -458,7 +472,6 @@
         for (var i = 0; i < segs.length; i++) { if (c >= segs[i].s - 0.2) idx = i; }
         if (idx !== lastSeg) {
           lastSeg = idx;
-          syncNoteBox(idx);
           var items = chapIdx.children;
           for (var j = 0; j < items.length; j++) {
             if (j === idx) items[j].classList.add('is-on');
@@ -539,7 +552,7 @@
       if (volEl && volEl.nextSibling) rowMain.insertBefore(tgroup, volEl.nextSibling);
       else rowMain.appendChild(tgroup);
       if (rowSeek) rowSeek.style.gap = '0';
-      var order = ['.mp-toggle', '.mp-mute', '.mp-vol', '.mp-tgroup', '.mp-cc', '.mp-speed', '.mp-quality', '.mp-chapters', '.mp-gap', '.mp-full'];
+      var order = ['.mp-toggle', '.mp-mute', '.mp-vol', '.mp-tgroup', '.mp-cc', '.mp-speed', '.mp-quality', '.mp-chapters', '.mp-notes', '.mp-gap', '.mp-full'];
       var anchorEl = null;
       for (var oi = 0; oi < order.length; oi++) {
         var el = rowMain.querySelector(order[oi]);
@@ -649,107 +662,160 @@
       jump(sideOf(e.clientX));
     });
 
-    /* ---- ملاحظات على كل جزء ---- */
+    /* ---- ملاحظات الفصل: قسم مستقل تحت المشغل، شكل شات ---- */
     function keyNow() { return video.getAttribute('data-key') || mp.getAttribute('data-key') || ''; }
     function notesBridge() { return (typeof window !== 'undefined' && window.MUSE_NOTES) ? window.MUSE_NOTES : null; }
-    var MSG_CLOUD = 'اتحفظت في حسابك';
-    var MSG_LOCAL = 'اتحفظت';
+    function isSigned() {
+      var b = notesBridge();
+      if (!b) return false;
+      try { return typeof b.signedIn === 'function' ? !!b.signedIn() : !!b.signedIn; } catch (e) { return false; }
+    }
     function readNotes() {
       var bridge = notesBridge();
-      if (bridge && bridge.allBooks) { try { return bridge.allBooks(); } catch (e) { } }
+      if (bridge && bridge.allBooks) { try { var b = bridge.allBooks(); return (b && typeof b === 'object') ? b : {}; } catch (e) { } }
       try {
         var raw = localStorage.getItem('ls-notes');
         var obj = raw ? JSON.parse(raw) : {};
         return obj && typeof obj === 'object' ? obj : {};
       } catch (e) { return {}; }
     }
-    function noteFor(k, i) {
-      var all = readNotes();
-      var book = all[k];
-      if (!book) return '';
-      return String(book[String(i)] || '');
+    function notesFor(k) {
+      var book = (readNotes() || {})[k] || {};
+      var out = [];
+      for (var id in book) {
+        if (!Object.prototype.hasOwnProperty.call(book, id)) continue;
+        var e = book[id];
+        var text = typeof e === 'string' ? e : ((e && e.text) || '');
+        text = String(text).replace(/\s+$/, '');
+        if (!text) continue;
+        out.push({ id: id, text: text, t: (e && typeof e.t === 'number') ? e.t : null, at: (e && e.at) || 0 });
+      }
+      out.sort(function (a, b) { return a.at - b.at; });
+      return out;
     }
-    function setNote(k, i, text) {
+    function saveNote(k, id, text, t) {
       var clean = String(text || '').replace(/\s+$/, '');
       var bridge = notesBridge();
-      if (bridge && bridge.save) {
-        try { bridge.save(k, i, clean); } catch (e) { }
-      } else {
-        var all = readNotes();
-        if (!all[k]) all[k] = {};
-        if (clean) all[k][String(i)] = clean;
-        else delete all[k][String(i)];
-        if (!Object.keys(all[k]).length) delete all[k];
-        try { localStorage.setItem('ls-notes', JSON.stringify(all)); } catch (e) {}
+      if (bridge && bridge.save) { try { bridge.save(k, id, clean, t); return; } catch (e) { } }
+      var all = readNotes();
+      if (!all[k]) all[k] = {};
+      if (clean) all[k][id] = { text: clean, t: t, at: Date.now() };
+      else delete all[k][id];
+      if (!Object.keys(all[k]).length) delete all[k];
+      try { localStorage.setItem('ls-notes', JSON.stringify(all)); } catch (e) {}
+    }
+    function whenText(at) {
+      if (!at) return '';
+      var d = new Date(at), now = new Date();
+      var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      if (d.toDateString() === now.toDateString()) return hm;
+      var y = new Date(now.getTime() - 86400000);
+      if (d.toDateString() === y.toDateString()) return 'امبارح ' + hm;
+      return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + hm;
+    }
+
+    function closePanel() { chapPanel.classList.remove('show'); }
+
+    var ICON_PEN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+    var ICON_SEND = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-7-6 16-3-6-7-3z"/></svg>';
+
+    var notesSec = document.createElement('section');
+    notesSec.className = 'mp-notes-sec';
+    notesSec.innerHTML = '<div class="mp-notes-head"><span class="mpn-ic">' + ICON_PEN + '</span>'
+      + '<h3>ملاحظاتي على الفصل</h3><span class="mpn-count"></span></div>'
+      + '<div class="mpn-card"><div class="mpn-list"></div>'
+      + '<div class="mpn-empty">لسه مفيش ملاحظات هنا. اكتب أول واحدة تحت.</div>'
+      + '<form class="mpn-form"><textarea class="mpn-input" rows="1" placeholder="اكتب ملاحظة على اللحظة اللي واقف عندها…"></textarea>'
+      + '<button class="mpn-send" type="submit" aria-label="إرسال الملاحظة" title="إرسال">' + ICON_SEND + '</button></form>'
+      + '<div class="mpn-status"><span class="dot"></span><span class="mpn-msg"></span></div></div>';
+    if (mp.parentNode) mp.parentNode.insertBefore(notesSec, mp.nextSibling);
+    var mpnList = notesSec.querySelector('.mpn-list');
+    var mpnEmpty = notesSec.querySelector('.mpn-empty');
+    var mpnForm = notesSec.querySelector('.mpn-form');
+    var mpnInput = notesSec.querySelector('.mpn-input');
+    var mpnCount = notesSec.querySelector('.mpn-count');
+    var mpnStatus = notesSec.querySelector('.mpn-status');
+    var mpnMsg = notesSec.querySelector('.mpn-msg');
+
+    function flashNote(msg) {
+      mpnMsg.textContent = msg || (isSigned() ? 'اتحفظت في حسابك' : 'اتحفظت على الجهاز');
+      mpnStatus.classList.add('show');
+      clearTimeout(flashNote._t);
+      flashNote._t = setTimeout(function () { mpnStatus.classList.remove('show'); }, 2400);
+    }
+    function seekTo(sec) {
+      if (sec == null || !isFinite(sec)) return;
+      try { video.currentTime = sec; } catch (e) {}
+      try { var p = video.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      try { mp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { mp.scrollIntoView(); } catch (e2) {} }
+      wake();
+    }
+    function renderNotes() {
+      var list = notesFor(chKey);
+      mpnCount.textContent = list.length ? String(list.length) : '';
+      mpnEmpty.style.display = list.length ? 'none' : '';
+      mpnList.innerHTML = '';
+      for (var i = 0; i < list.length; i++) {
+        (function (n) {
+          var el = document.createElement('div');
+          el.className = 'mpn-item';
+          var p = document.createElement('p');
+          p.textContent = n.text;
+          var meta = document.createElement('div');
+          meta.className = 'mpn-meta';
+          if (n.t != null) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'mpn-chip';
+            chip.textContent = '▶ ' + fmt(n.t);
+            chip.addEventListener('click', function () { seekTo(n.t); });
+            meta.appendChild(chip);
+          }
+          var when = document.createElement('span');
+          when.textContent = whenText(n.at);
+          meta.appendChild(when);
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'mpn-del';
+          del.setAttribute('aria-label', 'امسح الملاحظة');
+          del.textContent = '×';
+          del.addEventListener('click', function () {
+            saveNote(chKey, n.id, '', n.t);
+            renderNotes();
+            flashNote('اتمسحت');
+          });
+          el.appendChild(del);
+          el.appendChild(p);
+          el.appendChild(meta);
+          mpnList.appendChild(el);
+        })(list[i]);
       }
-      var items = chapIdx.children;
-      var btn = items[i];
-      if (btn) {
-        var has = !!clean;
-        btn.classList.toggle('has-note', has);
-        var dot = btn.querySelector('.mp-chap-dot');
-        if (has && !dot) {
-          dot = document.createElement('span');
-          dot.className = 'mp-chap-dot';
-          btn.appendChild(dot);
-        } else if (!has && dot) dot.remove();
-      }
+      if (list.length) mpnList.scrollTop = mpnList.scrollHeight;
       updateNoteBtn();
     }
-
-    var noteBox = document.createElement('div');
-    noteBox.className = 'mp-note';
-    noteBox.innerHTML = '<div class="mp-note-h">ملاحظتك على <b></b></div>'
-      + '<textarea class="mp-note-t" rows="2" placeholder="اكتب ملاحظتك على الجزء ده…"></textarea>'
-      + '<div class="mp-note-row"><button class="mp-note-save" type="button">حفظ</button><span class="mp-note-msg">اتحفظت</span></div>';
-    chapPanel.appendChild(noteBox);
-    var noteSegEl = noteBox.querySelector('b');
-    var noteArea = noteBox.querySelector('.mp-note-t');
-    var noteMsg = noteBox.querySelector('.mp-note-msg');
-    var noteIdx = 0;
-
-    function flushNote() {
-      if (!noteTimer) return;
-      clearTimeout(noteTimer);
-      noteTimer = 0;
-      setNote(chKey, noteIdx, noteArea.value);
+    function autosize() {
+      mpnInput.style.height = 'auto';
+      var h = Math.min(120, Math.max(44, mpnInput.scrollHeight));
+      mpnInput.style.height = h + 'px';
     }
-
-    function closePanel() {
-      flushNote();
-      chapPanel.classList.remove('show');
-      try { noteArea.blur(); } catch (e) {}
-    }
-
-    function syncNoteBox(idx) {
-      if (document.activeElement === noteArea && chapPanel.classList.contains('show')) return;
-      flushNote();
-      noteIdx = idx;
-      noteSegEl.textContent = 'الجزء ' + (idx + 1);
-      noteArea.value = noteFor(chKey, idx);
-    }
-
-    function flashSaved() {
-      var bridge = notesBridge();
-      noteMsg.textContent = (bridge && bridge.signedIn && bridge.signedIn()) ? MSG_CLOUD : MSG_LOCAL;
-      noteMsg.classList.add('show');
-      clearTimeout(noteMsg._t);
-      noteMsg._t = setTimeout(function () { noteMsg.classList.remove('show'); }, 1400);
-    }
-
-    var noteTimer = 0;
-    noteArea.addEventListener('input', function () {
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(function () { setNote(chKey, noteIdx, noteArea.value); }, 500);
-    });
-    noteBox.querySelector('.mp-note-save').addEventListener('click', function () {
-      clearTimeout(noteTimer);
-      setNote(chKey, noteIdx, noteArea.value);
-      flashSaved();
+    function sendNote() {
+      var text = mpnInput.value.replace(/\s+$/, '');
+      if (!text) return;
+      var t = isFinite(video.currentTime) ? Math.round(video.currentTime) : null;
+      var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      saveNote(chKey, id, text, t);
+      mpnInput.value = '';
+      autosize();
+      renderNotes();
+      flashNote();
       wake();
+    }
+    mpnInput.addEventListener('input', autosize);
+    mpnInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNote(); }
     });
+    mpnForm.addEventListener('submit', function (e) { e.preventDefault(); sendNote(); });
 
-    /* زرار صغير في الكنترول بار يفتح/يقفل لوحة الملاحظات */
     var noteBtn = document.createElement('button');
     noteBtn.type = 'button';
     noteBtn.className = 'mp-btn mp-notes';
@@ -759,31 +825,30 @@
     if (chapBtn && chapBtn.parentNode) chapBtn.parentNode.insertBefore(noteBtn, chapBtn.nextSibling);
     else if (rowMain) rowMain.appendChild(noteBtn);
     function updateNoteBtn() {
-      var all = readNotes()[chKey];
-      var has = !!(all && Object.keys(all).length);
+      var has = notesFor(chKey).length > 0;
       noteBtn.classList.toggle('has-note', has);
       var d = noteBtn.querySelector('.mp-note-bdot');
-      if (has && !d) {
-        d = document.createElement('span');
-        d.className = 'mp-note-bdot';
-        noteBtn.appendChild(d);
-      } else if (!has && d) d.remove();
+      if (has && !d) { d = document.createElement('span'); d.className = 'mp-note-bdot'; noteBtn.appendChild(d); }
+      else if (!has && d) d.remove();
     }
-
     function refreshNoteMarks() {
+      var list = notesFor(keyNow());
       var items = chapIdx.children;
       for (var i = 0; i < items.length; i++) {
-        var has = !!noteFor(keyNow(), i);
+        var seg = segs[i];
+        var has = false;
+        if (seg) {
+          var end = (i + 1 < segs.length) ? segs[i + 1].s : Infinity;
+          for (var q = 0; q < list.length; q++) {
+            if (list[q].t != null && list[q].t >= seg.s && list[q].t < end) { has = true; break; }
+          }
+        }
         items[i].classList.toggle('has-note', has);
         var dot = items[i].querySelector('.mp-chap-dot');
-        if (has && !dot) {
-          dot = document.createElement('span');
-          dot.className = 'mp-chap-dot';
-          items[i].appendChild(dot);
-        } else if (!has && dot) dot.remove();
+        if (has && !dot) { dot = document.createElement('span'); dot.className = 'mp-chap-dot'; items[i].appendChild(dot); }
+        else if (!has && dot) dot.remove();
       }
-      updateNoteBtn();
-      if (chapPanel.classList.contains('show') && document.activeElement !== noteArea) noteArea.value = noteFor(keyNow(), noteIdx);
+      if (chKey === keyNow()) renderNotes(); else updateNoteBtn();
     }
     if (!window.__museNoteSink) {
       window.__museNoteSink = [];
@@ -795,16 +860,13 @@
     window.__museNoteSink = [refreshNoteMarks];
 
     noteBtn.addEventListener('click', function () {
-      var open = chapPanel.classList.contains('show');
-      if (open) { closePanel(); wake(); return; }
-      chapPanel.classList.add('show');
-      syncNoteBox(lastSeg < 0 ? 0 : lastSeg);
+      try { notesSec.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { notesSec.scrollIntoView(); } catch (e2) {} }
+      setTimeout(function () { try { mpnInput.focus({ preventScroll: true }); } catch (e) {} }, 260);
       wake();
-      setTimeout(function () {
-        try { noteArea.focus({ preventScroll: true }); } catch (e) {}
-        if (noteBox.scrollIntoView) noteBox.scrollIntoView({ block: 'nearest' });
-      }, 120);
     });
+
+    renderNotes();
+    updateNoteBtn();
 
     updateNoteBtn();
     paint();
