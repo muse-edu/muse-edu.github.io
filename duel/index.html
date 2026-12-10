@@ -815,8 +815,8 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     fetch(WBASE + 'api/name/check?name=' + encodeURIComponent(n))
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
-        if (j && j.ok === true && j.taken) { setErr('eCreate', 'الاسم ده موجود بالفعل.'); setErr('eJoin', 'الاسم ده موجود بالفعل.'); showTaken(j.suggestions || []); }
-        else { hideTaken(); setErr('eCreate', ''); setErr('eJoin', ''); }
+        if (j && j.ok === true && j.taken) { showTaken(j.suggestions || []); }
+        else { hideTaken(); }
       }).catch(function () {});
   }
 
