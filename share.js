@@ -136,7 +136,7 @@
     if (!foot || foot.querySelector('.sh-about')) return;
     var box = document.createElement('div');
     box.className = 'sh-about';
-    box.innerHTML = '<a href="/about/" data-link>عن الموقع</a><span>·</span><a href="/about/#contact" data-link>تواصل</a>';
+    box.innerHTML = '<a href="/me/" data-link>ملفي</a><span>·</span><a href="/about/" data-link>عن الموقع</a><span>·</span><a href="/about/#contact" data-link>تواصل</a>';
     foot.appendChild(box);
   }
 

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>ملفي · Muse</title>
+<meta name="description" content="ملفك على Muse: نسبة إتمامك في كل مادة، الفصول اللي خلّصتها، ملاحظاتك ونقاطك — كلها من نشاطك الحقيقي على الجهاز ده." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Muse" />
+<meta property="og:title" content="ملفي · Muse" />
+<meta property="og:description" content="نسبة إتمامك في كل مادة، الفصول اللي خلّصتها، وملاحظاتك." />
+<meta property="og:image" content="https://muse-edu.github.io/art/madkhal-ch1.jpg" />
+<meta property="og:url" content="https://muse-edu.github.io/me/" />
+<meta name="theme-color" content="#14100e" />
+<link rel="canonical" href="https://muse-edu.github.io/me/" />
+<link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/tajawal-400-ar.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/tajawal-700-ar.woff2) format('woff2')}
+:root{--bg:#14100e;--line:rgba(217,178,100,.24);--gold:#d9b264;--gold-lt:#f7e6b4;--ink:#f1e8dc;--mute:#9b8d7d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1100px 620px at 50% -10%,#221a14 0%,#14100e 62%,#0f0b09 100%);color:var(--ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 46px}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 20px}
+.brand b{font-size:19px;letter-spacing:.5px;background:linear-gradient(160deg,var(--gold-lt),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{width:34px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+.card{background:linear-gradient(180deg,rgba(27,21,18,.96),rgba(20,16,14,.98));border:1px solid var(--line);border-radius:18px;padding:24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+h1{margin:0 0 6px;font-size:25px;line-height:1.35}
+.fact{margin:0 0 18px;color:var(--gold);font-size:13px;font-weight:700}
+h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:rgba(217,178,100,.07);border:1px solid var(--line);border-radius:13px;padding:13px 14px;text-align:center}
+.tile b{display:block;font-size:23px;color:var(--gold-lt);line-height:1.3}
+.tile span{font-size:12px;color:var(--mute)}
+.sub{list-style:none;margin:0;padding:0}
+.sub li{margin-bottom:14px}
+.sub-h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:5px}
+.sub-h em{font-style:normal;color:var(--mute);font-size:12px}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9a7530,#f0c169)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:#e6dccd;background:rgba(255,255,255,.03)}
+.badge.is-on{border-color:rgba(240,193,105,.65);background:rgba(240,193,105,.15);color:#fff3d6}
+.badge.is-off{opacity:.42}
+.badge i{font-style:normal;font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.list li:last-child{border-bottom:0}
+.list a{font-weight:700}
+.list span{color:var(--mute);font-size:12px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:13px;text-align:center;color:#d9cdbb;font-size:13.5px}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.back{display:inline-block;margin-top:22px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:13px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(240,193,105,.45);background:rgba(240,193,105,.1);color:var(--gold-lt);font-size:13.5px;font-weight:700}
+@media(max-width:420px){.card{padding:20px 15px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><span></span><b>Muse</b><span></span></div>
+<main class="card">
+<h1>ملفي</h1>
+<p class="fact">كل الأرقام دي من نشاطك على الجهاز ده</p>
+
+<div class="tiles">
+  <div class="tile"><b id="t-done">0</b><span>فصل خلّصته</span></div>
+  <div class="tile"><b id="t-started">0</b><span>فصل بدأته</span></div>
+  <div class="tile"><b id="t-min">0</b><span>دقيقة اتفرجت</span></div>
+  <div class="tile"><b id="t-notes">0</b><span>ملاحظة كتبتها</span></div>
+  <div class="tile"><b id="t-points">0</b><span>نقطة</span></div>
+</div>
+<p class="note" id="points-note">النقاط = ١٠ لكل فصل تخلّصه + ٢ لكل ملاحظة.</p>
+
+<h2>تقدّمك في كل مادة</h2>
+<ul class="sub" id="subs"></ul>
+
+<h2>شاراتك</h2>
+<div class="badges" id="badges"></div>
+
+<h2>كمّل من حيث ما وقفت</h2>
+<ul class="list" id="recent"></ul>
+
+<div class="actions">
+  <a class="btn" href="/">كل المواد</a>
+</div>
+<a class="back" href="/about/">عن الموقع</a>
+</main>
+</div>
+<script src="/data/chapters.js"></script>
+<script>
+(function () {
+  var pos = {}, dur = {}, notes = {};
+  function readMap(k) {
+    try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+  }
+  try {
+    var keys = ['ls-pos'];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k);
+    }
+    keys.forEach(function (kk) {
+      var m = readMap(kk);
+      for (var key in m) {
+        if (!Object.prototype.hasOwnProperty.call(m, key)) continue;
+        var r = m[key];
+        if (!r || !r.t) continue;
+        if (!pos[key] || r.t > pos[key].t) pos[key] = r;
+      }
+    });
+  } catch (e) {}
+  dur = readMap('ls-dur');
+  notes = readMap('ls-notes');
+
+  function pctOf(key) {
+    var r = pos[key];
+    if (!r) return 0;
+    if (typeof r.pct === 'number') return Math.max(0, Math.min(100, Math.round(r.pct)));
+    var d = Number(dur[key]) || 0;
+    return d ? Math.max(0, Math.min(100, Math.round((r.p / d) * 100))) : 0;
+  }
+  function isDone(key) {
+    var r = pos[key];
+    if (!r) return false;
+    if (typeof r.pct === 'number') return r.pct >= 88;
+    var d = Number(dur[key]) || 0;
+    return d ? r.p >= d - 25 : r.p >= 420;
+  }
+  function notesCount(key) {
+    var n = notes[key];
+    if (!n) return 0;
+    if (Array.isArray(n)) return n.length;
+    if (typeof n === 'object') return Object.keys(n).length;
+    return 1;
+  }
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var S = (typeof subjects !== 'undefined' && subjects) ? subjects : [];
+  var all = [];
+  S.forEach(function (s) {
+    (s.chapters || []).forEach(function (c) {
+      all.push({ key: s.slug + '/' + c.slug, sub: s, ch: c });
+    });
+  });
+
+  var doneCount = 0, startedCount = 0, secWatched = 0, noteCount = 0;
+  all.forEach(function (it) {
+    var r = pos[it.key];
+    if (r) { startedCount += 1; secWatched += Number(r.p) || 0; }
+    if (isDone(it.key)) doneCount += 1;
+    noteCount += notesCount(it.key);
+  });
+  var points = doneCount * 10 + noteCount * 2;
+
+  document.getElementById('t-done').textContent = doneCount;
+  document.getElementById('t-started').textContent = startedCount;
+  document.getElementById('t-min').textContent = Math.round(secWatched / 60);
+  document.getElementById('t-notes').textContent = noteCount;
+  document.getElementById('t-points').textContent = points;
+
+  var subs = document.getElementById('subs');
+  S.forEach(function (s) {
+    var chs = s.chapters || [];
+    var done = 0, sum = 0;
+    chs.forEach(function (c) {
+      var key = s.slug + '/' + c.slug;
+      if (isDone(key)) done += 1;
+      sum += pctOf(key);
+    });
+    var pct = chs.length ? Math.round(sum / chs.length) : 0;
+    var li = document.createElement('li');
+    li.innerHTML = '<div class="sub-h"><a href="/subject/' + s.slug + '/">' + s.name + '</a>'
+      + '<em>' + done + ' من ' + chs.length + ' · ' + pct + '%</em></div>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+    subs.appendChild(li);
+  });
+
+  var BADGES = [
+    { id: 'first', ic: '★', t: 'أول فصل', on: doneCount >= 1 },
+    { id: 'five', ic: '✦', t: '٥ فصول', on: doneCount >= 5 },
+    { id: 'ten', ic: '✧', t: '١٠ فصول', on: doneCount >= 10 },
+    { id: 'notes', ic: '✎', t: '٥ ملاحظات', on: noteCount >= 5 },
+    { id: 'hour', ic: '◷', t: 'ساعة مشاهدة', on: secWatched >= 3600 },
+    { id: 'half', ic: '◆', t: 'نص الطريق', on: doneCount >= Math.ceil(all.length / 2) }
+  ];
+  var bx = document.getElementById('badges');
+  BADGES.forEach(function (b) {
+    var d = document.createElement('div');
+    d.className = 'badge ' + (b.on ? 'is-on' : 'is-off');
+    d.innerHTML = '<i>' + b.ic + '</i><span>' + b.t + '</span>';
+    d.setAttribute('title', b.on ? 'خدتها' : 'لسه');
+    bx.appendChild(d);
+  });
+
+  var recent = all.filter(function (it) { return pos[it.key] && !isDone(it.key); })
+    .sort(function (a, b) { return (pos[b.key].t || 0) - (pos[a.key].t || 0); })
+    .slice(0, 3);
+  var rx = document.getElementById('recent');
+  if (!recent.length) {
+    rx.innerHTML = '<li><span>' + (startedCount ? 'مفيش فصل ناقص — خلّصت كل اللي بدأته.' : 'لسه ما بدأتش أي فصل.') + '</span><a href="/">اختار مادة</a></li>';
+  } else {
+    recent.forEach(function (it) {
+      var p = Math.round(Number(pos[it.key].p) || 0);
+      var li = document.createElement('li');
+      li.innerHTML = '<a href="/chapter/' + it.key + '/?t=' + p + '">' + it.ch.title + '</a>'
+        + '<span>' + it.sub.name + ' · وقفت عند ' + fmt(p) + ' · ' + pctOf(it.key) + '%</span>';
+      rx.appendChild(li);
+    });
+  }
+})();
+</script>
+</body>
+</html>
