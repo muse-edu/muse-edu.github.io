@@ -177,14 +177,16 @@
     chart: '<path d="M4 20h16"/><rect x="5.8" y="11" width="3.1" height="6" rx="1.1"/><rect x="10.5" y="6.6" width="3.1" height="10.4" rx="1.1"/><rect x="15.2" y="13" width="3.1" height="4" rx="1.1"/>',
     sliders: '<path d="M4 7.2h8.4M17.2 7.2H20M4 16.8h2.8M11.6 16.8H20"/><circle cx="14.8" cy="7.2" r="2.4"/><circle cx="9.2" cy="16.8" r="2.4"/>',
     info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v.1"/>',
-    mail: '<rect x="3" y="5.6" width="18" height="12.8" rx="2.8"/><path d="m4.2 7.4 7.8 5.6 7.8-5.6"/>'
+    mail: '<rect x="3" y="5.6" width="18" height="12.8" rx="2.8"/><path d="m4.2 7.4 7.8 5.6 7.8-5.6"/>',
+    duel: '<path d="M4.6 4.6 14.4 14.4M19.4 4.6 9.6 14.4"/><path d="M12.6 15.6 15.6 12.6 20 17l-3 3z"/><path d="M11.4 15.6 8.4 12.6 4 17l3 3z"/>'
   };
 
   var SECTIONS = [
     { t: 'المذاكرة', items: [
       { href: '/', label: 'كل المواد', icon: 'home' },
       { href: '/me/', label: 'ملفي', icon: 'me' },
-      { href: '/review/', label: 'المراجعة', icon: 'review' }
+      { href: '/review/', label: 'المراجعة', icon: 'review' },
+      { href: '/duel/', label: 'تحدي', icon: 'duel' }
     ] },
     { t: 'التقدّم', items: [
       { href: '/leaderboard/', label: 'لوحة الشرف', icon: 'trophy' },
@@ -290,6 +292,16 @@
         'html[data-theme="light"] .muse-nav a[aria-current="page"] .md-ic{color:#8a6320}',
         'html[data-theme="light"] .muse-recent a{color:#5f5140}',
         'html[data-theme="light"] .muse-drawer-foot{color:#8c7c66;border-top-color:rgba(150,116,60,.16)}',
+        '.sh-duel{display:block;position:relative;margin:14px 0 18px;padding:18px 18px 16px;border-radius:20px;overflow:hidden;text-decoration:none;color:#f6ecdb;border:1px solid rgba(217,178,100,.42);background:radial-gradient(420px 200px at 85% -30%,rgba(217,178,100,.34),transparent 62%),linear-gradient(160deg,#241a10,#14100e 72%);box-shadow:0 16px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(247,230,180,.14)}',
+        '.sh-duel:before{content:"";position:absolute;inset:0;background:radial-gradient(220px 140px at 12% 120%,rgba(143,209,158,.18),transparent 70%);pointer-events:none}',
+        '.sh-duel-t{position:relative;display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#f7e6b4;margin:0 0 4px}',
+        '.sh-duel-t svg{width:22px;height:22px;flex:none;stroke:#f7e6b4}',
+        '.sh-duel-p{position:relative;margin:0 0 12px;font-size:13.5px;line-height:1.75;color:#c8b9a3}',
+        '.sh-duel-b{position:relative;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;font-size:14.5px;font-weight:700;color:#2a1d08;background:linear-gradient(160deg,#f7e6b4,#d9b264)}',
+        '.sh-duel-n{position:relative;display:inline-block;margin-inline-start:10px;font-size:12px;color:#9fd66b}',
+        'html[data-theme="light"] .sh-duel{color:#2c2419;border-color:rgba(150,116,60,.34);background:radial-gradient(420px 200px at 85% -30%,rgba(217,178,100,.34),transparent 62%),linear-gradient(160deg,#fffaf0,#f6ecd8 72%);box-shadow:0 14px 34px rgba(90,70,40,.16)}',
+        'html[data-theme="light"] .sh-duel-t{color:#6b4a12}',
+        'html[data-theme="light"] .sh-duel-p{color:#6f6250}',
         'html[data-theme="light"] .muse-x{background:rgba(150,116,60,.06);color:#8a6320}',
         '@media (max-width:760px){.muse-fab{width:46px;height:46px;inset-inline-end:13px;bottom:15px}}'
       ].join('\n');
@@ -448,12 +460,28 @@
     }
   }
 
+  /* كارت «تحدي» على الرئيسية */
+  function addDuelCard() {
+    if (!/^\/(index\.html)?$/.test(location.pathname)) return;
+    if (document.querySelector('.sh-duel')) return;
+    var hero = document.querySelector('.ls-page .nb-hero') || document.querySelector('.ls-page .nb-now');
+    if (!hero || !hero.parentNode) return;
+    var a = document.createElement('a');
+    a.className = 'sh-duel';
+    a.href = '/duel/';
+    a.innerHTML = '<div class="sh-duel-t">' + mdSvg('duel') + 'تحدي</div>'
+      + '<p class="sh-duel-p">اعمل غرفة على أي مادة، ابعت الكود لزمايلك، والكل يجاوب نفس السؤال في نفس اللحظة. الأول تطلعله شهادة.</p>'
+      + '<span class="sh-duel-b">ابدأ تحدي</span><span class="sh-duel-n">لحد ١٠٠ لاعب</span>';
+    hero.parentNode.insertBefore(a, hero.nextSibling);
+  }
+
   function scan() {
     injectCSS();
     loadLb();
     addToHeader();
     addToPlayer();
     addMenu();
+    addDuelCard();
   }
 
   document.addEventListener('click', function (e) {
