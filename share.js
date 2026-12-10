@@ -416,6 +416,18 @@
       if (hm < r.time) return;
       localStorage.setItem('muse-remind-last', stamp);
       setTimeout(showReminder, 1200);
+      if (s.notify === true) {
+        try {
+          if (window.Notification && window.Notification.permission === 'granted') {
+            var n = new window.Notification('وقت المراجعة', {
+              body: '٥ دقايق على بطاقات المراجعة وهتفضل فاكر.',
+              icon: '/favicon.ico',
+              tag: 'muse-remind'
+            });
+            n.onclick = function () { try { window.focus(); n.close(); } catch (e) {} };
+          }
+        } catch (e) {}
+      }
     } catch (e) {}
   }
 
