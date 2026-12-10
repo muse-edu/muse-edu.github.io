@@ -50,6 +50,21 @@ h1{margin:0 0 4px;font-size:24px}
 .btn-ghost{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--gold)}
 .note{font-size:12px;color:var(--mute);margin-top:14px;text-align:center}
 .empty{padding:20px;border:1px dashed var(--line);border-radius:13px;text-align:center;font-size:14px}
+
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 14px}
+.mode button{padding:10px 18px;border:0;background:transparent;color:var(--gold);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:44px}
+.mode button.on{background:rgba(240,193,105,.16);color:#fff3d6}
+.fc{perspective:1200px;margin:0 0 10px;cursor:pointer;outline:none}
+.fc-in{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.fc.is-flipped .fc-in{transform:rotateY(180deg)}
+.fc-front,.fc-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:18px;min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16.5px;line-height:1.95}
+.fc-front{background:linear-gradient(180deg,rgba(217,178,100,.11),rgba(217,178,100,.03));border:1px solid var(--line);color:var(--ink)}
+.fc-back{position:absolute;inset:0;transform:rotateY(180deg);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(240,193,105,.4);color:#fff3d6;align-items:flex-start;text-align:start;font-size:14.5px;overflow:auto}
+.fc-hint{font-size:11.5px;color:var(--mute);text-align:center;margin:0 0 10px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
+.grade button{padding:13px 10px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);min-height:48px}
+.grade .ok{border-color:rgba(127,214,164,.6);background:rgba(127,214,164,.13);color:#e8fff1}
+.grade .no{border-color:rgba(232,132,111,.6);background:rgba(232,132,111,.12);color:#ffeae4}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/muse-ui.css">
@@ -61,6 +76,7 @@ h1{margin:0 0 4px;font-size:24px}
 <main class="card">
 <h1>مراجعة سريعة</h1>
 <p class="fact">٥ دقايق في اليوم · البطاقة اللي تغلط فيها ترجع تاني</p>
+<div class="mode"><button type="button" data-mode="review" class="on">بطاقات</button><button type="button" data-mode="quiz">اختبرني</button></div>
 <div class="meta"><span id="m-count">—</span><span id="m-time">٥:٠٠</span></div>
 <div class="tbar"><i id="m-bar" style="width:100%"></i></div>
 <div id="stage"><div class="empty">بيحمّل البطاقات…</div></div>
@@ -73,7 +89,10 @@ h1{margin:0 0 4px;font-size:24px}
 </div>
 <script>
 (function () {
+  var WORKER = 'https://muse-assistant.muse-edu.workers.dev/';
+  var LOG = WORKER + 'stats/log';
   var KEY = 'muse-review';
+  var CACHE = 'muse-rcards';
   var SESSION_MS = 5 * 60 * 1000;
   var BOX_DAYS = [0, 1, 3, 7, 16, 35];
   var stage = document.getElementById('stage');
@@ -81,24 +100,56 @@ h1{margin:0 0 4px;font-size:24px}
   var mTime = document.getElementById('m-time');
   var mBar = document.getElementById('m-bar');
   var mNote = document.getElementById('m-note');
+  var modeBtns = document.querySelectorAll('.mode button');
+
+  var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function ar(n) { return String(n).split('').map(function (c) { return ARD[+c] || c; }).join(''); }
+  function did() { try { return (typeof window.getDid === 'function') ? window.getDid() : (localStorage.getItem('muse_did') || ''); } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   function read() {
     try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.cards) return v; } catch (e) {}
     return { v: 1, cards: {} };
   }
   function write(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function readCache() {
+    try { var v = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (v && v.decks) return v; } catch (e) {}
+    return { day: '', decks: {} };
+  }
+  function writeCache(v) { try { localStorage.setItem(CACHE, JSON.stringify(v)); } catch (e) {} }
   function mmss(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
     return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
   }
+  function cleanVtt(txt) {
+    return String(txt || '').replace(/\r/g, '').split(/\n{2,}/).map(function (b) {
+      var ls = b.split('\n').filter(function (l) { return l.indexOf('-->') < 0 && !/^\d\d:\d\d/.test(l) && l.indexOf('WEBVTT') < 0; });
+      return ls.join(' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }).filter(Boolean).join(' ');
+  }
+
+  /* الفصول اللي الطالب فاتحها، الأحدث الأول */
+  function chapters() {
+    var pos = {};
+    function rd(k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+    try {
+      var keys = ['ls-pos'];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k); }
+      keys.forEach(function (kk) {
+        var m = rd(kk);
+        for (var key in m) { if (!Object.prototype.hasOwnProperty.call(m, key)) continue; var r = m[key]; if (!r || !r.t) continue; if (!pos[key] || r.t > pos[key].t) pos[key] = r; }
+      });
+    } catch (e) {}
+    return Object.keys(pos).sort(function (a, b) { return (pos[b].t || 0) - (pos[a].t || 0); });
+  }
 
   var st = read();
   var queue = [];
-  var idx = 0;
-  var right = 0, wrong = 0;
-  var ended = false;
+  var idx = 0, right = 0, wrong = 0, ended = false, revealed = false;
+  var mode = 'review';
   var startedAt = Date.now();
   var timer = null;
+  var deckKey = '';
 
   function tick() {
     var left = SESSION_MS - (Date.now() - startedAt);
@@ -107,15 +158,29 @@ h1{margin:0 0 4px;font-size:24px}
     mBar.style.width = Math.max(0, (left / SESSION_MS) * 100) + '%';
   }
 
+  function logQuiz(c, ok) {
+    try {
+      var d = did();
+      if (!d) return;
+      var t = document.querySelector('h1');
+      fetch(LOG, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ did: d, type: 'quiz', chapter: c.key || '', title: (c.title || '').slice(0, 70), question: String(c.q || '').slice(0, 240), correct: !!ok })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function cardId(c) { return (c.key || 'x') + '#' + (c.n != null ? 'c' + c.n : String(c.q || '').slice(0, 40)); }
+
   function buildQueue(cards) {
     var now = Date.now();
     var due = [], fresh = [];
     cards.forEach(function (c) {
-      var r = st.cards[c.id];
+      var r = st.cards[cardId(c)];
       if (!r) fresh.push(c);
       else if ((r.due || 0) <= now) due.push(c);
     });
-    due.sort(function (a, b) { return (st.cards[a.id].due || 0) - (st.cards[b.id].due || 0); });
+    due.sort(function (a, b) { return (st.cards[cardId(a)].due || 0) - (st.cards[cardId(b)].due || 0); });
     return due.concat(fresh).slice(0, 20);
   }
 
@@ -123,37 +188,53 @@ h1{margin:0 0 4px;font-size:24px}
     if (ended) return;
     if (idx >= queue.length) { finish(false); return; }
     var c = queue[idx];
-    mCount.textContent = 'بطاقة ' + (idx + 1) + ' من ' + queue.length;
+    revealed = false;
+    mCount.textContent = (mode === 'quiz' ? 'سؤال ' : 'بطاقة ') + ar(idx + 1) + ' من ' + ar(queue.length);
     stage.innerHTML = '';
-    var q = document.createElement('p');
-    q.className = 'q';
-    q.innerHTML = c.q.replace('▭▭▭', '<b>▭▭▭</b>');
-    stage.appendChild(q);
+    var fc = document.createElement('div');
+    fc.className = 'fc';
+    fc.setAttribute('role', 'button');
+    fc.setAttribute('tabindex', '0');
+    fc.innerHTML = '<div class="fc-in">' +
+      '<div class="fc-front"><span>' + esc(c.q) + '</span></div>' +
+      '<div class="fc-back"><span>' + esc(c.a) + '</span></div></div>';
+    stage.appendChild(fc);
+    var hint = document.createElement('p');
+    hint.className = 'fc-hint';
+    hint.textContent = 'دوس على البطاقة تشوف الإجابة';
+    stage.appendChild(hint);
     var src = document.createElement('p');
     src.className = 'src';
-    src.textContent = c.title + ' · ' + c.sub;
+    src.textContent = c.title || '';
     stage.appendChild(src);
-    var box = document.createElement('div');
-    box.className = 'opts';
-    c.options.forEach(function (o) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt';
-      b.textContent = o;
-      b.addEventListener('click', function () { answer(c, b, o, box); });
-      box.appendChild(b);
-    });
-    stage.appendChild(box);
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      fc.classList.add('is-flipped');
+      hint.textContent = mode === 'quiz' ? 'إجابة صح ولا غلط؟' : 'قيس نفسك';
+      grade.style.display = 'grid';
+    }
+    fc.addEventListener('click', reveal);
+    fc.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(); } });
+
+    var grade = document.createElement('div');
+    grade.className = 'grade';
+    grade.style.display = 'none';
+    var okB = document.createElement('button');
+    okB.type = 'button'; okB.className = 'ok'; okB.textContent = 'عرفتها';
+    var noB = document.createElement('button');
+    noB.type = 'button'; noB.className = 'no'; noB.textContent = 'مش عارفها';
+    okB.addEventListener('click', function (e) { e.stopPropagation(); answer(c, true); });
+    noB.addEventListener('click', function (e) { e.stopPropagation(); answer(c, false); });
+    grade.appendChild(noB); grade.appendChild(okB);
+    stage.appendChild(grade);
   }
 
-  function answer(c, btn, choice, box) {
-    var ok = choice === c.a;
-    var rec = st.cards[c.id] || { b: 0, r: 0, w: 0, due: 0 };
-    Array.prototype.forEach.call(box.children, function (b) {
-      b.disabled = true;
-      if (b.textContent === c.a) b.classList.add('is-ok');
-    });
-    if (!ok) btn.classList.add('is-bad');
+  function answer(c, ok) {
+    if (ended) return;
+    var id = cardId(c);
+    var rec = st.cards[id] || { b: 0, r: 0, w: 0, due: 0 };
     if (ok) {
       right += 1;
       rec.r = (rec.r || 0) + 1;
@@ -164,14 +245,14 @@ h1{margin:0 0 4px;font-size:24px}
       rec.w = (rec.w || 0) + 1;
       rec.b = 0;
       rec.due = Date.now() + 60 * 1000;
-      /* البطاقة اللي غلطت فيها ترجع في آخر الجلسة */
       queue.push(c);
     }
     rec.last = Date.now();
-    st.cards[c.id] = rec;
+    st.cards[id] = rec;
     write(st);
-    mCount.textContent = 'بطاقة ' + (idx + 1) + ' من ' + queue.length;
-    setTimeout(function () { idx += 1; render(); }, ok ? 650 : 1500);
+    if (mode === 'quiz') logQuiz(c, ok);
+    mCount.textContent = (mode === 'quiz' ? 'سؤال ' : 'بطاقة ') + ar(idx + 1) + ' من ' + ar(queue.length);
+    setTimeout(function () { idx += 1; render(); }, ok ? 550 : 1100);
   }
 
   function finish(byTime) {
@@ -186,11 +267,11 @@ h1{margin:0 0 4px;font-size:24px}
     var box = document.createElement('div');
     box.className = 'summary';
     if (!total) {
-      box.innerHTML = '<b>مفيش بطاقات مستحقة</b><span>رجعت تاني بعد شوية هتلاقي بطاقات جديدة. الموقع بيولّدها من نص كل فصل.</span>';
+      box.innerHTML = '<b>مفيش بطاقات مستحقة</b><span>ارجع بعد شوية هتلاقي بطاقات جديدة من الفصول اللي بتذاكرها.</span>';
     } else {
-      box.innerHTML = '<b>' + right + ' من ' + total + '</b>'
+      box.innerHTML = '<b>' + ar(right) + ' من ' + ar(total) + '</b>'
         + '<span>' + (byTime ? 'خلصت الـ٥ دقايق. ' : 'خلصت البطاقات المتاحة. ')
-        + (wrong ? 'البطاقات اللي غلطت فيها رجعت في الطابور وهتظهر تاني.' : 'كل إجاباتك صح — البطاقات هترجع بعد يوم أو أكتر.')
+        + (wrong ? 'البطاقات اللي مش عارفها رجعت في الطابور.' : 'كله صح — البطاقات هترجع بعد يوم أو أكتر.')
         + '</span>';
     }
     stage.appendChild(box);
@@ -203,27 +284,97 @@ h1{margin:0 0 4px;font-size:24px}
     again.addEventListener('click', function () { location.reload(); });
     acts.appendChild(again);
     stage.appendChild(acts);
-    mNote.textContent = 'محفوظ على الجهاز: ' + Object.keys(st.cards).length + ' بطاقة اتذاكرت قبل كده.';
+    mNote.textContent = 'محفوظ على الجهاز: ' + ar(Object.keys(st.cards).length) + ' بطاقة اتذاكرت قبل كده.';
   }
 
-  fetch('/data/review.json', { cache: 'force-cache' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      var cards = (data && data.cards) || [];
-      if (!cards.length) {
-        stage.innerHTML = '<div class="empty">مفيش بطاقات متاحة دلوقتي.</div>';
-        return;
-      }
-      queue = buildQueue(cards);
-      timer = setInterval(tick, 1000);
-      tick();
-      if (!queue.length) { finish(false); return; }
-      render();
-    })
-    .catch(function () {
-      stage.innerHTML = '<div class="empty">مش قادر أجيب البطاقات — جرّب بعد شوية.</div>';
+  function setMode(m) {
+    mode = m;
+    Array.prototype.forEach.call(modeBtns, function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === m); });
+    if (m === 'quiz' && deckKey !== 'quiz') { deckKey = 'quiz'; }
+    if (queue.length) { idx = 0; right = 0; wrong = 0; ended = false; startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 1000); render(); }
+  }
+
+  Array.prototype.forEach.call(modeBtns, function (b) {
+    b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+  });
+
+  /* بطاقات من الـWorker (mode:"review")، ولو النت وقع: بطاقات data/review.json */
+  function localFallback(keys, cb) {
+    fetch('/data/review.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var cards = (d && d.cards) || [];
+        var out = [];
+        cards.forEach(function (c) {
+          if (keys.length && keys.indexOf(c.k) < 0) return;
+          out.push({ q: c.q.replace('▭▭▭', '…'), a: c.a, key: c.k, title: c.title || '' });
+        });
+        if (!out.length) out = cards.slice(0, 10).map(function (c) { return { q: c.q.replace('▭▭▭', '…'), a: c.a, key: c.k, title: c.title || '' }; });
+        cb(out);
+      })
+      .catch(function () { cb([]); });
+  }
+
+  function loadDeck(cb) {
+    var ks = chapters().slice(0, 2);
+    var cache = readCache();
+    var today = new Date().toISOString().slice(0, 10);
+    if (cache.day !== today) cache = { day: today, decks: {} };
+    var keys = ks.length ? ks : ['madkhal/ch1'];
+    var out = [], pending = keys.length;
+    function done() { pending -= 1; if (pending <= 0) { writeCache(cache); cb(out, keys); } }
+    keys.forEach(function (k) {
+      if (cache.decks[k] && cache.decks[k].length) { out = out.concat(cache.decks[k]); done(); return; }
+      fetch('/videos/captions/' + k.replace('/', '-') + '.vtt', { cache: 'force-cache' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          var text = cleanVtt(txt).slice(0, 6000);
+          if (text.length < 400) return null;
+          return fetch(WORKER, {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              messages: [{ role: 'user', content: 'مراجعة' }],
+              uid: did(), did: did(), chapter: text, stream: false, mode: 'review'
+            })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            var cards = (j && j.cards) || [];
+            if (!cards.length) return;
+            cache.decks[k] = cards.map(function (c, i) { return { q: c.q, a: c.a, key: k, title: nameOfKey(k), n: i }; });
+            out = out.concat(cache.decks[k]);
+          });
+        })
+        .catch(function () {})
+        .then(done, done);
     });
+  }
+
+  function nameOfKey(k) {
+    var S = (typeof subjects !== 'undefined' && subjects) ? subjects : [];
+    var out = '';
+    S.forEach(function (s) { (s.chapters || []).forEach(function (c) { if (s.slug + '/' + c.slug === k) out = c.title || c.name || k; }); });
+    return out;
+  }
+
+  loadDeck(function (cards, keys) {
+    if (!cards.length) {
+      localFallback(chapters(), function (fb) {
+        if (!fb.length) { stage.innerHTML = '<div class="empty">مش قادر أجهّز بطاقات دلوقتي — جرّب بعد شوية.</div>'; return; }
+        start(fb);
+      });
+      return;
+    }
+    start(cards);
+  });
+
+  function start(cards) {
+    queue = buildQueue(cards);
+    timer = setInterval(tick, 1000);
+    tick();
+    if (!queue.length) { finish(false); return; }
+    render();
+  }
 })();
+
 </script>
 </body>
 </html>
