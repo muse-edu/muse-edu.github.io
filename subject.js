@@ -87,13 +87,15 @@
     var P = pos(), D = readMap('ls-dur');
     var links = [].slice.call(document.querySelectorAll('a[href*="/chapter/' + sl + '/"]'));
     var seen = {};
-    links.forEach(function (a) {
+    links.forEach(function (a, idx) {
       var m = /\/chapter\/([^\/]+)\/([^\/?#]+)/.exec(a.getAttribute('href') || '');
       if (!m) return;
       var key = m[1] + '/' + m[2];
       if (seen[key]) return;
       seen[key] = 1;
       if (a.querySelector('.spr')) return;
+      var im = a.querySelector('img');
+      if (im && idx > 1 && !im.getAttribute('loading')) { im.setAttribute('loading', 'lazy'); im.decoding = 'async'; }
       var r = P[key] || null, d = Number(D[key]) || 0;
       var pct = r ? (typeof r.pct === 'number' ? r.pct : (d ? Math.min(100, Math.round((r.p / d) * 100)) : 0)) : 0;
       var box = document.createElement('span');
