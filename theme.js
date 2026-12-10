@@ -70,7 +70,19 @@
     return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   }
 
+  /* المعرّف الرسمي للطالب: حساب جوجل أولاً (g + uid)، وإلا كود الجهاز.
+     كل حاجة بتكتب للطالب — الحفظ، لوحة الشرف، الأسماء، الزيارات — بتستخدم نفس القيمة دي. */
+  function canonicalId() {
+    try {
+      var g = (localStorage.getItem('muse-g-uid') || '').trim();
+      if (/^[A-Za-z0-9_-]{6,64}$/.test(g)) return 'g' + g;
+    } catch (e) {}
+    return '';
+  }
+
   function getDid() {
+    var c = canonicalId();
+    if (c) return c;
     var v = '';
     try {
       v = (localStorage.getItem(DID_KEY) || '').trim();
