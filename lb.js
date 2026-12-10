@@ -140,6 +140,7 @@
       if (document.visibilityState === 'hidden') send(true);
     });
     window.addEventListener('pagehide', function () { send(true); });
+    window.addEventListener('muse-name', function () { setTimeout(function () { send(true); }, 400); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
