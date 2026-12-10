@@ -279,6 +279,16 @@
       closePanel();
     });
 
+    function noteFor(k, i) {
+      var seg = segs[i];
+      if (!seg) return false;
+      var list = notesFor(k), end = (i + 1 < segs.length) ? segs[i + 1].s : Infinity;
+      for (var q = 0; q < list.length; q++) {
+        if (list[q].t != null && list[q].t >= seg.s && list[q].t < end) return true;
+      }
+      return false;
+    }
+
     function buildChapters() {
       if (!video.duration) return false;
       var list = cueList();
