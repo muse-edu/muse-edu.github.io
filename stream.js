@@ -128,6 +128,10 @@
       if (u.indexOf(AI_HOST) < 0 || !init || String(init.method || 'GET').toUpperCase() !== 'POST') {
         return orig.apply(window, arguments);
       }
+      /* /tts بيرجع صوت مش نص: ميتلفّش هنا، ومياخدش stream ولا watchdog */
+      if (u.indexOf('/tts') > -1) {
+        return orig.apply(window, arguments);
+      }
       var body = init.body;
       var payload = {};
       try { payload = JSON.parse(body) || {}; } catch (e) { payload = {}; }
