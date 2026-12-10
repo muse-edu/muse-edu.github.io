@@ -92,3 +92,21 @@ html[data-theme="light"] .nb-now-s { color: #5f5140 !important; }
 html[data-theme="light"] .sh-duel-n { color: #2f6b1e !important; }
 html[data-theme="light"] .file-closing-note { color: #6b5a42 !important; }
 
+html[data-theme="light"] body .hero-sub,
+html[data-theme="light"] body .hero-last,
+html[data-theme="light"] body .file-fact,
+html[data-theme="light"] body .ls-meta,
+html[data-theme="light"] body .nb-who,
+html[data-theme="light"] body .nb-now-s,
+html[data-theme="light"] body .sps-s,
+html[data-theme="light"] body .md-sec,
+html[data-theme="light"] body small { color: #5f5140 !important; }
+
+html[data-theme="light"] body .ls-status,
+html[data-theme="light"] body .ch-state { color: #5f5140 !important; }
+
+html[data-theme="light"] body .card b,
+html[data-theme="light"] body .ch-b,
+html[data-theme="light"] body .podium b,
+html[data-theme="light"] body .kpi b { color: #8a6320 !important; }
+
