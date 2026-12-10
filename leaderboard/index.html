@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة الشرف — Muse</title>
+<meta name="description" content="لوحة شرف Muse: أعلى ٢٠ طالب بالنقاط، وأعلى ١٠ في الأسبوع.">
+<link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-400-ar.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-700-ar.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#14100e;--panel:#1b1512;--line:rgba(217,178,100,.2);--gold:#d9b264;--gold2:#f7e6b4;--txt:#efe4d2;--mut:#9b8d7d;
+--silver:#cfd6dd;--silver2:#98a4af;--bronze:#d08a54;--bronze2:#8a5a33}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 560px at 80% -10%,#241a14 0%,var(--bg) 55%) no-repeat var(--bg);color:var(--txt);font-family:Tajawal,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px}
+.brand{font-size:20px;font-weight:700;color:var(--gold2);letter-spacing:.5px}
+.back{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+h1{font-size:24px;margin:6px 0 4px;color:var(--gold2)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 20px}
+.state{border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;color:var(--mut);font-size:14px;line-height:1.8}
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:6px 0 22px}
+.pod{flex:1 1 0;min-width:0;border-radius:16px;padding:14px 8px 12px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.pod.p1{flex:1.18 1 0;padding-top:26px;padding-bottom:18px;background:linear-gradient(180deg,rgba(217,178,100,.22),rgba(27,21,18,.95));border-color:rgba(217,178,100,.6);box-shadow:0 10px 30px rgba(217,178,100,.12)}
+.pod.p2{background:linear-gradient(180deg,rgba(207,214,221,.14),rgba(27,21,18,.95));border-color:rgba(207,214,221,.35)}
+.pod.p3{background:linear-gradient(180deg,rgba(208,138,84,.16),rgba(27,21,18,.95));border-color:rgba(208,138,84,.4)}
+.crown{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:15px;color:var(--gold)}
+.medal{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;font-weight:700;font-size:16px;color:#1a1208}
+.p1 .medal{width:48px;height:48px;font-size:19px;background:linear-gradient(180deg,#f4dda6,#cfa457);box-shadow:0 0 22px rgba(217,178,100,.5)}
+.p2 .medal{background:linear-gradient(180deg,#eef2f5,#a9b4bd)}
+.p3 .medal{background:linear-gradient(180deg,#e7b48c,#b5734a)}
+.pod .nm{font-size:13.5px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pod.p1 .nm{font-size:15.5px;color:var(--gold2)}
+.pod .pt{font-size:12.5px;color:var(--mut);margin-top:3px}
+.pod.p1 .pt{font-size:13.5px;color:var(--gold)}
+.pod .sb{font-size:10.5px;color:var(--mut);opacity:.85;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* weekly bars */
+.sect{font-size:14px;font-weight:700;color:var(--gold2);margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.sect:after{content:'';flex:1;height:1px;background:var(--line)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bar .r{width:18px;text-align:center;font-size:12px;color:var(--mut);flex:none}
+.bar .nm{width:88px;flex:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{flex:1;height:10px;background:rgba(217,178,100,.1);border-radius:999px;overflow:hidden}
+.bar .fl{height:100%;border-radius:999px;background:linear-gradient(90deg,#a9812f,#f4dda6)}
+.bar .v{width:52px;text-align:left;font-size:12px;color:var(--gold);flex:none;direction:ltr}
+/* list */
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin-bottom:8px}
+.row .r{width:22px;flex:none;text-align:center;font-size:13px;color:var(--mut)}
+.row .nm{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sb{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px;flex:none}
+.row .pt{font-size:13px;color:var(--gold);font-weight:700;flex:none}
+.me{outline:1px solid rgba(217,178,100,.55);background:rgba(217,178,100,.07)}
+.foot{color:var(--mut);font-size:12px;line-height:1.9;margin-top:22px;text-align:center}
+@media (max-width:420px){.bar .nm{width:66px}.pod{padding:12px 5px 10px}.pod .nm{font-size:12px}.pod.p1 .nm{font-size:13.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="/">Muse</a><a class="back" href="/me/">ملفي</a></div>
+  <h1>لوحة الشرف</h1>
+  <p class="sub">أعلى ٢٠ بالنقاط، وأعلى ١٠ في الأسبوع ده.</p>
+  <div id="stage"><div class="state">بيحمّل لوحة الشرف…</div></div>
+  <p class="foot">النقاط هي نفس نقاط «ملفي»: ١٠ لكل فصل تخلّصه + ٢ لكل ملاحظة.<br>الاسم بس اللي بيظهر — مفيش أي بيانات تانية.</p>
+</div>
+<script src="/share.js" defer></script>
+<script>
+(function(){
+  var API = 'https://muse-assistant.muse-edu.workers.dev/lb/top';
+  var stage = document.getElementById('stage');
+  var myName = '';
+  try { myName = (localStorage.getItem('muse-name') || '').trim(); } catch (e) {}
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function nm(o){ return o && (o.name || o.player || o.n) ? String(o.name || o.player || o.n) : 'طالب'; }
+  function pt(o){ var v = o && (o.points != null ? o.points : (o.score != null ? o.score : o.p)); return (v == null ? 0 : Number(v)) || 0; }
+  function sb(o){ return o && (o.subject || o.subj) ? String(o.subject || o.subj) : ''; }
+  function fmt(n){ try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+
+  function render(d){
+    var top = Array.isArray(d.top) ? d.top.slice(0, 20) : [];
+    var wk = Array.isArray(d.week_top) ? d.week_top.slice(0, 10) : [];
+    if (!top.length && !wk.length) {
+      stage.innerHTML = '<div class="state">لسه محدش سجّل نقاط. كمّل فصل أو اكتب ملاحظة في «ملفي» وتبقى أول واحد على اللوحة.</div>';
+      return;
+    }
+    var h = '';
+
+    if (top.length) {
+      var p = top.slice(0, 3);
+      var card = function(o, rank, cls){
+        var m = '<div class="medal">' + (rank === 1 ? '١' : rank === 2 ? '٢' : '٣') + '</div>';
+        return '<div class="pod ' + cls + '">' + (rank === 1 ? '<div class="crown">★</div>' : '') + m +
+          '<div class="nm">' + esc(nm(o)) + '</div>' +
+          '<div class="pt">' + fmt(pt(o)) + ' نقطة</div>' +
+          (sb(o) ? '<div class="sb">' + esc(sb(o)) + '</div>' : '') + '</div>';
+      };
+      h += '<div class="podium">';
+      if (p[1]) h += card(p[1], 2, 'p2');   // right
+      if (p[0]) h += card(p[0], 1, 'p1');   // center
+      if (p[2]) h += card(p[2], 3, 'p3');   // left
+      h += '</div>';
+    }
+
+    if (wk.length) {
+      var max = pt(wk[0]) || 1;
+      h += '<div class="sect">الأسبوع ده</div>';
+      wk.forEach(function(o, i){
+        var w = Math.max(6, Math.round(pt(o) / max * 100));
+        h += '<div class="bar"><div class="r">' + (i + 1) + '</div><div class="nm">' + esc(nm(o)) + '</div>' +
+             '<div class="tr"><div class="fl" style="width:' + w + '%"></div></div>' +
+             '<div class="v">' + fmt(pt(o)) + '</div></div>';
+      });
+    }
+
+    if (top.length > 3) {
+      h += '<div class="sect">من الرابع</div>';
+      top.slice(3).forEach(function(o, i){
+        var mine = myName && nm(o).trim() === myName;
+        h += '<div class="row' + (mine ? ' me' : '') + '"><div class="r">' + (i + 4) + '</div>' +
+             '<div class="nm">' + esc(nm(o)) + (mine ? ' (إنت)' : '') + '</div>' +
+             (sb(o) ? '<div class="sb">' + esc(sb(o)) + '</div>' : '') +
+             '<div class="pt">' + fmt(pt(o)) + '</div></div>';
+      });
+    }
+    stage.innerHTML = h;
+  }
+
+  function fail(msg){
+    stage.innerHTML = '<div class="state">' + esc(msg) + '</div>';
+  }
+
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+
+  fetch(API, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){
+      if (r.status === 503) throw new Error('offline');
+      if (!r.ok) throw new Error('bad');
+      return r.json();
+    })
+    .then(function(d){ clearTimeout(timer); if (!d || d.ok === false) throw new Error('bad'); render(d); })
+    .catch(function(){ clearTimeout(timer); fail('لوحة الشرف محتاجة نت.'); });
+})();
+</script>
+</body>
+</html>

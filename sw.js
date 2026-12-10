@@ -4,7 +4,7 @@
    - أي تنقّل (navigate) بيتقدّم من الكاش الأول، ولو مش موجود بيرجع للـshell،
      فالـSPA بيرسم صفحة الفصل من العنوان حتى لو الفصل ما اتزارش قبل كده.
    - الفيديو مش جزء من الشرط: بيتكاش آخر 3 فيديوهات بس، ولو مش موجود بيقول للطالب. */
-var V = 'muse-v11';
+var V = 'muse-v12';
 var SHELL = V + '-shell';
 var PAGES = V + '-pages';
 var MEDIA = V + '-media';
@@ -30,6 +30,7 @@ var SHELL_URLS = [
   '/data/chapters.js',
   '/about/',
   '/me/',
+  '/leaderboard/',
   '/review/',
   '/settings/',
   '/data/review.json',
