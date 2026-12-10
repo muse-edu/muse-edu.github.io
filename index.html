@@ -368,6 +368,7 @@ const AIX = {};
 const AI_STATE = {};
 /* اسم المساعد — غيّر السطر ده بس */
 const AI_NAME = 'فهيم';
+const AI_HINT = 'بيجاوب من شرح الفصل ده';
 
 const AI_GREETING = 'اسألني في الفصل ده بس، وأنا أجاوبك من شرح الفصل. لو السؤال برة الفصل هقولك.';
 const AI_LOADING = 'بجهّز ' + AI_NAME + '…';
@@ -564,12 +565,12 @@ function assistPanel(key) {
     + '<button class="ai-vc" id="aiVoice" type="button" aria-label="الرد بالصوت" aria-pressed="false">'+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18.2 6.6a7.5 7.5 0 0 1 0 10.8"/></svg>'+'</button>'
     + '<button class="ai-clear" id="aiClear" type="button" aria-label="مسح المحادثة">تفريغ</button>'
     + '<button class="ai-x" id="aiClose" type="button" aria-label="إغلاق">×</button></div>'
-    + '<p class="ai-top">بيجاوب من شرح الفصل ده</p>'
+    + '<p class="ai-top">' + AI_HINT + '</p>'
     + '<div class="ai-log" id="aiLog" aria-live="polite"></div>'
     + '<div class="ai-chips" id="aiChips"></div>'
     + '<form class="ai-form" id="aiForm"><input class="ai-in" id="aiInput" type="text" placeholder="اكتب سؤالك في الفصل…" autocomplete="off" enterkeyhint="send" />'
     + '<button class="ai-send" type="submit">إرسال</button></form>'
-    + '<p class="ai-note">بيجاوب من ملخص الفصل بس · بيتحمّل مرة واحدة وبعدها بيشتغل من غير إنترنت</p>'
+    + '<p class="ai-note">' + AI_HINT + ' · بيتحمّل مرة واحدة وبعدها بيشتغل من غير إنترنت</p>'
     + '</div>';
 }
 
@@ -2535,6 +2536,7 @@ if (file) uploadPhoto(file);
 window.addEventListener('popstate', render);
 render();</script>
 <script src="/player.js"></script>
+<script src="/search.js" defer></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
-            </html>
+  </html>
