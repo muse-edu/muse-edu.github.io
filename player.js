@@ -688,7 +688,8 @@
         var text = typeof e === 'string' ? e : ((e && e.text) || '');
         text = String(text).replace(/\s+$/, '');
         if (!text) continue;
-        out.push({ id: id, text: text, t: (e && typeof e.t === 'number') ? e.t : null, at: (e && e.at) || 0 });
+        var isObj = !!e && typeof e === 'object';
+        out.push({ id: id, text: text, t: (isObj && typeof e.t === 'number') ? e.t : null, at: (isObj && typeof e.at === 'number') ? e.at : 0 });
       }
       out.sort(function (a, b) { return a.at - b.at; });
       return out;
@@ -706,7 +707,8 @@
     }
     function whenText(at) {
       if (!at) return '';
-      var d = new Date(at), now = new Date();
+      var d = new Date(Number(at)), now = new Date();
+      if (isNaN(d.getTime())) return '';
       var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
       if (d.toDateString() === now.toDateString()) return hm;
       var y = new Date(now.getTime() - 86400000);
