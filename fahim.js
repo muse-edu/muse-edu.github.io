@@ -240,7 +240,7 @@
     ava.appendChild(av);
     var tt = el('div', 'fa-tt');
     tt.appendChild(el('span', 'fa-t', 'فهيم'));
-    tt.appendChild(el('span', 'fa-s', 'دليل الموقع'));
+    tt.appendChild(el('span', 'fa-s', 'مساعد المذاكرة'));
     var x = el('button', 'fa-x', '×');
     x.type = 'button';
     x.setAttribute('aria-label', 'إغلاق');
