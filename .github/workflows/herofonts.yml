@@ -1,0 +1,57 @@
+name: Hero fonts as files
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/herofonts.yml'
+
+concurrency:
+  group: deploy-herofonts
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract hero fonts
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import io, re, base64, os
+          css = io.open('hero-fonts.css', encoding='utf-8').read()
+          if 'base64' in css:
+              new = css
+              for f in re.findall(r"@font-face\{[^}]*\}", css):
+                  fam = re.search(r"font-family:'([^']+)'", f).group(1)
+                  b64 = re.search(r"base64,([A-Za-z0-9+/=]+)\)", f).group(1)
+                  name = 'hero-ar.woff2' if 'Ar' in fam else 'hero-lat.woff2'
+                  io.open('fonts/' + name, 'wb').write(base64.b64decode(b64))
+                  new = new.replace(f, f.replace('url(data:font/woff2;base64,' + b64 + ')', "url(/fonts/" + name + ") format('woff2')"))
+              assert 'base64' not in new
+              io.open('hero-fonts.css', 'w', encoding='utf-8').write(new)
+          print('css bytes', len(io.open('hero-fonts.css','rb').read()))
+
+          s = io.open('index.html', encoding='utf-8').read()
+          old = "l.id = 'heroFonts'; l.rel = 'stylesheet'; l.href = '/hero-fonts.css';"
+          if "hero-ar.woff2" not in s:
+              assert s.count(old) == 1
+              pre = "['/fonts/hero-ar.woff2','/fonts/hero-lat.woff2'].forEach(function(h){var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='';p.href=h;document.head.appendChild(p)});\n"
+              s = s.replace(old, pre + old, 1)
+              s = s.replace('/* التخزين مش متاح */', '', 8)
+              io.open('index.html', 'w', encoding='utf-8').write(s)
+          print('index bytes', len(s.encode()))
+          assert len(s.encode()) <= 262144
+          PY
+          ls -l fonts/hero-*.woff2
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add fonts/hero-ar.woff2 fonts/hero-lat.woff2 hero-fonts.css index.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "perf: hero fonts as files with preload"; git push; fi
