@@ -57,6 +57,22 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
 .back{display:inline-block;margin-top:22px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:13px;font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(240,193,105,.45);background:rgba(240,193,105,.1);color:var(--gold-lt);font-size:13.5px;font-weight:700}
+
+.hero{position:relative;overflow:hidden;margin:0 0 20px;padding:18px;border-radius:18px;border:1px solid rgba(240,193,105,.34);
+background:radial-gradient(420px 200px at 88% -30%,rgba(240,193,105,.20),rgba(240,193,105,0) 70%),linear-gradient(180deg,rgba(217,178,100,.10),rgba(255,255,255,.02))}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.06),transparent 42%);pointer-events:none}
+.hero-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;
+color:#1b1410;background:linear-gradient(160deg,#f7e6b4,#d9b264 60%,#a97f2e);box-shadow:0 8px 20px rgba(0,0,0,.35);float:inline-start;margin-inline-end:12px}
+.hero-nm{font-size:19px;font-weight:700;color:#fff3d6;line-height:1.5}
+.hero-sub{font-size:11.5px;color:var(--mute);line-height:1.7}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;clear:both}
+.hero-stats div{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 8px;text-align:center;min-width:0}
+.hero-stats b{display:block;font-size:17px;color:var(--gold-lt);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-stats span{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.hero-last{margin:12px 0 0;font-size:11.5px;color:var(--mute)}
+.hero-stats .wide b{white-space:normal;font-size:14px;line-height:1.45}
+@media(max-width:420px){.hero{padding:15px}.hero-nm{font-size:17px}.hero-stats b{font-size:15px}
+.hero-stats{grid-template-columns:1fr 1fr}.hero-stats .wide{grid-column:1 / -1}}
 @media(max-width:420px){.card{padding:20px 15px}h1{font-size:22px}}
 
 .namebox{margin:0 0 14px;padding:14px;border:1px solid rgba(217,178,100,.35);border-radius:14px;background:rgba(217,178,100,.06)}
@@ -86,6 +102,20 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
 </div>
 <div class="quicklinks"><a href="/leaderboard/">لوحة الشرف</a><a href="/settings/">تعديل الاسم</a><a href="/review/">مراجعة سريعة</a></div>
 <p class="fact">كل الأرقام دي من نشاطك على الجهاز ده</p>
+
+<section class="hero" id="hero" aria-label="كارت الطالب">
+  <div class="hero-av" id="hero-av">؟</div>
+  <div class="hero-id">
+    <div class="hero-nm" id="hero-nm">لسه من غير اسم</div>
+    <div class="hero-sub">الفرقة الأولى · كلية التربية النوعية · قسم الموسيقى</div>
+  </div>
+  <div class="hero-stats">
+    <div><b id="hero-pts">٠</b><span>نقطة</span></div>
+    <div><b id="hero-rank">—</b><span>الترتيب</span></div>
+    <div class="wide"><b id="hero-ch">—</b><span>أكتر فصل بتذاكره</span></div>
+  </div>
+  <p class="hero-last" id="hero-last"></p>
+</section>
 
 <div class="tiles">
   <div class="tile"><b id="t-done">0</b><span>فصل خلّصته</span></div>
@@ -259,6 +289,90 @@ h2{margin:26px 0 10px;font-size:16px;color:var(--gold-lt)}
   inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); save(); } });
   paint();
 })();
+</script>
+<script>
+(function () {
+  var hero = document.getElementById('hero');
+  if (!hero) return;
+  var S = (typeof subjects !== 'undefined' && subjects) ? subjects : [];
+  var NAMES = {};
+  S.forEach(function (s) { (s.chapters || []).forEach(function (c) { NAMES[s.slug + '/' + c.slug] = { t: c.title || c.name || c.slug, s: s.name }; }); });
+  function rd(k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function ar(n) { try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  var pos = {};
+  try {
+    var keys = ['ls-pos'];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k); }
+    keys.forEach(function (kk) {
+      var m = rd(kk);
+      for (var key in m) { if (!Object.prototype.hasOwnProperty.call(m, key)) continue; var r = m[key]; if (!r || !r.t) continue; if (!pos[key] || r.t > pos[key].t) pos[key] = r; }
+    });
+  } catch (e) {}
+  var dur = rd('ls-dur'), notes = rd('ls-notes');
+  function isDone(key) {
+    var r = pos[key]; if (!r) return false;
+    if (typeof r.pct === 'number') return r.pct >= 88;
+    var d = Number(dur[key]) || 0;
+    return d ? r.p >= d - 25 : r.p >= 420;
+  }
+  function nCount(key) {
+    var n = notes[key]; if (!n) return 0;
+    if (Array.isArray(n)) return n.length;
+    if (typeof n === 'object') return Object.keys(n).length;
+    return 1;
+  }
+  var done = 0, ntot = 0, last = 0, studied = {}, secs = 0;
+  Object.keys(pos).forEach(function (key) {
+    if (isDone(key)) done += 1;
+    ntot += nCount(key);
+    secs += Number(pos[key].p) || 0;
+    if ((pos[key].t || 0) > last) last = pos[key].t || 0;
+    studied[key] = (studied[key] || 0) + (Number(pos[key].p) || 0) + 1;
+  });
+  var points = done * 10 + ntot * 2;
+
+  var nm = '';
+  try { nm = (localStorage.getItem('muse-name') || '').trim(); } catch (e) {}
+  var top = Object.keys(studied).sort(function (a, b) { return studied[b] - studied[a]; })[0] || '';
+  var topName = top && NAMES[top] ? NAMES[top].t : (top || '');
+
+  document.getElementById('hero-av').textContent = nm ? nm.charAt(0) : '؟';
+  document.getElementById('hero-nm').textContent = nm || 'لسه من غير اسم';
+  document.getElementById('hero-pts').textContent = ar(points);
+  document.getElementById('hero-ch').textContent = topName ? topName.slice(0, 18) : '—';
+
+  var lastEl = document.getElementById('hero-last');
+  if (!last) {
+    lastEl.textContent = 'لسه ما بدأتش — افتح أي فصل والعداد هيبدأ.';
+  } else {
+    var days = Math.floor((Date.now() - last) / 86400000);
+    var when = days <= 0 ? 'النهارده' : days === 1 ? 'إمبارح' : 'من ' + ar(days) + ' يوم';
+    lastEl.textContent = 'آخر نشاط: ' + when + ' · ' + ar(Math.round(secs / 60)) + ' دقيقة استماع';
+  }
+
+  /* الترتيب من لوحة الشرف لو الاسم مسجّل هناك */
+  var rankEl = document.getElementById('hero-rank');
+  if (!nm) { rankEl.textContent = '—'; return; }
+  var API = 'https://muse-assistant.muse-edu.workers.dev/lb/top';
+  fetch(API, { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var list = (d && (d.top || d.week_top)) || [];
+      var i, found = -1;
+      for (i = 0; i < list.length; i++) {
+        var n = list[i] && (list[i].name || list[i].player || list[i].n);
+        if (n && String(n).trim() === nm) { found = i; break; }
+      }
+      if (found < 0) { rankEl.textContent = '—'; return; }
+      var p = list[found].points != null ? list[found].points : (list[found].score != null ? list[found].score : list[found].p);
+      rankEl.textContent = ar(found + 1);
+      if (Number(p) > points) document.getElementById('hero-pts').textContent = ar(Number(p) || 0);
+    })
+    .catch(function () { rankEl.textContent = '—'; });
+})();
+
 </script>
 </body>
 </html>
