@@ -1,5 +1,5 @@
 /* Muse — service worker: offline shell + visited chapters + last videos */
-var V = 'muse-v3';
+var V = 'muse-v4';
 var SHELL = V + '-shell';
 var PAGES = V + '-pages';
 var MEDIA = V + '-media';
@@ -15,6 +15,8 @@ var SHELL_URLS = [
   '/search.js',
   '/stream.js',
   '/voice.js',
+  '/share.js',
+  '/about/',
   '/data/chapters.js'
 ];
 
