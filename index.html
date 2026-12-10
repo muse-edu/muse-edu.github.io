@@ -109,7 +109,6 @@
 .ai-sub{display:none}
 .ai-time{display:none}
 .ai-htxt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;text-align:start}
-/* ===== style variant 1: refined panel ===== */
 html[data-aistyle="1"] .ai-sheet{background:#191411;border:1px solid #322922;border-radius:20px;box-shadow:0 26px 64px rgba(0,0,0,.62)}
 html[data-aistyle="1"] .ai-head{gap:10px;padding:13px 14px;background:linear-gradient(180deg,#211a15,#1b1613);border-bottom:1px solid #2e2620}
 html[data-aistyle="1"] .ai-ava{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,#c8a45c,#8f6f34);color:#1a1209;flex:0 0 auto}
@@ -565,7 +564,6 @@ function assistPanel(key) {
     + '<button class="ai-vc" id="aiVoice" type="button" aria-label="الرد بالصوت" aria-pressed="false">'+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/><path d="M18.2 6.6a7.5 7.5 0 0 1 0 10.8"/></svg>'+'</button>'
     + '<button class="ai-clear" id="aiClear" type="button" aria-label="مسح المحادثة">تفريغ</button>'
     + '<button class="ai-x" id="aiClose" type="button" aria-label="إغلاق">×</button></div>'
-    + '<p class="ai-top">' + AI_HINT + '</p>'
     + '<div class="ai-log" id="aiLog" aria-live="polite"></div>'
     + '<div class="ai-chips" id="aiChips"></div>'
     + '<form class="ai-form" id="aiForm"><input class="ai-in" id="aiInput" type="text" placeholder="اكتب سؤالك في الفصل…" autocomplete="off" enterkeyhint="send" />'
@@ -2074,6 +2072,7 @@ if (value === 'google') value = '';
 try {
 const h = await loadFirebase();
 await h.dbMod.setDoc(h.dbMod.doc(h.db, 'users', currentUser.uid, 'profile', 'state'), { photo: value, updated: Date.now() }, { merge: true });
+window.MUSE_SAVE_VOICE = function (v) { try { if (currentUser) return h.dbMod.setDoc(h.dbMod.doc(h.db, 'users', currentUser.uid, 'profile', 'state'), { voice: v, updated: Date.now() }, { merge: true }); } catch (e) {} };
 profilePhoto = value;
 syncAuthUI();
 render();
@@ -2537,6 +2536,7 @@ window.addEventListener('popstate', render);
 render();</script>
 <script src="/player.js"></script>
 <script src="/search.js" defer></script>
+<script src="/voice.js" defer></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
   </html>
