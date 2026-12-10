@@ -107,19 +107,29 @@
       arr.push({ s: cues[i].startTime, e: cues[i].endTime, t: txt });
     }
     if (arr.length < 4 || !duration) return [];
-    var want = Math.max(2, Math.min(8, Math.round(duration / 75)));
-    var cands = [];
-    for (var j = 1; j < arr.length; j++) cands.push({ i: j, gap: arr[j].s - arr[j - 1].e, at: arr[j].s });
-    cands.sort(function (a, b) { return b.gap - a.gap; });
-    var cuts = [0];
-    for (var c = 0; c < cands.length && cuts.length < want; c++) {
-      var at = cands[c].at;
-      if (at < 25 || at > duration - 20) continue;
-      var ok = true;
+    var want = Math.max(2, Math.min(10, Math.round(duration / 35)));
+    var STRONG = /^(النموذج|أول|المثال|مثال)/;
+    var WEAK = /^(خد بالك|طيب|دلوقتي|نبدأ|الخلاصة|المقدمة|ملاحظة|تاني|تالت|رابع|خامس|سادس|أخير)/;
+    function far(at, cuts) {
+      if (at < 20 || at > duration - 15) return false;
       for (var q = 0; q < cuts.length; q++) {
-        if (Math.abs(at - arr[cuts[q]].s) < 30) ok = false;
+        if (Math.abs(at - arr[cuts[q]].s) < 18) return false;
       }
-      if (ok) cuts.push(cands[c].i);
+      return true;
+    }
+    var cuts = [0];
+    var j;
+    for (j = 1; j < arr.length && cuts.length < want; j++) {
+      if (STRONG.test(arr[j].t) && far(arr[j].s, cuts)) cuts.push(j);
+    }
+    for (j = 1; j < arr.length && cuts.length < want; j++) {
+      if (WEAK.test(arr[j].t) && far(arr[j].s, cuts)) cuts.push(j);
+    }
+    var cands = [];
+    for (j = 1; j < arr.length; j++) cands.push({ i: j, gap: arr[j].s - arr[j - 1].e, at: arr[j].s });
+    cands.sort(function (a, b) { return b.gap - a.gap; });
+    for (var c = 0; c < cands.length && cuts.length < want; c++) {
+      if (far(cands[c].at, cuts)) cuts.push(cands[c].i);
     }
     cuts.sort(function (a, b) { return a - b; });
     var out = [];
