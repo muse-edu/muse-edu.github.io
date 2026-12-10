@@ -88,12 +88,12 @@ h1{font-size:26px;margin:8px 0 4px;color:var(--gold2);letter-spacing:.5px}
 .foot{color:var(--mut);font-size:12px;line-height:1.9;margin-top:26px;text-align:center}
 @keyframes rise{to{opacity:1;transform:translateY(0)}}
 /* ===== light theme: podium stays dark by design, so its text stays light ===== */
-html[data-theme="light"] .pod .nm{color:#f4ece0}
-html[data-theme="light"] .pod.p1 .nm{color:#f7e6b4}
-html[data-theme="light"] .pod .pt{color:#e8c887}
-html[data-theme="light"] .pod.p2 .pt{color:#dfe6ec}
-html[data-theme="light"] .pod.p3 .pt{color:#efc3a1}
-html[data-theme="light"] .pod .sb,html[data-theme="light"] .pod .pt small{color:#b3a48d}
+html[data-theme="light"] .pod .nm{color:#f4ece0 !important}
+html[data-theme="light"] .pod.p1 .nm{color:#f7e6b4 !important}
+html[data-theme="light"] .pod .pt{color:#e8c887 !important}
+html[data-theme="light"] .pod.p2 .pt{color:#dfe6ec !important}
+html[data-theme="light"] .pod.p3 .pt{color:#efc3a1 !important}
+html[data-theme="light"] .pod .sb,html[data-theme="light"] .pod .pt small{color:#b3a48d !important}
 html[data-theme="light"] .crown{filter:drop-shadow(0 4px 8px rgba(120,92,48,.4))}
 html[data-theme="light"] .row{background:linear-gradient(180deg,#fffdf8,#fbf4e6);border-color:rgba(150,116,60,.18);box-shadow:0 2px 8px rgba(120,92,48,.06)}
 html[data-theme="light"] .row:hover{background:#fff8ea;border-color:rgba(150,116,60,.34)}
@@ -118,13 +118,13 @@ html[data-theme="light"] .bar .rk{color:#8a7a63}
  .p1 .av{width:48px;height:48px;font-size:21px;box-shadow:0 0 0 2px #f0d79c,0 0 0 6px rgba(240,215,156,.16),inset 0 2px 6px rgba(0,0,0,.6)}
  .p2 .av{box-shadow:0 0 0 2px #b9c4ce,0 0 0 5px rgba(185,196,206,.12),inset 0 2px 6px rgba(0,0,0,.6)}
  .p3 .av{box-shadow:0 0 0 2px #c98a54,0 0 0 5px rgba(201,138,84,.12),inset 0 2px 6px rgba(0,0,0,.6)}
- .pod .nm{font-size:12px}
+ .pod .nm{font-size:12px;white-space:normal;line-height:1.3;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
  .pod.p1 .nm{font-size:13.5px}
  .pod .pt{font-size:11.5px;margin-top:3px}
  .pod .pt small{display:none}
  .pod .sb{display:none}
  .pod .medal{width:18px;height:18px;font-size:10px;top:8px;inset-inline-start:8px}
- #bars{padding:0 4px}
+ #bars{padding:0 10px}
  .bar{flex-wrap:wrap;gap:6px 8px;margin-bottom:15px}
  .bar .rk{order:1;width:14px;font-size:11px}
  .bar .nm{order:2;width:auto;flex:1 1 auto;min-width:0;font-size:13.5px;text-align:start}
