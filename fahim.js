@@ -229,7 +229,8 @@
   }
 
   function general(q, out) {
-    var payload = { messages: [{ role: 'user', content: q }], uid: '', chapter: '', stream: true, mode: 'general' };
+    var did = (typeof window.getDid === 'function') ? window.getDid() : '';
+    var payload = { messages: [{ role: 'user', content: q }], uid: did, did: did, chapter: '', stream: true, mode: 'general' };
     return fetch(WORKER, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'accept': 'text/event-stream' },
