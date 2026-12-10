@@ -110,7 +110,7 @@ canvas#cv{display:none}
   <!-- 1: اختيار -->
   <section id="s-pick">
     <h1 class="title">أرينا التحدي</h1>
-    <p class="sub">كلكم على نفس السؤال في نفس اللحظة، من نص الكتاب نفسه. الغرفة بتشيل لحد ٥٠.</p>
+    <p class="sub">كلكم على نفس السؤال في نفس اللحظة، من نص الكتاب نفسه. الغرفة بتشيل لحد ١٠٠ لاعب.</p>
     <div class="card">
       <label for="pName">اسمك</label>
       <input id="pName" maxlength="20" autocomplete="off" placeholder="اسمك اللي هيظهر للكل">
@@ -218,8 +218,8 @@ canvas#cv{display:none}
   function setErr(id, msg) { var e = $(id); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
 
   /* ---------- API ---------- */
-  var ERR = { not_found: 'الكود غلط أو الغرفة خلصت.', full: 'الغرفة اتملت (٥٠ لاعب).', started: 'التحدي بدأ خلاص، مينفعش تدخل دلوقتي.',
-              not_owner: 'صاحب الغرفة بس هو اللي يبدأ.', bad_code: 'الكود لازم يكون ٦ حروف.', bad_name: 'اكتب اسمك (لحد ٢٠ حرف).' };
+  var ERR = { not_found: 'الكود غلط أو الغرفة خلصت.', full: 'الغرفة اتملت (١٠٠ لاعب).', started: 'التحدي بدأ خلاص، مينفعش تدخل دلوقتي.',
+              not_owner: 'صاحب الغرفة بس هو اللي يبدأ.', rate_limited: 'استنى دقيقة وجرّب تاني.', not_in_room: 'إنت مش في الغرفة دي.', stale_index: 'السؤال اتغيّر، جاوب على الجديد.', already_answered: 'إنت جاوبت السؤال ده قبل كده.', bad_code: 'الكود لازم يكون ٦ حروف.', bad_name: 'اكتب اسمك (لحد ٢٠ حرف).' };
   function errText(j, status) {
     if (status === 429) return 'استنى دقيقة وجرّب تاني.';
     if (j && j.message) return j.message;
@@ -243,7 +243,7 @@ canvas#cv{display:none}
       S.polling = false;
       if (j.same) { netOk(); return; }
       if (j.ok === false) {
-        if (j.error === 'not_found') { gone('الغرفة خلصت أو اتمسحت.'); return; }
+        if (j.error === 'not_found' || j.error === 'not_in_room') { gone('الغرفة خلصت أو اتمسحت.'); return; }
         netBad(); return;
       }
       netOk(); apply(j);
@@ -251,8 +251,14 @@ canvas#cv{display:none}
   }
   function netOk() { S.fails = 0; $('net').classList.remove('on'); }
   function netBad() { S.fails++; if (S.fails >= 3) $('net').classList.add('on'); }
-  var loop = setInterval(function () { if (!document.hidden) poll(); }, 1000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  /* وتيرة الـpolling: ثانية واحدة أثناء السؤال، ٢ ثانية في اللوبي، وبيقف لما التبويب يتخبى أو اللعبة تخلص */
+  var lastPoll = 0;
+  setInterval(function () {
+    if (document.hidden || !S.code || (S.st && S.st.status === 'done')) return;
+    var gap = (S.st && S.st.status === 'running') ? 900 : 1900;
+    if (Date.now() - lastPoll >= gap) { lastPoll = Date.now(); poll(); }
+  }, 250);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.code && !(S.st && S.st.status === 'done')) { lastPoll = Date.now(); poll(); } });
   function gone(msg) { clear(); S.code = ''; S.version = 0; S.st = null; $('net').classList.remove('on'); show('pick'); setErr('eJoin', msg); }
 
   /* ---------- تطبيق الحالة (تحديث الجزء اللي اتغير بس) ---------- */
@@ -470,7 +476,7 @@ canvas#cv{display:none}
   if (saved && saved.code && saved.name && !inv) {
     S.code = saved.code; S.name = saved.name; S.owner = !!saved.owner; S.chapterTitle = saved.ct || ''; poll();
   }
-  window.__duel = S;
+  window.__duel = S; window.__duelApply = apply;
 })();
 </script>
 </body>
