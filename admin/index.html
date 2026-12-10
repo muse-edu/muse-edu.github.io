@@ -151,7 +151,7 @@
     <input id="aPass" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr">
     <button class="btn" id="bLogin" type="button">دخول</button>
     <div class="err" id="eLogin"></div>
-    <p class="hint">الباسكود بيتكتب هنا كل مرة، ومش بيتحفظ في الموقع.</p>
+    <p class="hint">بتفضل داخل ١٢ ساعة، وبعدها بس بيطلب منك الباسكود تاني. زرار «خروج» بيطلّعك على طول.</p>
   </section>
 
   <section id="setup" class="card hide">
@@ -235,8 +235,35 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function setErr(msg) { var e = $('eLogin'); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
   function setSetupErr(msg) { var e = $('eSetup'); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
-  function token() { try { return sessionStorage.getItem(TKEY) || ''; } catch (e) { return ''; } }
-  function setToken(v) { try { v ? sessionStorage.setItem(TKEY, v) : sessionStorage.removeItem(TKEY); } catch (e) {} }
+  /* التوكن بيفضل محفوظ ١٢ ساعة عشان أحمد مش بيكتب الباسكود كل مرة. خروج بيمسحه. */
+  var TEXP = 'muse-admin-exp';
+  function rawToken() {
+    try {
+      var t = localStorage.getItem(TKEY) || '';
+      if (!t) { t = sessionStorage.getItem(TKEY) || ''; if (t) localStorage.setItem(TKEY, t); }
+      return t;
+    } catch (e) { return ''; }
+  }
+  function token() {
+    var t = rawToken();
+    if (!t) return '';
+    try {
+      var exp = parseInt(localStorage.getItem(TEXP) || '0', 10);
+      if (exp && Date.now() > exp) { setToken(''); return ''; }
+    } catch (e) {}
+    return t;
+  }
+  function setToken(v, expMs) {
+    try {
+      if (v) {
+        localStorage.setItem(TKEY, v);
+        localStorage.setItem(TEXP, String(expMs || (Date.now() + 11 * 3600 * 1000)));
+        sessionStorage.removeItem(TKEY);
+      } else {
+        localStorage.removeItem(TKEY); localStorage.removeItem(TEXP); sessionStorage.removeItem(TKEY);
+      }
+    } catch (e) {}
+  }
   function clock() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م';
     h = h % 12; if (!h) h = 12;
@@ -513,7 +540,7 @@
       if (j && j._s === 409) { setSetupErr('في باسكود متسجّل بالفعل، ادخل بيه.'); showSetup(false); return; }
       if (!j || j.ok !== true) { setSetupErr('مش قادر أحفظ الباسكود دلوقتي، جرّب تاني.'); return; }
       $('sPass').value = ''; $('sPass2').value = '';
-      if (j.token) { setToken(j.token); openTab('overview'); logOwnerVisit(); return; }
+      if (j.token) { setToken(j.token, j.expires_at ? (j.expires_at < 1e12 ? j.expires_at * 1000 : j.expires_at) : 0); openTab('overview'); logOwnerVisit(); return; }
       $('aEmail').value = OWNER_EMAIL; $('aPass').value = a;
       showSetup(false);
       login();
@@ -538,7 +565,7 @@
         setErr(j && j._s === 403 ? 'الإيميل أو الباسكود غلط.' : (j && j.error === 'setup_required' ? 'لسه مفيش باسكود متسجل — اعمله من شاشة الإعداد.' : 'مشكلة في الاتصال، جرّب تاني.'));
         return;
       }
-      setToken(j.token);
+      setToken(j.token, j.expires_at ? (j.expires_at < 1e12 ? j.expires_at * 1000 : j.expires_at) : 0);
       $('aPass').value = '';
       openTab('overview'); logOwnerVisit();
     }).catch(function () {
