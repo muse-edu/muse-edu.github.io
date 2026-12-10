@@ -4,6 +4,17 @@
   if (window.__museShare) return;
   window.__museShare = 1;
 
+  /* عدّاد فتح الفصول — محلي على الجهاز بس، بيقراه /stats/ */
+  try {
+    var _vm = /^\/chapter\/([^\/]+)\/([^\/]+)/.exec(location.pathname);
+    if (_vm) {
+      var _k = _vm[1] + '/' + _vm[2], _map = {};
+      try { _map = JSON.parse(localStorage.getItem('muse-views') || '{}') || {}; } catch (e) { _map = {}; }
+      _map[_k] = (Number(_map[_k]) || 0) + 1;
+      localStorage.setItem('muse-views', JSON.stringify(_map));
+    }
+  } catch (e) {}
+
   var CSS = ''
     + '.sh-btn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 15px;border-radius:999px;border:1px solid rgba(240,193,105,.42);background:rgba(240,193,105,.1);color:#f3dca6;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}'
     + '.sh-btn:hover{background:rgba(240,193,105,.2);border-color:rgba(240,193,105,.7)}'
@@ -136,7 +147,7 @@
     { href: '/me/', label: 'ملفي' },
     { href: '/leaderboard/', label: 'لوحة الشرف' },
     { href: '/about/', label: 'عن الموقع' },
-    { href: '/stats/', label: 'الإحصائيات', soon: true },
+    { href: '/stats/', label: 'الإحصائيات' },
     { href: '/settings/', label: 'الإعدادات' },
     { href: '/about/#contact', label: 'التواصل مع المطور' }
   ];
