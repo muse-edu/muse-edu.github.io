@@ -1,0 +1,123 @@
+name: ship-voice2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-voice2
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch single-voice note
+        run: |
+          cat > /tmp/p2.py <<'PYEOF'
+          # -*- coding: utf-8 -*-
+          import re, glob, io, sys
+
+          HELPER = """function aiVoiceGenderNote(list, v) {
+            if (aiVoiceNoteShown || !v) return;
+            let want = 'female';
+            try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+            const MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|yusuf|\\bmale\\b|راجل|رجل/i;
+            const FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\\bfemale\\b|ست|سيدة/i;
+            const nm = String(v.name || '');
+            const ok = want === 'male' ? MALE.test(nm) : FEMALE.test(nm);
+            if (ok) return;
+            const ar = (list || []).filter(function (x) { return /^ar/i.test(x.lang || ''); });
+            const msg = ar.length <= 1
+              ? 'جهازك فيه صوت عربي واحد بس («' + nm + '»)، فالصوت مش هيتغير بين راجل وست.'
+              : 'جهازك مش فيه صوت ' + (want === 'male' ? 'راجل' : 'ست') + ' عربي، فهيقرأ بصوت «' + nm + '».';
+            aiVoiceNoteShown = true;
+            const log = document.getElementById('aiLog');
+            if (!log) return;
+            const n = document.createElement('p');
+            n.className = 'ai-voice-note';
+            n.textContent = msg;
+            log.appendChild(n);
+            log.scrollTop = log.scrollHeight;
+          }
+          """
+
+          CALL_OLD = """    const v = aiPickVoice(list);
+              if (!v) { aiVoiceFail('novoice'); return; }
+              aiVoiceOk = true;"""
+          CALL_NEW = """    const v = aiPickVoice(list);
+              if (!v) { aiVoiceFail('novoice'); return; }
+              aiVoiceGenderNote(list, v);
+              aiVoiceOk = true;"""
+
+          files = sorted(glob.glob('**/index.html', recursive=True))
+          done = 0
+          for p in files:
+              s = io.open(p, encoding='utf-8').read()
+              if 'aiVoicePitch' not in s:
+                  continue
+              if 'aiVoiceGenderNote' in s:
+                  continue
+              if CALL_OLD not in s:
+                  print('SKIP (no call site)', p)
+                  continue
+              # insert helper right before function aiVoiceReady(
+              anchor = 'function aiVoiceReady(cb) {'
+              if anchor not in s:
+                  print('SKIP (no anchor)', p)
+                  continue
+              s = s.replace(anchor, HELPER + anchor, 1)
+              s = s.replace(CALL_OLD, CALL_NEW, 1)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              done += 1
+          print('patched html', done)
+
+          # listen.js: same note through its toast()
+          lp = 'listen.js'
+          s = io.open(lp, encoding='utf-8').read()
+          if 'lsGenderNote' not in s:
+              helper = """
+            function lsGenderNote(list, v) {
+              if (window.__lsNoteShown || !v) return;
+              var want = 'female';
+              try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+              var MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|yusuf|\\bmale\\b|راجل|رجل/i;
+              var FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\\bfemale\\b|ست|سيدة/i;
+              var nm = String(v.name || '');
+              if (want === 'male' ? MALE.test(nm) : FEMALE.test(nm)) return;
+              var ar = (list || []).filter(function (x) { return /^ar/i.test(x.lang || ''); });
+              window.__lsNoteShown = 1;
+              toast(ar.length <= 1
+                ? 'جهازك فيه صوت عربي واحد بس، فالصوت مش هيتغير بين راجل وست.'
+                : 'جهازك مش فيه صوت ' + (want === 'male' ? 'راجل' : 'ست') + ' عربي، فهيقرأ بصوت تاني.');
+            }
+          """
+              if 'function pickVoice(' in s:
+                  s = s.replace('  function pickVoice(', helper + '  function pickVoice(', 1)
+                  print('helper added to listen.js')
+              else:
+                  print('SKIP listen.js (no pickVoice)')
+              io.open(lp, 'w', encoding='utf-8').write(s)
+          print('done')
+
+          PYEOF
+          python3 /tmp/p2.py
+          sed -i 's/muse-v50/muse-v51/g' sw.js
+          grep -o 'muse-v5[0-9]' sw.js | head -1
+          node -e "const fs=require('fs');const s=fs.readFileSync('chapter/madkhal/ch1/index.html','utf8');const re=/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g;let m,n=0;while((m=re.exec(s))){new Function(m[1]);n++;}console.log('js ok '+n)"
+          node -e "new Function(require('fs').readFileSync('listen.js','utf8'));console.log('listen ok')"
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "voice: say plainly when the device has only one Arabic voice"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
