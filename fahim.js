@@ -44,6 +44,17 @@
     s.textContent = CSS;
     (document.head || document.documentElement).appendChild(s);
   }
+  /* مسافة أمان في صفحات الفصل: بنرفع زرار فهيم فوق شريط التحميل وبنسب مكان تحته
+     عشان مفيش زرار يتغطى على الموبايل. */
+  function chapterSpacing() {
+    if (!document.querySelector('.ls-file')) return;
+    if (document.getElementById('fa-chapter-spacing')) return;
+    var s = document.createElement('style');
+    s.id = 'fa-chapter-spacing';
+    s.textContent = '.ai-fab{bottom:calc(96px + env(safe-area-inset-bottom))!important}'
+      + 'body{padding-bottom:calc(26px + env(safe-area-inset-bottom))}';
+    (document.head || document.documentElement).appendChild(s);
+  }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function norm(s) {
@@ -333,6 +344,7 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value; input.value = ''; ask(v); });
   }
 
+  try { chapterSpacing(); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
