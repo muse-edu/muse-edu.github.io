@@ -11,8 +11,55 @@ const DOT = String.fromCharCode(183);
 const SEP = ' ' + DOT + ' ';
 
 const chaptersSrc = fs.readFileSync(path.join(root, 'data', 'chapters.js'), 'utf8');
-const data = new Function(chaptersSrc + '\nreturn { subjects: subjects };')();
+const data = new Function(chaptersSrc + '\nreturn { subjects: subjects, videos: videos };')();
 const subjects = data.subjects;
+const videos = data.videos || {};
+
+function cleanVtt(raw) {
+  const out = [];
+  const lines = String(raw || '').replace(/\r/g, '').split('\n');
+  let start = null, buf = [], last = '';
+  function flush() {
+    if (start === null) return;
+    const text = buf.join(' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    buf = [];
+    if (!text || text === last) return;
+    last = text;
+    out.push([Math.round(start), text]);
+  }
+  for (const raw2 of lines) {
+    const line = raw2.trim();
+    const m = /^(\d+):(\d+):(\d+)[.,](\d+)\s*-->/.exec(line);
+    if (m) {
+      flush();
+      start = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]);
+      continue;
+    }
+    if (!line || /^WEBVTT/i.test(line) || /^(NOTE|STYLE|REGION|Kind|Language)\b/i.test(line) || /^\d+$/.test(line)) {
+      if (!line) flush();
+      continue;
+    }
+    if (start !== null) buf.push(line);
+  }
+  flush();
+  return out;
+}
+
+const searchIndex = { chapters: [] };
+for (const subject of subjects) {
+  for (const chapter of subject.chapters) {
+    const key = subject.slug + '/' + chapter.slug;
+    const cap = (videos[key] && videos[key].captions) || '';
+    let segs = [];
+    if (cap) {
+      const file = path.join(root, 'videos', 'captions', cap.split('/').pop());
+      if (fs.existsSync(file)) segs = cleanVtt(fs.readFileSync(file, 'utf8'));
+    }
+    searchIndex.chapters.push({ k: key, s: subject.name, t: chapter.title, segs });
+  }
+}
+write('search-index.json', JSON.stringify(searchIndex));
+console.log('search index: ' + searchIndex.chapters.length + ' chapters, ' + searchIndex.chapters.reduce(function (n, c) { return n + c.segs.length; }, 0) + ' segments');
 const tpl = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const descMatch = tpl.match(/<meta name="description" content="([^"]*)"/);
 const HOME_DESC = descMatch ? descMatch[1] : 'Muse';
