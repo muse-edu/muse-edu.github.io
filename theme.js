@@ -50,6 +50,41 @@
     return s;
   }
 
+  /* ---------- معرّف الجهاز (did) — مصدر واحد لكل الموقع ---------- */
+  var DID_KEY = 'muse_did';
+  var OLD_DID_KEY = 'muse-lb-id';
+
+  function newUuid() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    } catch (e) {}
+    var b = new Uint8Array(16);
+    try { (window.crypto || window.msCrypto).getRandomValues(b); }
+    catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+    b[6] = (b[6] & 15) | 64;
+    b[8] = (b[8] & 63) | 128;
+    var h = '';
+    for (var j = 0; j < 16; j++) h += ('0' + b[j].toString(16)).slice(-2);
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+
+  function getDid() {
+    var v = '';
+    try {
+      v = (localStorage.getItem(DID_KEY) || '').trim();
+      if (v && /^[A-Za-z0-9_-]{6,64}$/.test(v)) return v;
+      /* ترحيل: أي طالب عنده معرّف قديم في muse-lb-id بنحافظ عليه عشان نقاطه متضيعش */
+      var old = (localStorage.getItem(OLD_DID_KEY) || '').trim();
+      v = /^[A-Za-z0-9_-]{6,64}$/.test(old) ? old : newUuid();
+      localStorage.setItem(DID_KEY, v);
+      if (!(localStorage.getItem(OLD_DID_KEY) || '').trim()) localStorage.setItem(OLD_DID_KEY, v);
+      return v;
+    } catch (e) { return v || ''; }
+  }
+
+  window.getDid = getDid;
+  window.MuseDid = { get: getDid, key: DID_KEY, fresh: newUuid };
+
   window.MuseSet = { get: read, set: write, apply: apply, key: KEY, defaults: DEFAULTS };
 
   apply();
