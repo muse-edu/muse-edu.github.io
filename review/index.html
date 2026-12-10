@@ -150,6 +150,11 @@ h1{margin:0 0 4px;font-size:24px}
   var startedAt = Date.now();
   var timer = null;
   var deckKey = '';
+  var QS = new URLSearchParams(location.search);
+  var FIXK = (QS.get('k') || '').trim();
+  var QBACK = (QS.get('back') || '').trim();
+  var QNEXT = (QS.get('next') || '').trim();
+  var QSTART = QS.get('mode') === 'quiz';
 
   function tick() {
     var left = SESSION_MS - (Date.now() - startedAt);
@@ -292,6 +297,18 @@ h1{margin:0 0 4px;font-size:24px}
     again.textContent = 'جلسة تانية';
     again.addEventListener('click', function () { location.reload(); });
     acts.appendChild(again);
+    if (QBACK) {
+      var b1 = document.createElement('a');
+      b1.className = 'btn'; b1.href = QBACK; b1.textContent = 'ارجع للفصل';
+      b1.style.textDecoration = 'none'; b1.style.display = 'inline-flex'; b1.style.alignItems = 'center';
+      acts.appendChild(b1);
+    }
+    if (QNEXT) {
+      var b2 = document.createElement('a');
+      b2.className = 'btn ghost'; b2.href = QNEXT; b2.textContent = 'الفصل اللي بعده';
+      b2.style.textDecoration = 'none'; b2.style.display = 'inline-flex'; b2.style.alignItems = 'center';
+      acts.appendChild(b2);
+    }
     stage.appendChild(acts);
     mNote.textContent = 'محفوظ على الجهاز: ' + ar(Object.keys(st.cards).length) + ' بطاقة اتذاكرت قبل كده.';
   }
@@ -325,7 +342,7 @@ h1{margin:0 0 4px;font-size:24px}
   }
 
   function loadDeck(cb) {
-    var ks = chapters().slice(0, 2);
+    var ks = FIXK ? [FIXK] : chapters().slice(0, 2);
     var cache = readCache();
     var today = new Date().toISOString().slice(0, 10);
     if (cache.day !== today) cache = { day: today, decks: {} };
@@ -364,9 +381,15 @@ h1{margin:0 0 4px;font-size:24px}
     return out;
   }
 
+  if (FIXK) {
+    /* اختبار فصل: بنك الأسئلة المحلي مضمون إنه فيه أسئلة الفصل، من غير أي توليد */
+    localFallback([FIXK], function (fb) { start(fb); });
+    return;
+  }
+
   loadDeck(function (cards, keys) {
     if (!cards.length) {
-      localFallback(chapters(), function (fb) {
+      localFallback(FIXK ? [FIXK] : chapters(), function (fb) {
         if (!fb.length) { stage.innerHTML = '<div class="empty">مش قادر أجهّز بطاقات دلوقتي — جرّب بعد شوية.</div>'; return; }
         start(fb);
       });
@@ -376,10 +399,29 @@ h1{margin:0 0 4px;font-size:24px}
   });
 
   function start(cards) {
-    queue = buildQueue(cards);
+    if (FIXK) {
+      /* اختبار فصل: كل أسئلة الفصل بترجع في كل مرة، مش بس المستحق منها */
+      cards = cards.filter(function (c) { return (c.key || '') === FIXK; });
+      for (var i = cards.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp;
+      }
+      queue = cards.slice(0, 10);
+    } else {
+      queue = buildQueue(cards);
+    }
     timer = setInterval(tick, 1000);
     tick();
-    if (!queue.length) { finish(false); return; }
+    if (!queue.length) {
+      stage.innerHTML = '<div class="empty">مفيش أسئلة متاحة للفصل ده دلوقتي — جرّب تفتح الفصل تاني أو ارجع بعد شوية.</div>';
+      ended = true;
+      return;
+    }
+    if (QSTART) {
+      mode = 'quiz';
+      Array.prototype.forEach.call(modeBtns, function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === 'quiz'); });
+      deckKey = 'quiz';
+    }
     render();
   }
 })();
