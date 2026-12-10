@@ -1,0 +1,117 @@
+name: ship-voice
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-voice
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch voice
+        run: |
+          cat > /tmp/patch_voice.py <<'PYEOF'
+          # -*- coding: utf-8 -*-
+          import re, glob, sys, io
+
+          NEW_PICK = '''function aiPickVoice(list) {
+            const ar = (list || []).filter(function (v) { return /^ar/i.test(v.lang || ''); });
+            if (!ar.length) return null;
+            let want = 'female';
+            try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+            const MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|yusuf|\\bmale\\b|راجل|رجل/i;
+            const FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\\bfemale\\b|ست|سيدة/i;
+            const byGender = ar.filter(function (v) { return (want === 'male' ? MALE : FEMALE).test(String(v.name || '')); });
+            if (byGender.length) return byGender[0];
+            return ar.filter(function (v) { return /^ar[-_]EG/i.test(v.lang); })[0]
+              || ar.filter(function (v) { return /^ar[-_]SA/i.test(v.lang); })[0]
+              || ar[0];
+          }
+          function aiVoicePitch() {
+            try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; }
+          }'''
+
+          def patch_html(p):
+              s = io.open(p, encoding='utf-8').read()
+              orig = s
+              n = 0
+              if 'aiTtsCache.get(clean)' in s:
+                  s = s.replace('aiTtsCache.get(clean)', "aiTtsCache.get(aiVoice() + '|' + clean)"); n += 1
+              if 'aiTtsCache.set(clean, url)' in s:
+                  s = s.replace('aiTtsCache.set(clean, url)', "aiTtsCache.set(aiVoice() + '|' + clean, url)"); n += 1
+              # replace aiPickVoice block
+              m = re.search(r'function aiPickVoice\(list\) \{.*?\n\}\n', s, re.S)
+              if m:
+                  s = s[:m.start()] + NEW_PICK + '\n' + s[m.end():]; n += 1
+              if 'u.pitch = 1;' in s:
+                  s = s.replace('u.pitch = 1;', 'u.pitch = aiVoicePitch();'); n += 1
+              if n and s != orig:
+                  io.open(p, 'w', encoding='utf-8').write(s)
+              return n
+
+          files = [f for f in glob.glob('**/*.html', recursive=True)]
+          done = 0
+          for f in files:
+              try:
+                  if patch_html(f): done += 1
+              except Exception as e:
+                  print('ERR', f, e)
+          print('html patched:', done)
+
+          # listen.js: gender aware device voice + pitch
+          p = 'listen.js'
+          s = io.open(p, encoding='utf-8').read()
+          if 'function pickVoice' in s and 'muse-voice' not in s:
+              m = re.search(r'function pickVoice\([^)]*\) \{.*?\n  \}\n', s, re.S)
+              if m:
+                  new = '''function pickVoice() {
+              var list = [];
+              try { list = synth.getVoices() || []; } catch (e) { list = []; }
+              var ar = list.filter(function (v) { return /^ar/i.test(v.lang || ''); });
+              if (!ar.length) return null;
+              var want = 'female';
+              try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+              var MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|\\bmale\\b/i;
+              var FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\\bfemale\\b/i;
+              var byG = ar.filter(function (v) { return (want === 'male' ? MALE : FEMALE).test(String(v.name || '')); });
+              if (byG.length) return byG[0];
+              return ar.filter(function (v) { return /^ar[-_]EG/i.test(v.lang); })[0]
+                || ar.filter(function (v) { return /^ar[-_]SA/i.test(v.lang); })[0]
+                || ar[0];
+            }
+          '''
+                  s = s[:m.start()] + new + s[m.end():]
+                  print('listen pickVoice replaced')
+              if 'u.pitch = 1;' in s:
+                  s = s.replace('u.pitch = 1;', "u.pitch = (function(){ try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; } })();")
+                  print('listen pitch set')
+              io.open(p, 'w', encoding='utf-8').write(s)
+          else:
+              print('listen.js: no change (pattern missing or already patched)')
+
+          PYEOF
+          python3 /tmp/patch_voice.py
+          sed -i 's/muse-v48/muse-v49/' sw.js
+          grep -o 'muse-v[0-9]*' sw.js | head -1
+          grep -c 'aiVoicePitch' subject/madkhal/index.html
+          node -e "const fs=require('fs');const s=fs.readFileSync('subject/madkhal/index.html','utf8');const re=/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g;let m,n=0;while((m=re.exec(s))){new Function(m[1]);n++;}console.log('js ok '+n)"
+          node -e "new Function(require('fs').readFileSync('listen.js','utf8'));console.log('listen ok')"
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "voice: two real voices (male/female) for Fahim and listen"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
