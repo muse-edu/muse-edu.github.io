@@ -86,11 +86,12 @@
     + '.wk-foot{display:flex;align-items:center;gap:12px;margin-top:13px;padding-top:12px;border-top:1px solid var(--m-line-soft,rgba(255,255,255,.07));font-size:11.5px;color:var(--m-txt-3,#8d8073)}'
     + '.wk-foot b{color:var(--m-txt,#efe4d2);font-size:13px}'
     + '.wk-rank{margin-inline-start:auto}'
+    + '.wk-note{font-size:10.5px;color:var(--m-txt-3,#8d8073);margin-inline-start:8px;opacity:.85}'
     + '.wk-prev{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:12px 14px;border-radius:16px;'
     + 'border:1px dashed var(--m-line,rgba(217,178,100,.24));background:rgba(217,178,100,.05);font-size:12.5px;color:var(--m-txt-2,#b9a688)}'
     + '.wk-prev b{color:var(--m-txt,#efe4d2);font-size:13.5px}'
     + '.wk-prev small{margin-inline-start:auto;font-size:11px;color:var(--m-txt-3,#8d8073)}'
-    + '.wk-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;'
+    + '.wk-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;vertical-align:-5px;margin-inline-end:4px;'
     + 'filter:drop-shadow(0 2px 5px rgba(217,178,100,.45))}'
     + '.wk-badge .wk-ic{width:100%;height:100%;display:block}'
     + '.wk-badge.champion{animation:wkGlow 3.6s ease-in-out infinite}'
@@ -146,6 +147,7 @@
 
     h += '<div class="wk-foot"><span><b>' + fmt(reached) + '</b> طالب وصلوا الهدف الأسبوع ده</span>'
       + (prog && prog.rank ? '<span class="wk-rank">ترتيبك <b>' + fmt(prog.rank) + '</b></span>' : '')
+      + (prog && prog.byName ? '<span class="wk-note">النقاط من لوحة الشرف باسمك</span>' : '')
       + '</div>';
 
     host.innerHTML = h;
@@ -187,17 +189,34 @@
     });
   }
 
+  function myName() {
+    try { return (localStorage.getItem('muse-name') || '').trim(); } catch (e) { return ''; }
+  }
+
+  function linkByName(prog, top) {
+    if (prog && Number(prog.points) > 0) return prog;
+    var name = myName();
+    if (!name || !top) return prog;
+    var rows = (top.top || []).filter(function (o) { return o && String(o.name || '').trim() === name; });
+    if (rows.length !== 1) return prog;
+    var row = rows[0];
+    var idx = (top.top || []).indexOf(row);
+    return { points: Number(row.points) || 0, rank: row.rank || (idx + 1), byName: true };
+  }
+
   function onLeaderboard() {
     var card = document.getElementById('weekCard');
     if (!card) return;
     var id = did();
     Promise.all([
       jget(API + '/week'),
-      id ? jget(API + '/progress?did=' + encodeURIComponent(id)) : Promise.resolve(null)
+      id ? jget(API + '/progress?did=' + encodeURIComponent(id)) : Promise.resolve(null),
+      jget(API + '/top')
     ]).then(function (res) {
       var week = res[0];
       if (!week || week.ok === false) { if (card.parentNode) card.parentNode.removeChild(card); return; }
-      renderCard(card, week, res[1]);
+      var prog = linkByName(res[1], res[2]);
+      renderCard(card, week, prog);
       renderPrev(week);
       decorateBadges();
       var stage = document.getElementById('stage');
