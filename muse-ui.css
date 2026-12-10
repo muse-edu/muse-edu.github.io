@@ -596,3 +596,36 @@ html[data-theme="light"] .mp-notes-sec textarea::placeholder,
 html[data-theme="light"] .mp-notes-sec input::placeholder { color: #9a8a72 !important; }
 .sps { display: flex !important; flex-direction: column; gap: 12px; }
 .sps > * { margin: 0 !important; }
+
+/* ===================== ١٦. كروت الفصول: صورة مصغّرة بدل الغلاف الكبير ===================== */
+.ls-card { flex-direction: row !important; align-items: stretch !important; }
+.ls-media {
+  flex: 0 0 auto !important;
+  width: 96px !important;
+  height: auto !important;
+  min-height: 96px !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border-inline-end: 1px solid var(--m-line-soft);
+  border-radius: 0 !important;
+}
+.ls-media img.ls-art { width: 96px !important; height: 100% !important; object-fit: cover !important; object-position: center 28% !important; }
+.ls-body { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; padding: 14px 15px !important; }
+.ls-title { font-size: 15.5px !important; }
+.ls-media .ls-play { width: 26px !important; height: 26px !important; inset-block-end: 6px !important; inset-inline-end: 6px !important; }
+.ls-media .ls-play svg { width: 12px !important; height: 12px !important; }
+.ls-media-note { display: none !important; }
+.ls-num { font-size: 30px !important; opacity: .18 !important; inset-block-start: 2px !important; inset-inline-start: 6px !important; }
+@media (max-width: 640px) {
+  .ls-media { width: 78px !important; min-height: 78px !important; }
+  .ls-media img.ls-art { width: 78px !important; }
+  .ls-body { padding: 11px 12px !important; }
+  .ls-title { font-size: 14.5px !important; }
+}
+
+/* ===================== ١٧. تضييق المسافات في صفحة المادة ===================== */
+.file-header { margin: 0 0 8px !important; }
+.ls-nav { margin: 0 0 6px !important; }
+.ls-page .file-group { margin-top: 16px !important; }
+.sps { padding: 13px 16px !important; }
+.file-fact { margin-top: 6px !important; }
