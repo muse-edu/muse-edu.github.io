@@ -72,14 +72,19 @@
   }
 
   function pickVoice() {
-    if (!synth) return null;
-    var vs = synth.getVoices() || [];
-    var ar = vs.filter(function (v) { return AR.test(v.lang); });
+    var list = [];
+    try { list = synth.getVoices() || []; } catch (e) { list = []; }
+    var ar = list.filter(function (v) { return /^ar/i.test(v.lang || ''); });
     if (!ar.length) return null;
-    var eg = ar.filter(function (v) {
-      return /EG/i.test(v.lang) || /Egypt|مصر/i.test(v.name || '');
-    });
-    return eg[0] || ar[0];
+    var want = 'female';
+    try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+    var MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|\bmale\b/i;
+    var FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\bfemale\b/i;
+    var byG = ar.filter(function (v) { return (want === 'male' ? MALE : FEMALE).test(String(v.name || '')); });
+    if (byG.length) return byG[0];
+    return ar.filter(function (v) { return /^ar[-_]EG/i.test(v.lang); })[0]
+      || ar.filter(function (v) { return /^ar[-_]SA/i.test(v.lang); })[0]
+      || ar[0];
   }
 
   function setLabel(btn, on, note) {
@@ -107,7 +112,7 @@
     u.lang = (S.voice && S.voice.lang) ? S.voice.lang : 'ar-EG';
     try { if (S.voice) u.voice = S.voice; } catch (e) { /* بعض المتصفحات بترفض كائن صوت مش أصلي */ }
     u.rate = (function(){ try{ var r=parseFloat(localStorage.getItem('muse-listen-rate')); return (r>=0.5&&r<=2)?r:0.97; }catch(e){ return 0.97; } })();
-    u.pitch = 1;
+    u.pitch = (function(){ try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; } })();
     u.onend = function () { S.i += 1; speakNext(btn); };
     u.onerror = function () { S.i += 1; setTimeout(function () { speakNext(btn); }, 120); };
     S.utt = u;
