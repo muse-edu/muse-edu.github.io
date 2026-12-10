@@ -289,9 +289,9 @@ sources: [
 ],
 },
 'urud/ch5': {
-captions: 'https://muse-edu.github.io/videos/captions/urud-ch5.vtt',
+captions: 'https://muse-edu.github.io/videos/captions/urud-ch5-v2.vtt',
 sources: [
-{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/urood-ch5-720.mp4' },
+{ label: '720p', src: 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-ch2/1-urood-ch5-0de9dc0e.mp4' },
 ],
 },
 'tarikh/ch1': {
@@ -415,7 +415,7 @@ const chapterBoards = {
 'urud/ch3-p2': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch03b.pdf',
 'urud/ch3-p3': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch03c.pdf',
 'urud/ch4': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch4.pdf',
-'urud/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-v1/board-urud-ch5.pdf',
+'urud/ch5': 'https://github.com/muse-edu/muse-edu.github.io/releases/download/urood-ch2/2-urood-ch5-board-5d370d1b.pdf',
 'tarikh/ch1': 'https://muse-edu.github.io/files/board-tarikh-ch1.pdf',
 'tarikh/ch2': 'https://muse-edu.github.io/files/board-tarikh-ch2.pdf',
 'tarikh/ch3': 'https://muse-edu.github.io/files/board-tarikh-ch3.pdf',
