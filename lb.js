@@ -15,6 +15,7 @@
   }
 
   function id() {
+    try { if (window.MuseSave && window.MuseSave.code) { var c0 = String(window.MuseSave.code() || ''); if (c0) { lset(ID_KEY, c0); return c0; } } } catch (e) {}
     try { if (typeof window.getDid === 'function') { var d0 = window.getDid(); if (d0) { lset(ID_KEY, d0); return d0; } } } catch (e) {}
     var v = ls(ID_KEY);
     if (v && /^[A-Za-z0-9_-]{4,}$/.test(v)) return v;
