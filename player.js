@@ -83,7 +83,7 @@
     + '.mp-toast.show{opacity:1}'
     + '.mp-toast.l{inset-inline-start:11%}.mp-toast.r{inset-inline-end:11%}'
     + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}'
-    + '@media (max-width:520px){.mp .mp-row:not(.mp-row-seek){flex-wrap:wrap;gap:2px;justify-content:flex-end}'
+    + '@media (max-width:640px){.mp .mp-row:not(.mp-row-seek){flex-wrap:wrap;gap:2px;justify-content:flex-end}'
     + '.mp .mp-row:not(.mp-row-seek) .mp-btn{min-width:30px;height:30px}'
     + '.mp .mp-row:not(.mp-row-seek) .mp-gap{flex:1 1 100%;height:0;margin:0}}'
     + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}'
@@ -608,7 +608,6 @@
     function jump(side) {
       if (side === 'l') { seekBy(-10); ripple('l'); toast('l', '-10 ث'); }
       else if (side === 'r') { seekBy(10); ripple('r'); toast('r', '+10 ث'); }
-      else { toggle(); }
       wake();
     }
 
