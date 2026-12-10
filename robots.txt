@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /certificate/
+Disallow: /tools/
+
+Sitemap: https://muse-edu.github.io/sitemap.xml
