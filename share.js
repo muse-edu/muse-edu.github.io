@@ -68,11 +68,26 @@
   }
 
   function copy(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('اتنسخ اللينك'); }, function () { legacyCopy(text); });
-    } else {
-      legacyCopy(text);
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      if (ok) toast('اتنسخ اللينك'); else legacyCopy(text);
     }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { finish(true); }, function () { finish(false); });
+        } else {
+          finish(false);
+          return;
+        }
+        setTimeout(function () { finish(false); }, 900);
+        return;
+      }
+    } catch (e) {}
+    finish(false);
   }
 
   function share() {
@@ -137,7 +152,7 @@
     if (!t) return;
     e.preventDefault();
     e.stopPropagation();
-    share();
+    try { share(); } catch (err) { copy(url()); }
   }, true);
 
   var mo = new MutationObserver(function () { scan(); });

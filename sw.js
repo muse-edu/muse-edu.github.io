@@ -1,5 +1,5 @@
 /* Muse — service worker: offline shell + visited chapters + last videos */
-var V = 'muse-v4';
+var V = 'muse-v5';
 var SHELL = V + '-shell';
 var PAGES = V + '-pages';
 var MEDIA = V + '-media';
