@@ -83,7 +83,9 @@
     + '.mp-toast.show{opacity:1}'
     + '.mp-toast.l{inset-inline-start:11%}.mp-toast.r{inset-inline-end:11%}'
     + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}'
-    + '@media (max-width:480px){.mp .mp-row:not(.mp-row-seek){gap:0}.mp .mp-btn{min-width:26px;height:26px;padding:0}.mp .mp-quality{display:none}.mp .mp-tgroup{gap:0}}'
+    + '@media (max-width:520px){.mp .mp-row:not(.mp-row-seek){flex-wrap:wrap;gap:2px;justify-content:flex-end}'
+    + '.mp .mp-row:not(.mp-row-seek) .mp-btn{min-width:30px;height:30px}'
+    + '.mp .mp-row:not(.mp-row-seek) .mp-gap{flex:1 1 100%;height:0;margin:0}}'
     + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}'
     + '.nb-now .nb-now-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
     + '.mp .mp-chap{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(40%,300px);z-index:6;display:none;flex-direction:column;'
@@ -634,9 +636,11 @@
       return t === video || (t && t.classList && t.classList.contains('mp-cues'));
     }
     /* نمنع كود الصفحة من تشغيل/إيقاف الفيديو بالضغط على الشاشة (زي يوتيوب) */
-    mp.addEventListener('click', function (e) {
+    document.addEventListener('click', function (e) {
+      if (!mp.contains(e.target)) return;
       if (!onSurface(e.target)) return;
       e.stopPropagation();
+      e.stopImmediatePropagation();
       if (Date.now() - touchAt < 800) return;
       if (mp.classList.contains('is-idle')) wake();
       else mp.classList.add('is-idle');
