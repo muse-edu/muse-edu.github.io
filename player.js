@@ -16,6 +16,22 @@
     + '.mp .mp-row-seek{gap:8px;order:-1}'
     + '.mp .mp-row:not(.mp-row-seek){gap:2px;margin-top:2px}'
     + '.mp .mp-time{color:#f4ece0;font-size:12px;min-width:0;opacity:.95;font-variant-numeric:tabular-nums}'
+    + '.mp .mp-note{flex:none;border-top:1px solid rgba(240,193,105,.22);padding:10px 12px 12px;background:rgba(0,0,0,.25)}'
+    + '.mp .mp-note-h{font-size:11px;color:#cbb89c;margin-bottom:6px}'
+    + '.mp .mp-note-h b{color:#f0c169;font-weight:700}'
+    + '.mp .mp-note-t{width:100%;box-sizing:border-box;resize:vertical;min-height:52px;max-height:110px;border-radius:10px;'
+    + 'border:1px solid rgba(240,193,105,.28);background:rgba(255,255,255,.04);color:#f4ece0;font-family:inherit;font-size:12px;'
+    + 'line-height:1.6;padding:8px 10px;outline:none;direction:rtl}'
+    + '.mp .mp-note-t:focus{border-color:rgba(240,193,105,.75);background:rgba(255,255,255,.07)}'
+    + '.mp .mp-note-row{display:flex;align-items:center;gap:8px;margin-top:6px}'
+    + '.mp .mp-note-save{background:#f0c169;color:#14100e;border:0;border-radius:999px;padding:6px 14px;font-family:inherit;'
+    + 'font-size:11.5px;font-weight:700;cursor:pointer}'
+    + '.mp .mp-note-save:active{transform:scale(.97)}'
+    + '.mp .mp-note-msg{font-size:11px;color:#9ad0a0;opacity:0;transition:opacity .2s ease}'
+    + '.mp .mp-note-msg.show{opacity:1}'
+    + '.mp .mp-chap-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#f0c169;margin-top:6px;box-shadow:0 0 6px rgba(240,193,105,.8)}'
+    + '.mp .mp-btn.mp-notes{position:relative}'
+    + '.mp .mp-note-bdot{position:absolute;top:4px;inset-inline-end:4px;width:6px;height:6px;border-radius:50%;background:#f0c169;box-shadow:0 0 5px rgba(240,193,105,.85)}'
     + '.mp .mp-rip{position:absolute;top:0;bottom:0;width:50%;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:4}'
     + '.mp .mp-rip.l{inset-inline-start:0}.mp .mp-rip.r{inset-inline-end:0}'
     + '.mp .mp-rip span{width:80px;height:80px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;'
@@ -199,13 +215,13 @@
         wake();
       });
     }
-    chapPanel.querySelector('.mp-chap-x').addEventListener('click', function () { chapPanel.classList.remove('show'); });
+    chapPanel.querySelector('.mp-chap-x').addEventListener('click', function () { closePanel(); });
     chapBody.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.mp-chap-item') : null;
       if (!b) return;
       var i = parseInt(b.getAttribute('data-i'), 10);
       if (segs[i]) { video.currentTime = segs[i].s + 0.05; paint(); wake(); }
-      chapPanel.classList.remove('show');
+      closePanel();
     });
 
     function buildChapters() {
@@ -216,7 +232,7 @@
       if (segs.length < 2) return false;
       var html = '';
       for (var i = 0; i < segs.length; i++) {
-        html += '<button class="mp-chap-item" type="button" data-i="' + i + '"><span class="mp-chap-t">' + fmt(segs[i].s) + '</span><span>' + escHtml(segs[i].label) + '</span></button>';
+        html += '<button class="mp-chap-item' + (noteFor(chKey, i) ? ' has-note' : '') + '" type="button" data-i="' + i + '"><span class="mp-chap-t">' + fmt(segs[i].s) + '</span><span>' + escHtml(segs[i].label) + '</span>' + (noteFor(chKey, i) ? '<span class="mp-chap-dot"></span>' : '') + '</button>';
       }
       chapBody.innerHTML = html;
       if (chapBtn) chapBtn.style.display = '';
@@ -239,6 +255,7 @@
         for (var i = 0; i < segs.length; i++) { if (c >= segs[i].s - 0.2) idx = i; }
         if (idx !== lastSeg) {
           lastSeg = idx;
+          syncNoteBox(idx);
           var items = chapBody.children;
           for (var j = 0; j < items.length; j++) {
             if (j === idx) items[j].classList.add('is-on');
@@ -429,6 +446,128 @@
       jump(sideOf(e.clientX));
     });
 
+    /* ---- ملاحظات على كل جزء ---- */
+    function readNotes() {
+      try {
+        var raw = localStorage.getItem('ls-notes');
+        var obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (e) { return {}; }
+    }
+    function noteFor(k, i) {
+      var all = readNotes();
+      var book = all[k];
+      if (!book) return '';
+      return String(book[String(i)] || '');
+    }
+    function setNote(k, i, text) {
+      var all = readNotes();
+      if (!all[k]) all[k] = {};
+      var clean = String(text || '').replace(/\s+$/, '');
+      if (clean) all[k][String(i)] = clean;
+      else delete all[k][String(i)];
+      if (!Object.keys(all[k]).length) delete all[k];
+      try { localStorage.setItem('ls-notes', JSON.stringify(all)); } catch (e) {}
+      var items = chapBody.children;
+      var btn = items[i];
+      if (btn) {
+        var has = !!clean;
+        btn.classList.toggle('has-note', has);
+        var dot = btn.querySelector('.mp-chap-dot');
+        if (has && !dot) {
+          dot = document.createElement('span');
+          dot.className = 'mp-chap-dot';
+          btn.appendChild(dot);
+        } else if (!has && dot) dot.remove();
+      }
+      updateNoteBtn();
+    }
+
+    var noteBox = document.createElement('div');
+    noteBox.className = 'mp-note';
+    noteBox.innerHTML = '<div class="mp-note-h">ملاحظتك على <b></b></div>'
+      + '<textarea class="mp-note-t" rows="2" placeholder="اكتب ملاحظتك على الجزء ده…"></textarea>'
+      + '<div class="mp-note-row"><button class="mp-note-save" type="button">حفظ</button><span class="mp-note-msg">اتحفظت</span></div>';
+    chapPanel.appendChild(noteBox);
+    var noteSegEl = noteBox.querySelector('b');
+    var noteArea = noteBox.querySelector('.mp-note-t');
+    var noteMsg = noteBox.querySelector('.mp-note-msg');
+    var noteIdx = 0;
+
+    function flushNote() {
+      if (!noteTimer) return;
+      clearTimeout(noteTimer);
+      noteTimer = 0;
+      setNote(chKey, noteIdx, noteArea.value);
+    }
+
+    function closePanel() {
+      flushNote();
+      chapPanel.classList.remove('show');
+      try { noteArea.blur(); } catch (e) {}
+    }
+
+    function syncNoteBox(idx) {
+      if (document.activeElement === noteArea && chapPanel.classList.contains('show')) return;
+      flushNote();
+      noteIdx = idx;
+      noteSegEl.textContent = 'الجزء ' + (idx + 1);
+      noteArea.value = noteFor(chKey, idx);
+    }
+
+    function flashSaved() {
+      noteMsg.classList.add('show');
+      clearTimeout(noteMsg._t);
+      noteMsg._t = setTimeout(function () { noteMsg.classList.remove('show'); }, 1400);
+    }
+
+    var noteTimer = 0;
+    noteArea.addEventListener('input', function () {
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(function () { setNote(chKey, noteIdx, noteArea.value); }, 500);
+    });
+    noteBox.querySelector('.mp-note-save').addEventListener('click', function () {
+      clearTimeout(noteTimer);
+      setNote(chKey, noteIdx, noteArea.value);
+      flashSaved();
+      wake();
+    });
+
+    /* زرار صغير في الكنترول بار يفتح/يقفل لوحة الملاحظات */
+    var noteBtn = document.createElement('button');
+    noteBtn.type = 'button';
+    noteBtn.className = 'mp-btn mp-notes';
+    noteBtn.setAttribute('aria-label', 'ملاحظاتي على الفصل');
+    noteBtn.setAttribute('title', 'ملاحظاتي على الفصل');
+    noteBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>';
+    var fullBtnRef = mp.querySelector('.mp-full');
+    if (fullBtnRef && fullBtnRef.parentNode) fullBtnRef.parentNode.insertBefore(noteBtn, fullBtnRef);
+    else if (rowMain) rowMain.appendChild(noteBtn);
+    function updateNoteBtn() {
+      var all = readNotes()[chKey];
+      var has = !!(all && Object.keys(all).length);
+      noteBtn.classList.toggle('has-note', has);
+      var d = noteBtn.querySelector('.mp-note-bdot');
+      if (has && !d) {
+        d = document.createElement('span');
+        d.className = 'mp-note-bdot';
+        noteBtn.appendChild(d);
+      } else if (!has && d) d.remove();
+    }
+
+    noteBtn.addEventListener('click', function () {
+      var open = chapPanel.classList.contains('show');
+      if (open) { closePanel(); wake(); return; }
+      chapPanel.classList.add('show');
+      syncNoteBox(lastSeg < 0 ? 0 : lastSeg);
+      wake();
+      setTimeout(function () {
+        try { noteArea.focus({ preventScroll: true }); } catch (e) {}
+        if (noteBox.scrollIntoView) noteBox.scrollIntoView({ block: 'nearest' });
+      }, 120);
+    });
+
+    updateNoteBtn();
     paint();
     wake();
   }
