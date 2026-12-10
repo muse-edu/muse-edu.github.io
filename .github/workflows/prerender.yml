@@ -1,0 +1,47 @@
+name: Prerender routes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'data/chapters.js'
+      - 'tools/prerender.mjs'
+      - '.github/workflows/prerender.yml'
+
+concurrency:
+  group: prerender
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fix prerender tool path
+        run: |
+          if [ -d tools/prerender.mjs ] && [ -f tools/prerender.mjs/prerender.mjs ]; then
+            cp tools/prerender.mjs/prerender.mjs /tmp/prerender-keep.mjs
+            rm -rf tools/prerender.mjs
+            cp /tmp/prerender-keep.mjs tools/prerender.mjs
+          fi
+          if [ -f tools/tools/prerender.mjs ]; then
+            rm -rf tools/tools
+          fi
+          ls -l tools/prerender.mjs
+      - name: Build route pages
+        run: node tools/prerender.mjs
+      - name: Commit route pages
+        run: |
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "prerender: static route pages for deep links" && git push; fi
