@@ -94,6 +94,18 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .toast.on{opacity:1;transform:none}
 .net{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(229,138,120,.5);background:rgba(229,138,120,.12);color:#ffd4c9;font-size:14px;text-align:center}
 .net.on{display:block}
+.an h2{font-size:18px;margin:0 0 4px;color:var(--gold2)}.an p.s{margin:0 0 12px;color:var(--mut);font-size:13.5px}
+.weak{display:grid;gap:8px;margin-bottom:14px}
+.wk{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1px solid rgba(229,138,120,.45);background:rgba(229,138,120,.08)}
+.wk div{flex:1;min-width:0}.wk b{display:block;font-size:15px;overflow-wrap:anywhere}.wk span{font-size:12.5px;color:var(--mut)}
+.wk a{flex:none;padding:8px 12px;border-radius:11px;font-weight:700;font-size:14px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#2a1d08}
+.wq{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:10px}
+.wq .q{font-weight:700;font-size:15.5px;line-height:1.75;overflow-wrap:anywhere;margin-bottom:8px}
+.wq .y,.wq .c{font-size:14px;padding:6px 10px;border-radius:10px;margin-top:6px;overflow-wrap:anywhere}
+.wq .y{background:rgba(229,138,120,.12);border:1px solid rgba(229,138,120,.4)}.wq .c{background:rgba(143,209,158,.12);border:1px solid rgba(143,209,158,.4)}
+.wq .y i,.wq .c i{font-style:normal;color:var(--mut);font-size:12px;display:block}
+.wq .sr{margin-top:8px;font-size:12.5px;color:var(--mut);border-inline-start:3px solid var(--line);padding:0 10px}
+.wq .tg{margin-top:6px;font-size:12px;color:var(--mut)}
 canvas#cv{display:none}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(143,209,158,.7)}100%{box-shadow:0 0 0 16px rgba(143,209,158,0)}}
@@ -173,6 +185,12 @@ canvas#cv{display:none}
       <div class="pav" id="pAv"></div>
       <div class="pname" id="pName2"></div>
       <div class="pscore" id="pScore"></div>
+    </div>
+    <div class="card an hide" id="anCard">
+      <h2>تحليل أدائك</h2>
+      <p class="s" id="anSum"></p>
+      <div class="weak" id="anWeak"></div>
+      <div id="anList"></div>
     </div>
     <div class="card certbox hide" id="certCard">
       <b style="color:var(--gold2)" id="certTitle">مبروك، شهادتك جاهزة</b>
@@ -387,7 +405,45 @@ canvas#cv{display:none}
     var mine = win.indexOf(S.name) >= 0;
     $('certCard').classList.toggle('hide', !mine);
     if (mine) $('certTitle').textContent = win.length > 1 ? 'مبروك، تعادل في المركز الأول، شهادتك جاهزة' : 'مبروك الفوز، شهادتك جاهزة';
+    S.code0 = S.code; if (j.review) renderAnalysis(j); else fetchAnalysis(4);
     clear();
+  }
+
+
+  /* تحليل اللاعب: بيجي من الـWorker للاعب ده بس بعد النهاية */
+  function renderAnalysis(j) {
+    var rv = j.review || [], wk = j.weak || [];
+    var card = $('anCard'); if (!rv.length && !wk.length) { card.classList.add('hide'); return; }
+    card.classList.remove('hide');
+    var wrong = rv.filter(function (x) { return !x.isCorrect; });
+    $('anSum').textContent = wrong.length ? 'غلطت في ' + ar(wrong.length) + ' من ' + ar(rv.length) + ' سؤال. ده اللي محتاج مراجعة.' : 'جاوبت ' + ar(rv.length) + ' من ' + ar(rv.length) + ' صح. ممتاز!';
+    var w = $('anWeak'); w.innerHTML = '';
+    wk.filter(function (x) { return x.errors > 0; }).slice(0, 3).forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'wk';
+      var m = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      b.textContent = 'ذاكر ده: ' + (x.title || x.chapter || ''); s.textContent = (x.subject || '') + ' · غلطت ' + ar(x.errors) + (x.total ? ' من ' + ar(x.total) : '');
+      m.appendChild(b); m.appendChild(s); d.appendChild(m);
+      if (x.key && /^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(x.key)) { var a = document.createElement('a'); a.href = '/chapter/' + x.key + '/'; a.textContent = 'افتح الفصل'; d.appendChild(a); }
+      w.appendChild(d);
+    });
+    var L = $('anList'); L.innerHTML = '';
+    wrong.forEach(function (x) {
+      var q = document.createElement('div'); q.className = 'wq';
+      var t = document.createElement('div'); t.className = 'q'; t.textContent = x.q; q.appendChild(t);
+      var y = document.createElement('div'); y.className = 'y'; var yi = document.createElement('i'); yi.textContent = 'إجابتك'; y.appendChild(yi);
+      y.appendChild(document.createTextNode(x.yours == null ? 'مجاوبتش' : (x.choices[x.yours] || ''))); q.appendChild(y);
+      var c = document.createElement('div'); c.className = 'c'; var ci = document.createElement('i'); ci.textContent = 'الصح'; c.appendChild(ci);
+      c.appendChild(document.createTextNode(x.choices[x.correct] || '')); q.appendChild(c);
+      if (x.src) { var s = document.createElement('div'); s.className = 'sr'; s.textContent = 'من الكتاب: ' + x.src; q.appendChild(s); }
+      if (x.title) { var g = document.createElement('div'); g.className = 'tg'; g.textContent = (x.subject || '') + ' · ' + x.title; q.appendChild(g); }
+      L.appendChild(q);
+    });
+  }
+  function fetchAnalysis(tries) {
+    fetch(API + 'state?code=' + encodeURIComponent(S.code0 || S.code) + '&name=' + encodeURIComponent(S.name), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.review) { S.st = j; renderAnalysis(j); } else if (tries > 0) setTimeout(function () { fetchAnalysis(tries - 1); }, 1200); })
+      .catch(function () { if (tries > 0) setTimeout(function () { fetchAnalysis(tries - 1); }, 1500); });
   }
 
   /* شهادة الفوز: نفس مولّد /certificate/ */
