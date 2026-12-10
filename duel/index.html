@@ -422,6 +422,11 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   <!-- 4: نتيجة -->
   <section id="s-res" class="hide">
     <div class="arena"><div class="pod" id="pod"></div></div>
+    <div class="card hide" id="tieCard">
+      <b style="color:var(--gold2)">تعادل</b>
+      <p class="s" id="tieTxt">النتيجة متساوية، فمفيش فايز واحد في المباراة دي، ومفيش شهادة.</p>
+    </div>
+    <p class="hint hide" id="certNote">تعذّر تجهيز الشهادة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
     <div class="card an hide" id="anCard">
       <h2>تحليل أدائك</h2>
       <p class="s" id="anSum"></p>
@@ -682,7 +687,14 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     S.finalTotal = +j.total || 0;
     sc.forEach(function (x) { if (x.name === S.name) S.finalScore = +x.score || 0; });
     var cert = r.certificate || null; S.cert = cert;
-    $('certCard').classList.toggle('hide', !(mine && cert));
+    var tie = !!r.tie;
+    $('tieCard').classList.toggle('hide', !tie);
+    if (tie) {
+      var names = win.length ? win.join(' و ') : '';
+      $('tieTxt').textContent = 'النتيجة متساوية' + (names ? ' بين ' + names : '') + '، فمفيش فايز واحد في المباراة دي، ومفيش شهادة.';
+    }
+    $('certCard').classList.toggle('hide', !(mine && cert && !tie));
+    $('certNote').classList.toggle('hide', !(mine && !cert && !tie));
     if (mine && cert) { $('certTitle').textContent = 'مبروك الفوز، شهادتك جاهزة'; loadCert(cert); }
     S.code0 = S.code; if (j.review || (r.per_player && r.per_player.length)) renderAnalysis(j); else fetchAnalysis(4);
     clear();
