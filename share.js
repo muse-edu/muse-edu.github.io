@@ -281,8 +281,18 @@
     document.body.appendChild(fab);
   }
 
+  function loadLb() {
+    if (document.getElementById('muse-lb-js')) return;
+    var el = document.createElement('script');
+    el.id = 'muse-lb-js';
+    el.src = '/lb.js';
+    el.defer = true;
+    document.head.appendChild(el);
+  }
+
   function scan() {
     injectCSS();
+    loadLb();
     addToHeader();
     addToPlayer();
     addMenu();
