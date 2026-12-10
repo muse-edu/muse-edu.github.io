@@ -551,7 +551,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
         box.appendChild(b); optEls.push(b);
       });
       $('qStatus').textContent = ''; $('qSrc').classList.add('hide'); $('qSrc').textContent = '';
-      S.src = q.src || '';
+      S.src = String(q.src || q.source || q.excerpt || q.quote || q.ref || '').trim();
       var qsec = (+j.secs || S.secs || 20) * 1000;
       var rem = j.endsAt - Date.now();
       S.qms = qsec;
