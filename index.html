@@ -1256,10 +1256,7 @@ function bindAssist() {
     if (!q) return;
     input.value = '';
     if (!ASSIST[key]) {
-      aiPush('me', q);
-      aiLoad(key).then(function (ok) {
-        if (ok) { aiSend(q, true); } else { aiPush('bot', AI_FAIL); }
-      });
+      aiLoad(key).then(function () { aiSend(q); });
       return;
     }
     aiSend(q);
