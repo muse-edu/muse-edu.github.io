@@ -90,6 +90,27 @@
     + '.mp .mp-chap-item{padding:11px 14px;font-size:12.5px}'
     + '.mp .mp-chap-body{padding-bottom:10px}}';
 
+  CSS += ''
+    + '.mp .mp-chap-tabs{display:flex;align-items:center;gap:6px}'
+    + '.mp .mp-tab{border:1px solid rgba(240,193,105,.3);background:transparent;color:#cbb89c;font-family:inherit;font-size:11px;padding:4px 10px;border-radius:999px;cursor:pointer;line-height:1.4}'
+    + '.mp .mp-tab.is-on{background:rgba(240,193,105,.18);color:#ffe9bd;border-color:rgba(240,193,105,.62)}'
+    + '.mp .mp-chap-search{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.07)}'
+    + '.mp .mp-chap-search[hidden]{display:none}'
+    + '.mp .mp-chap-q{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:8px;color:#f4ece0;font-family:inherit;font-size:12px;padding:7px 9px}'
+    + '.mp .mp-chap-q:focus{outline:none;border-color:rgba(240,193,105,.72);background:rgba(255,255,255,.1)}'
+    + '.mp .mp-chap-n{font-size:10.5px;color:#9b8d7d;white-space:nowrap}'
+    + '.mp .mp-chap-txt{display:block}'
+    + '.mp .mp-chap-txt[hidden]{display:none}'
+    + '.mp .mp-line{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;color:#e6dccb;font-family:inherit;font-size:12px;line-height:1.75;padding:6px 12px;cursor:pointer}'
+    + '.mp .mp-line:hover{background:rgba(255,255,255,.06)}'
+    + '.mp .mp-line-t{flex:none;min-width:34px;color:#f0c169;font-size:11px;font-variant-numeric:tabular-nums;padding-top:3px}'
+    + '.mp .mp-line-x{flex:1}'
+    + '.mp .mp-line.is-on{background:rgba(240,193,105,.15);color:#fff}'
+    + '.mp .mp-line.is-dim{opacity:.32}'
+    + '.mp .mp-line.is-hit .mp-line-x{background:rgba(240,193,105,.18);border-radius:4px}'
+    + '.mp .mp-chap-msg{padding:14px 12px;font-size:12px;color:#9b8d7d;line-height:1.9;margin:0}'
+    + '@media (max-width:600px){.mp .mp-line{padding:9px 14px;font-size:12.5px}.mp .mp-chap-q{font-size:13px;padding:9px 10px}}';
+
   function fmt(t) {
     if (!isFinite(t) || t < 0) t = 0;
     var m = Math.floor(t / 60), s = Math.floor(t % 60);
@@ -195,9 +216,24 @@
     var lastSeg = -1;
     var chapPanel = document.createElement('div');
     chapPanel.className = 'mp-chap';
-    chapPanel.innerHTML = '<div class="mp-chap-h"><span>فهرس الفصل</span><button class="mp-chap-x" type="button" aria-label="قفل الفهرس">×</button></div><div class="mp-chap-body"></div>';
+    chapPanel.innerHTML = '<div class="mp-chap-h">'
+      + '<div class="mp-chap-tabs" role="tablist">'
+      + '<button class="mp-tab is-on" type="button" role="tab" data-tab="idx">الفهرس</button>'
+      + '<button class="mp-tab" type="button" role="tab" data-tab="txt">نص الشرح</button>'
+      + '</div>'
+      + '<button class="mp-chap-x" type="button" aria-label="قفل اللوحة">×</button></div>'
+      + '<div class="mp-chap-search" hidden><input class="mp-chap-q" type="search" placeholder="دوّر على كلمة في الشرح…" aria-label="بحث في نص الشرح"><span class="mp-chap-n"></span></div>'
+      + '<div class="mp-chap-body"><div class="mp-chap-idx"></div><div class="mp-chap-txt" hidden></div></div>';
     mp.appendChild(chapPanel);
     var chapBody = chapPanel.querySelector('.mp-chap-body');
+    var chapIdx = chapPanel.querySelector('.mp-chap-idx');
+    var chapTxt = chapPanel.querySelector('.mp-chap-txt');
+    var tabs = chapPanel.querySelectorAll('.mp-tab');
+    var searchRow = chapPanel.querySelector('.mp-chap-search');
+    var searchInput = chapPanel.querySelector('.mp-chap-q');
+    var searchCount = chapPanel.querySelector('.mp-chap-n');
+    var mode = 'idx';
+    var lastLine = -1;
     var chapBtn = null;
     var rowMain = mp.querySelector('.mp-row');
     if (rowMain) {
@@ -205,18 +241,23 @@
       chapBtn.type = 'button';
       chapBtn.className = 'mp-btn mp-chapters';
       chapBtn.setAttribute('aria-label', 'فهرس الفصل');
-      chapBtn.style.display = 'none';
+      chapBtn.setAttribute('title', 'فهرس الفصل');
       chapBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M4 12h9M4 18h9"/><path d="M18 5v13"/></svg>';
       var anchorBtn = rowMain.querySelector('.mp-toggle');
       if (anchorBtn && anchorBtn.nextSibling) rowMain.insertBefore(chapBtn, anchorBtn.nextSibling);
       else rowMain.appendChild(chapBtn);
       chapBtn.addEventListener('click', function () {
+        if (!chapPanel.classList.contains('show')) {
+          if (!segs.length) buildChapters();
+          loadCues();
+        }
         chapPanel.classList.toggle('show');
+        if (chapPanel.classList.contains('show') && mode === 'txt') renderTxt();
         wake();
       });
     }
     chapPanel.querySelector('.mp-chap-x').addEventListener('click', function () { closePanel(); });
-    chapBody.addEventListener('click', function (e) {
+    chapIdx.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.mp-chap-item') : null;
       if (!b) return;
       var i = parseInt(b.getAttribute('data-i'), 10);
@@ -225,20 +266,181 @@
     });
 
     function buildChapters() {
-      var tr = video.textTracks && video.textTracks[0];
-      var cues = tr && tr.cues;
-      if (!cues || !cues.length || !video.duration) return false;
-      segs = segmentsFromCues(cues, video.duration);
+      if (!video.duration) return false;
+      var list = cueList();
+      if (!list.length) return false;
+      var raw = [];
+      for (var q = 0; q < list.length; q++) raw.push({ startTime: list[q].s, endTime: list[q].e, text: list[q].t });
+      segs = segmentsFromCues(raw, video.duration);
       if (segs.length < 2) return false;
       var html = '';
       for (var i = 0; i < segs.length; i++) {
-        html += '<button class="mp-chap-item' + (noteFor(chKey, i) ? ' has-note' : '') + '" type="button" data-i="' + i + '"><span class="mp-chap-t">' + fmt(segs[i].s) + '</span><span>' + escHtml(segs[i].label) + '</span>' + (noteFor(chKey, i) ? '<span class="mp-chap-dot"></span>' : '') + '</button>';
+        html += '<button class="mp-chap-item' + (noteFor(keyNow(), i) ? ' has-note' : '') + '" type="button" data-i="' + i + '"><span class="mp-chap-t">' + fmt(segs[i].s) + '</span><span>' + escHtml(segs[i].label) + '</span>' + (noteFor(keyNow(), i) ? '<span class="mp-chap-dot"></span>' : '') + '</button>';
       }
-      chapBody.innerHTML = html;
-      if (chapBtn) chapBtn.style.display = '';
+      chapIdx.innerHTML = html;
       paint();
       return true;
     }
+
+    /* ---- نص الشرح من ملف الترجمة ---- */
+    var cues = null;
+    var cuesState = 'idle';
+    function clockToSec(raw) {
+      var head = String(raw || '').trim().split(/\s+/)[0].split(':');
+      if (head.length < 2) return 0;
+      var sec = parseFloat(head[head.length - 1]) || 0;
+      var min = parseFloat(head[head.length - 2]) || 0;
+      var hr = head.length > 2 ? (parseFloat(head[head.length - 3]) || 0) : 0;
+      return hr * 3600 + min * 60 + sec;
+    }
+    function parseVtt(text) {
+      var out = [];
+      var blocks = String(text || '').replace(/\r/g, '').split(/\n{2,}/);
+      for (var i = 0; i < blocks.length; i++) {
+        var lines = blocks[i].split('\n');
+        var at = -1;
+        for (var j = 0; j < lines.length; j++) { if (lines[j].indexOf('-->') >= 0) { at = j; break; } }
+        if (at < 0) continue;
+        var pair = lines[at].split('-->');
+        var from = clockToSec(pair[0]);
+        var to = clockToSec(pair[1]);
+        var body = lines.slice(at + 1).join(' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!body || !(to > from)) continue;
+        out.push({ s: from, e: to, t: body });
+      }
+      return out;
+    }
+    function cueList() {
+      if (cues && cues.length) return cues;
+      var track = video.textTracks && video.textTracks[0];
+      var out = [];
+      if (track && track.cues && track.cues.length) {
+        for (var i = 0; i < track.cues.length; i++) {
+          var cue = track.cues[i];
+          var body = String(cue.text || '').replace(/\s+/g, ' ').trim();
+          if (body) out.push({ s: cue.startTime, e: cue.endTime, t: body });
+        }
+      }
+      return out;
+    }
+    function loadCues() {
+      if (cuesState !== 'idle') return;
+      var track = video.querySelector('track[src]');
+      var src = track ? track.getAttribute('src') : '';
+      if (!src) { cuesState = 'none'; return; }
+      cuesState = 'loading';
+      fetch(src, { credentials: 'same-origin' }).then(function (res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.text();
+      }).then(function (text) {
+        cues = parseVtt(text);
+        cuesState = cues.length ? 'ok' : 'none';
+        if (cues.length) buildChapters();
+        if (mode === 'txt') renderTxt();
+      }).catch(function () {
+        cuesState = 'err';
+        if (mode === 'txt') renderTxt();
+      });
+    }
+    function normAr(text) {
+      var src = String(text || '').toLowerCase();
+      var out = '';
+      for (var i = 0; i < src.length; i++) {
+        var code = src.charCodeAt(i);
+        if (code >= 0x064B && code <= 0x0652) continue;
+        if (code === 0x0640) continue;
+        if (code >= 0x06D6 && code <= 0x06ED) continue;
+        if (code === 0x0623 || code === 0x0625 || code === 0x0622) code = 0x0627;
+        else if (code === 0x0649 || code === 0x0626) code = 0x064A;
+        else if (code === 0x0629) code = 0x0647;
+        else if (code === 0x0624) code = 0x0648;
+        if (code >= 0x0600 && code <= 0x06FF) { out += String.fromCharCode(code); continue; }
+        if ((code >= 0x30 && code <= 0x39) || (code >= 0x61 && code <= 0x7A)) { out += String.fromCharCode(code); continue; }
+        out += ' ';
+      }
+      return out.replace(/  +/g, ' ').trim();
+    }
+    function renderTxt() {
+      if (mode !== 'txt') return;
+      var list = cueList();
+      if (!list.length) {
+        chapTxt.innerHTML = '<p class="mp-chap-msg">' + (cuesState === 'loading' ? 'بجهّز نص الشرح…' : 'نص الشرح مش متاح للفصل ده.') + '</p>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        html += '<button class="mp-line" type="button" data-li="' + i + '"><span class="mp-line-t">' + fmt(list[i].s) + '</span><span class="mp-line-x">' + escHtml(list[i].t) + '</span></button>';
+      }
+      chapTxt.innerHTML = html;
+      applySearch();
+      lastLine = -1;
+      markLine();
+    }
+    function applySearch() {
+      var list = cueList();
+      var query = normAr(searchInput.value || '');
+      var lines = chapTxt.querySelectorAll('.mp-line');
+      var hits = 0;
+      var first = -1;
+      for (var i = 0; i < lines.length; i++) {
+        var hit = !query || normAr(list[i] ? list[i].t : '').indexOf(query) >= 0;
+        lines[i].classList.toggle('is-dim', !!query && !hit);
+        lines[i].classList.toggle('is-hit', !!query && hit);
+        if (query && hit) { hits += 1; if (first < 0) first = i; }
+      }
+      searchCount.textContent = query ? (hits ? hits + ' نتيجة' : 'مفيش  نتيجة') : '';
+      searchRow.classList.toggle('has-q', !!query);
+      return { hits: hits, first: first };
+    }
+    function jumpLine(index, play) {
+      var list = cueList();
+      if (!list[index]) return;
+      video.currentTime = Math.max(0, list[index].s + 0.05);
+      paint();
+      if (play) video.play().catch(function () {});
+      lastLine = -1;
+      markLine();
+    }
+    function markLine() {
+      if (mode !== "txt") return;
+      var list = cueList();
+      if (!list.length) return;
+      var at = video.currentTime || 0;
+      var idx = 0;
+      for (var i = 0; i < list.length; i++) { if (at >= list[i].s - 0.05) idx = i; else break; }
+      if (idx === lastLine) return;
+      lastLine = idx;
+      var lines = chapTxt.querySelectorAll(".mp-line");
+      for (var j = 0; j < lines.length; j++) lines[j].classList.toggle("is-on", j === idx);
+      var current = lines[idx];
+      if (current && !video.paused) { try { current.scrollIntoView({ block: "nearest" }); } catch (error) { } }
+    }
+    function setMode(next) {
+      mode = next;
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-tab") === next);
+      chapIdx.hidden = next !== "idx";
+      chapTxt.hidden = next !== "txt";
+      searchRow.hidden = next !== "txt";
+      chapBody.scrollTop = 0;
+      if (next === "txt") { loadCues(); renderTxt(); }
+    }
+    function bindTab(tab) {
+      tab.addEventListener("click", function () { setMode(tab.getAttribute("data-tab")); wake(); });
+    }
+    for (var ti = 0; ti < tabs.length; ti++) bindTab(tabs[ti]);
+    chapTxt.addEventListener("click", function (e) {
+      var line = e.target.closest ? e.target.closest(".mp-line") : null;
+      if (!line) return;
+      jumpLine(parseInt(line.getAttribute("data-li"), 10), true);
+      wake();
+    });
+    searchInput.addEventListener("input", function () { applySearch(); });
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      var found = applySearch();
+      if (found.first >= 0) jumpLine(found.first, true);
+    });
 
     var cueTries = 0;
     (function waitCues() {
@@ -247,6 +449,7 @@
     })();
 
     function paint() {
+      markLine();
       var d = video.duration || 0, c = video.currentTime || 0;
       var pct = d ? (c / d) * 100 : 0;
       seek.style.setProperty('--mp-track', trackBg(video, pct, segs));
@@ -256,7 +459,7 @@
         if (idx !== lastSeg) {
           lastSeg = idx;
           syncNoteBox(idx);
-          var items = chapBody.children;
+          var items = chapIdx.children;
           for (var j = 0; j < items.length; j++) {
             if (j === idx) items[j].classList.add('is-on');
             else items[j].classList.remove('is-on');
@@ -447,7 +650,13 @@
     });
 
     /* ---- ملاحظات على كل جزء ---- */
+    function keyNow() { return video.getAttribute('data-key') || mp.getAttribute('data-key') || ''; }
+    function notesBridge() { return (typeof window !== 'undefined' && window.MUSE_NOTES) ? window.MUSE_NOTES : null; }
+    var MSG_CLOUD = 'اتحفظت في حسابك';
+    var MSG_LOCAL = 'اتحفظت';
     function readNotes() {
+      var bridge = notesBridge();
+      if (bridge && bridge.allBooks) { try { return bridge.allBooks(); } catch (e) { } }
       try {
         var raw = localStorage.getItem('ls-notes');
         var obj = raw ? JSON.parse(raw) : {};
@@ -461,14 +670,19 @@
       return String(book[String(i)] || '');
     }
     function setNote(k, i, text) {
-      var all = readNotes();
-      if (!all[k]) all[k] = {};
       var clean = String(text || '').replace(/\s+$/, '');
-      if (clean) all[k][String(i)] = clean;
-      else delete all[k][String(i)];
-      if (!Object.keys(all[k]).length) delete all[k];
-      try { localStorage.setItem('ls-notes', JSON.stringify(all)); } catch (e) {}
-      var items = chapBody.children;
+      var bridge = notesBridge();
+      if (bridge && bridge.save) {
+        try { bridge.save(k, i, clean); } catch (e) { }
+      } else {
+        var all = readNotes();
+        if (!all[k]) all[k] = {};
+        if (clean) all[k][String(i)] = clean;
+        else delete all[k][String(i)];
+        if (!Object.keys(all[k]).length) delete all[k];
+        try { localStorage.setItem('ls-notes', JSON.stringify(all)); } catch (e) {}
+      }
+      var items = chapIdx.children;
       var btn = items[i];
       if (btn) {
         var has = !!clean;
@@ -516,6 +730,8 @@
     }
 
     function flashSaved() {
+      var bridge = notesBridge();
+      noteMsg.textContent = (bridge && bridge.signedIn && bridge.signedIn()) ? MSG_CLOUD : MSG_LOCAL;
       noteMsg.classList.add('show');
       clearTimeout(noteMsg._t);
       noteMsg._t = setTimeout(function () { noteMsg.classList.remove('show'); }, 1400);
@@ -540,8 +756,7 @@
     noteBtn.setAttribute('aria-label', 'ملاحظاتي على الفصل');
     noteBtn.setAttribute('title', 'ملاحظاتي على الفصل');
     noteBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>';
-    var fullBtnRef = mp.querySelector('.mp-full');
-    if (fullBtnRef && fullBtnRef.parentNode) fullBtnRef.parentNode.insertBefore(noteBtn, fullBtnRef);
+    if (chapBtn && chapBtn.parentNode) chapBtn.parentNode.insertBefore(noteBtn, chapBtn.nextSibling);
     else if (rowMain) rowMain.appendChild(noteBtn);
     function updateNoteBtn() {
       var all = readNotes()[chKey];
@@ -554,6 +769,30 @@
         noteBtn.appendChild(d);
       } else if (!has && d) d.remove();
     }
+
+    function refreshNoteMarks() {
+      var items = chapIdx.children;
+      for (var i = 0; i < items.length; i++) {
+        var has = !!noteFor(keyNow(), i);
+        items[i].classList.toggle('has-note', has);
+        var dot = items[i].querySelector('.mp-chap-dot');
+        if (has && !dot) {
+          dot = document.createElement('span');
+          dot.className = 'mp-chap-dot';
+          items[i].appendChild(dot);
+        } else if (!has && dot) dot.remove();
+      }
+      updateNoteBtn();
+      if (chapPanel.classList.contains('show') && document.activeElement !== noteArea) noteArea.value = noteFor(keyNow(), noteIdx);
+    }
+    if (!window.__museNoteSink) {
+      window.__museNoteSink = [];
+      document.addEventListener('muse:notes', function () {
+        var sinks = window.__museNoteSink || [];
+        for (var i = 0; i < sinks.length; i++) { try { sinks[i](); } catch (e) { } }
+      });
+    }
+    window.__museNoteSink = [refreshNoteMarks];
 
     noteBtn.addEventListener('click', function () {
       var open = chapPanel.classList.contains('show');
