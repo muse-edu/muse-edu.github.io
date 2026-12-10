@@ -4,7 +4,7 @@
    - أي تنقّل (navigate) بيتقدّم من الكاش الأول، ولو مش موجود بيرجع للـshell،
      فالـSPA بيرسم صفحة الفصل من العنوان حتى لو الفصل ما اتزارش قبل كده.
    - الفيديو مش جزء من الشرط: بيتكاش آخر 3 فيديوهات بس، ولو مش موجود بيقول للطالب. */
-var V = 'muse-v34';
+var V = 'muse-v35';
 var SHELL = V + '-shell';
 var PAGES = V + '-pages';
 var MEDIA = V + '-media';
@@ -26,6 +26,7 @@ var SHELL_URLS = [
   '/share.js',
   '/listen.js',
   '/lb.js',
+  '/progress.js',
   '/week.js',
   '/chapter-dl.css',
   '/theme.css',
@@ -181,6 +182,8 @@ self.addEventListener('fetch', function (e) {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
   if (/\.mp4$/.test(url.pathname)) { e.respondWith(video(req)); return; }
+  /* robots.txt و sitemap.xml: شبكة على طول، عشان الـshell مياكلهمش */
+  if (/\.(xml|txt)$/.test(url.pathname)) { e.respondWith(fetch(req).catch(function () { return new Response('', { status: 504 }); })); return; }
   if (req.mode === 'navigate') { e.respondWith(nav(req)); return; }
   if (/\.(js|css|vtt|json|jpg|jpeg|png|webp|woff2?|ttf|svg)$/.test(url.pathname)) { e.respondWith(asset(req)); return; }
 });
