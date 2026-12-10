@@ -272,7 +272,13 @@
     });
   }
 
+  function weekOn() {
+    try { if (window.MuseSet && window.MuseSet.get().weekTab === false) return false; } catch (e) {}
+    return true;
+  }
+
   function start() {
+    if (!weekOn()) return;
     injectCss();
     if (!document.getElementById('museWeekDefs')) {
       var d = document.createElement('div');
