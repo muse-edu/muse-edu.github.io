@@ -87,6 +87,25 @@ h1{font-size:26px;margin:8px 0 4px;color:var(--gold2);letter-spacing:.5px}
 .row.me .nm:after{content:'إنت';font-size:10px;font-weight:400;color:#1a1208;background:var(--gold);border-radius:999px;padding:1px 7px;margin-inline-start:7px;vertical-align:2px}
 .foot{color:var(--mut);font-size:12px;line-height:1.9;margin-top:26px;text-align:center}
 @keyframes rise{to{opacity:1;transform:translateY(0)}}
+/* ===== light theme: podium stays dark by design, so its text stays light ===== */
+html[data-theme="light"] .pod .nm{color:#f4ece0}
+html[data-theme="light"] .pod.p1 .nm{color:#f7e6b4}
+html[data-theme="light"] .pod .pt{color:#e8c887}
+html[data-theme="light"] .pod.p2 .pt{color:#dfe6ec}
+html[data-theme="light"] .pod.p3 .pt{color:#efc3a1}
+html[data-theme="light"] .pod .sb,html[data-theme="light"] .pod .pt small{color:#b3a48d}
+html[data-theme="light"] .crown{filter:drop-shadow(0 4px 8px rgba(120,92,48,.4))}
+html[data-theme="light"] .row{background:linear-gradient(180deg,#fffdf8,#fbf4e6);border-color:rgba(150,116,60,.18);box-shadow:0 2px 8px rgba(120,92,48,.06)}
+html[data-theme="light"] .row:hover{background:#fff8ea;border-color:rgba(150,116,60,.34)}
+html[data-theme="light"] .row .rk{color:rgba(70,52,28,.18)}
+html[data-theme="light"] .row .nm{color:#2c2419}
+html[data-theme="light"] .row .pt{color:#8a6420}
+html[data-theme="light"] .row .chip{color:#7a5a1e;background:rgba(217,178,100,.18);border-color:rgba(150,116,60,.3)}
+html[data-theme="light"] .row.me{background:linear-gradient(180deg,rgba(217,178,100,.16),rgba(255,255,255,.5)),#fffdf8;border-color:rgba(150,116,60,.45)}
+html[data-theme="light"] .bar .tr{background:rgba(150,116,60,.16);box-shadow:inset 0 1px 2px rgba(120,92,48,.18)}
+html[data-theme="light"] .bar .v{color:#8a6420}
+html[data-theme="light"] .bar .nm{color:#2c2419}
+html[data-theme="light"] .bar .rk{color:#8a7a63}
 @media (max-width:460px){
  .wrap{padding:12px 10px 64px}
  h1{font-size:22px}
@@ -105,7 +124,12 @@ h1{font-size:26px;margin:8px 0 4px;color:var(--gold2);letter-spacing:.5px}
  .pod .pt small{display:none}
  .pod .sb{display:none}
  .pod .medal{width:18px;height:18px;font-size:10px;top:8px;inset-inline-start:8px}
- .bar .nm{width:74px;font-size:12px}
+ #bars{padding:0 4px}
+ .bar{flex-wrap:wrap;gap:6px 8px;margin-bottom:15px}
+ .bar .rk{order:1;width:14px;font-size:11px}
+ .bar .nm{order:2;width:auto;flex:1 1 auto;min-width:0;font-size:13.5px;text-align:start}
+ .bar .v{order:3;width:auto;margin-inline-start:auto;font-size:12.5px}
+ .bar .tr{order:4;flex:1 1 100%;height:9px}
  .bar .v{width:48px;font-size:11.5px}
  .row{padding:12px;gap:9px}
  .row .rk{width:32px;font-size:22px}
