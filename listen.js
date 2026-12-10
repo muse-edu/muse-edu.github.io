@@ -71,6 +71,21 @@
     return parts;
   }
 
+
+  function lsGenderNote(list, v) {
+    if (window.__lsNoteShown || !v) return;
+    var want = 'female';
+    try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+    var MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|yusuf|\bmale\b|راجل|رجل/i;
+    var FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\bfemale\b|ست|سيدة/i;
+    var nm = String(v.name || '');
+    if (want === 'male' ? MALE.test(nm) : FEMALE.test(nm)) return;
+    var ar = (list || []).filter(function (x) { return /^ar/i.test(x.lang || ''); });
+    window.__lsNoteShown = 1;
+    toast(ar.length <= 1
+      ? 'جهازك فيه صوت عربي واحد بس، فالصوت مش هيتغير بين راجل وست.'
+      : 'جهازك مش فيه صوت ' + (want === 'male' ? 'راجل' : 'ست') + ' عربي، فهيقرأ بصوت تاني.');
+  }
   function pickVoice() {
     var list = [];
     try { list = synth.getVoices() || []; } catch (e) { list = []; }

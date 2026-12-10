@@ -728,6 +728,28 @@ function aiPickVoice(list) {
 function aiVoicePitch() {
   try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; }
 }
+function aiVoiceGenderNote(list, v) {
+  if (aiVoiceNoteShown || !v) return;
+  let want = 'female';
+  try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
+  const MALE = /majed|maged|naayf|shakir|hamed|khalid|khaled|tarik|tariq|mohamed|muhammad|ahmed|ali|omar|youssef|yusuf|\bmale\b|راجل|رجل/i;
+  const FEMALE = /hala|laila|layla|salma|mona|mouna|zariyah|amany|amani|amira|sana|hoda|huda|nour|\bfemale\b|ست|سيدة/i;
+  const nm = String(v.name || '');
+  const ok = want === 'male' ? MALE.test(nm) : FEMALE.test(nm);
+  if (ok) return;
+  const ar = (list || []).filter(function (x) { return /^ar/i.test(x.lang || ''); });
+  const msg = ar.length <= 1
+    ? 'جهازك فيه صوت عربي واحد بس («' + nm + '»)، فالصوت مش هيتغير بين راجل وست.'
+    : 'جهازك مش فيه صوت ' + (want === 'male' ? 'راجل' : 'ست') + ' عربي، فهيقرأ بصوت «' + nm + '».';
+  aiVoiceNoteShown = true;
+  const log = document.getElementById('aiLog');
+  if (!log) return;
+  const n = document.createElement('p');
+  n.className = 'ai-voice-note';
+  n.textContent = msg;
+  log.appendChild(n);
+  log.scrollTop = log.scrollHeight;
+}
 function aiVoiceReady(cb) {
   aiVoicesWhenReady(function (list) {
     const v = aiPickVoice(list);
@@ -793,6 +815,7 @@ function aiSpeak(t, btn) {
   aiVoicesWhenReady(function (list) {
     const v = aiPickVoice(list);
     if (!v) { aiVoiceFail('novoice'); return; }
+    aiVoiceGenderNote(list, v);
     aiVoiceOk = true;
     const chunks = aiChunks(t);
     if (!chunks.length) return;
