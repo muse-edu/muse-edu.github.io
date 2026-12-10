@@ -38,7 +38,8 @@
     + 'background:rgba(0,0,0,.62);color:#fff;font-size:13px;opacity:0;transition:opacity .18s ease;pointer-events:none;z-index:5}'
     + '.mp-toast.show{opacity:1}'
     + '.mp-toast.l{inset-inline-start:11%}.mp-toast.r{inset-inline-end:11%}'
-    + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}';
+    + '@media (max-width:600px){.mp .mp-bar{padding:22px 8px 4px}.mp .mp-btn{min-width:30px;height:30px}.mp .mp-big{width:54px;height:54px}}'
+    + '.nb-now .nb-play.nb-play-txt{width:auto;min-width:58px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;font-family:inherit}';
 
   function fmt(t) {
     if (!isFinite(t) || t < 0) t = 0;
@@ -91,6 +92,10 @@
     mp.addEventListener('touchstart', wake, { passive: true });
     mp.addEventListener('mouseleave', function () { if (!video.paused) mp.classList.add('is-idle'); });
 
+    var chKey = video.getAttribute('data-key') || mp.getAttribute('data-key') || '';
+    function noteDur() { noteDuration(chKey, video.duration); }
+    video.addEventListener('loadedmetadata', noteDur);
+    video.addEventListener('durationchange', noteDur);
     video.addEventListener('timeupdate', paint);
     video.addEventListener('loadedmetadata', paint);
     video.addEventListener('progress', paint);
@@ -147,12 +152,96 @@
     for (var i = 0; i < list.length; i++) enhance(list[i]);
   }
 
+  /* ---------- تقدّم المشاهدة: مدة الفصل + كارت «كمّل» في الرئيسية ---------- */
+  var DUR_KEY = 'ls-dur';
+
+  function readMap(k) {
+    try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+  }
+  function writeMap(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function noteDuration(key, dur) {
+    if (!key || !isFinite(dur) || dur < 5) return;
+    var m = readMap(DUR_KEY), v = Math.round(dur);
+    if (m[key] === v) return;
+    m[key] = v;
+    writeMap(DUR_KEY, m);
+  }
+
+  function allPos() {
+    var out = {}, keys = ['ls-pos'];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k);
+      }
+    } catch (e) {}
+    for (var j = 0; j < keys.length; j++) {
+      var m = readMap(keys[j]);
+      for (var key in m) {
+        if (!Object.prototype.hasOwnProperty.call(m, key)) continue;
+        var rec = m[key];
+        if (!rec || !rec.t || !rec.p) continue;
+        if (!out[key] || rec.t > out[key].t) out[key] = rec;
+      }
+    }
+    return out;
+  }
+
+  function chapterInfo(key) {
+    if (typeof subjects === 'undefined' || !subjects) return null;
+    var parts = String(key).split('/');
+    for (var i = 0; i < subjects.length; i++) {
+      if (subjects[i].slug !== parts[0]) continue;
+      var chs = subjects[i].chapters || [];
+      for (var j = 0; j < chs.length; j++) {
+        if (chs[j].slug === parts[1]) return { subject: subjects[i], chapter: chs[j], index: j + 1 };
+      }
+    }
+    return null;
+  }
+
+  function patchResume() {
+    var card = document.querySelector('.nb-now');
+    if (!card || card.dataset.mpyResume) return;
+    var pos = allPos(), best = null;
+    for (var key in pos) {
+      if (!Object.prototype.hasOwnProperty.call(pos, key)) continue;
+      var rec = pos[key];
+      if (!best || rec.t > best.t) best = { key: key, t: rec.t, p: rec.p || 0, pct: rec.pct || 0 };
+    }
+    if (!best || !best.p) return;
+    var info = chapterInfo(best.key);
+    if (!info) return;
+    card.dataset.mpyResume = '1';
+    var pill = card.querySelector('.nb-play');
+    if (pill) { pill.textContent = 'كمّل'; pill.classList.add('nb-play-txt'); }
+    var line = card.querySelector('.nb-now-s');
+    if (!line) return;
+    var dur = readMap(DUR_KEY)[best.key] || 0;
+    var left = dur ? Math.max(0, Math.round(dur - best.p)) : 0;
+    if (left > 5 && best.pct < 96) {
+      line.textContent = 'فاضل ' + fmt(left) + ' · ' + info.subject.name + ' · الفصل ' + info.index;
+    }
+  }
+
+  function watchResume() {
+    patchResume();
+    var root = document.getElementById('root');
+    if (!root) return;
+    new MutationObserver(patchResume).observe(root, { childList: true, subtree: true });
+  }
+
   var st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
 
   var mo = new MutationObserver(scan);
-  function start() { scan(); mo.observe(document.body, { childList: true, subtree: true }); }
+  function start() {
+    scan();
+    mo.observe(document.body, { childList: true, subtree: true });
+    watchResume();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
