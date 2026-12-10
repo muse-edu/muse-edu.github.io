@@ -57,7 +57,7 @@
     + '.msrch-tm{flex:0 0 auto;font-size:10.5px;color:#1a1209;background:linear-gradient(160deg,#c8a45c,#8f6f34);border-radius:999px;padding:2px 7px;margin-top:2px;font-variant-numeric:tabular-nums}'
     + '.msrch-em{color:#e3c489;font-weight:700}'
     + '.msrch-empty{padding:14px 12px;font-size:12.5px;color:#9b8d7d;text-align:center}'
-    + '@media(max-width:759px){.msrch{margin-inline-start:8px}.msrch-in{height:32px}.msrch-pop{width:min(94vw,560px)}}';
+    + '@media(max-width:759px){.msrch{margin-inline-start:6px}.msrch-in{height:32px;padding:0 8px}.msrch-pop{position:fixed;inset-inline:8px;top:54px;width:auto;max-height:66vh}.ls-brand-tag{display:none}}';
 
   function injectCSS() {
     if (document.getElementById('msrchCSS')) return;
@@ -185,7 +185,7 @@
     inn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>';
     var input = el('input');
     input.type = 'search';
-    input.placeholder = 'ابحث في الفصول والشرح وملاحظاتك';
+    input.placeholder = (window.innerWidth < 760) ? 'ابحث…' : 'ابحث في الفصول والشرح وملاحظاتك';
     input.setAttribute('aria-label', 'بحث في الموقع');
     input.autocomplete = 'off';
     var clear = el('button', 'msrch-x', '×');
@@ -260,7 +260,7 @@
 
   function start() {
     injectCSS();
-    build();
+    try { build(); } catch (e) { window.__msrchErr = String(e && e.message || e); }
     try {
       var mo = new MutationObserver(function () {
         if (!document.querySelector('.msrch')) build();
@@ -270,9 +270,10 @@
     var n = 0;
     var iv = setInterval(function () {
       n++;
-      if (document.querySelector('.msrch') || n > 60) clearInterval(iv);
-      else build();
-    }, 200);
+      if (document.querySelector('.msrch')) { clearInterval(iv); return; }
+      try { build(); } catch (e) { window.__msrchErr = String(e && e.message || e); }
+      if (n > 300) clearInterval(iv);
+    }, 250);
     seekFromQuery();
   }
 
