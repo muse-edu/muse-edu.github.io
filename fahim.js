@@ -183,11 +183,19 @@
       body: JSON.stringify(payload)
     }).then(function (r) {
       var ct = ((r.headers && r.headers.get && r.headers.get('content-type')) || '').toLowerCase();
-      if (r.ok && r.body && ct.indexOf('event-stream') > -1) return consumeSSE(r, out);
+      if (r.ok && r.body && ct.indexOf('event-stream') > -1) {
+        return consumeSSE(r, out).then(function (t) { return t && t.trim() ? t : ''; });
+      }
       return r.json().then(function (d) {
         var t = (d && (d.reply || d.answer || d.text)) || '';
-        if (t) { out.textContent = t; log.scrollTop = log.scrollHeight; }
-        return t;
+        if (t) { out.textContent = t; log.scrollTop = log.scrollHeight; return t; }
+        if (d && d.message) { out.textContent = d.message; log.scrollTop = log.scrollHeight; return '__shown'; }
+        if (d && (d.limited || d.error || d.ok === false)) {
+          out.textContent = 'فهيم مشغول شوية دلوقتي. جرّب تاني بعد شوية.';
+          log.scrollTop = log.scrollHeight;
+          return '__shown';
+        }
+        return '';
       });
     });
   }
@@ -200,7 +208,7 @@
     out.classList.add('fa-wait');
     general(q, out).then(function (t) {
       out.classList.remove('fa-wait');
-      if (t && String(t).trim()) return;
+      if (t === '__shown' || (t && String(t).trim())) return;
       if (out.parentNode) out.parentNode.removeChild(out);
       answer(q);
     }).catch(function () {
