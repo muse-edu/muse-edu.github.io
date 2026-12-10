@@ -207,6 +207,15 @@ h1{margin:0 0 4px;font-size:24px}
     src.className = 'src';
     src.textContent = c.title || '';
     stage.appendChild(src);
+    /* لو السؤال جاي من بنك أسئلة ومعه اقتباس من الكتاب، بنوريه */
+    var ex = String(c.excerpt || c.src || c.source || c.quote || '').trim();
+    if (ex) {
+      var exEl = document.createElement('p');
+      exEl.className = 'src';
+      exEl.style.opacity = '.85';
+      exEl.textContent = 'من الكتاب: ' + ex.slice(0, 260);
+      stage.appendChild(exEl);
+    }
 
     function reveal() {
       if (revealed) return;
