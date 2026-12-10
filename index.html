@@ -1221,7 +1221,7 @@ function bindAssist() {
       aiLoad(key).then(function (ok) {
         if (!log) return;
         log.innerHTML = '';
-        if (!ok && AI_STATE[key] === 'error') { aiPush('bot', AI_FAIL); return; }
+        if (!ok && AI_STATE[key] === 'error' && ASSIST[key] && ASSIST[key].length) { aiPush('bot', AI_FAIL); return; }
         aiPush('bot', AI_GREETING);
         aiPaintChips(key);
       });
@@ -2537,4 +2537,4 @@ render();</script>
 <script src="/player.js"></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
-  </html>
+            </html>
