@@ -17,7 +17,12 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
-  function did() { try { return (localStorage.getItem('muse-lb-id') || '').trim(); } catch (e) { return ''; } }
+  function did() {
+    try {
+      if (typeof window.getDid === 'function') { var d = window.getDid(); if (d) return d; }
+    } catch (e) {}
+    try { return (localStorage.getItem('muse_did') || localStorage.getItem('muse-lb-id') || '').trim(); } catch (e) { return ''; }
+  }
   function jget(u) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
