@@ -11,6 +11,7 @@
       var _cs = document.createElement('style');
       _cs.id = 'muse-chapter-spacing';
       _cs.textContent = '.ai-fab{bottom:calc(96px + env(safe-area-inset-bottom))!important}'
+        + '.muse-fab{bottom:calc(96px + env(safe-area-inset-bottom))!important}'
         + 'body{padding-bottom:calc(26px + env(safe-area-inset-bottom))}';
       (document.head || document.documentElement).appendChild(_cs);
     }
