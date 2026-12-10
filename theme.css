@@ -1,0 +1,124 @@
+/* Muse — التوكنز (design tokens)
+   theme.js بيحط data-theme / data-accent / data-size / data-motion على <html>،
+   وده الملف اللي بيحوّلهم لقيم. muse-ui.css بيبني الشكل على التوكنز دي. */
+
+:root {
+  --m-bg: #14100e;
+  --m-bg-2: #0c0a09;
+  --m-panel: #1b1512;
+  --m-panel-2: #221b15;
+  --m-line: rgba(217, 178, 100, .18);
+  --m-line-soft: rgba(255, 255, 255, .07);
+  --m-gold: #d9b264;
+  --m-gold-2: #f7e6b4;
+  --m-gold-3: #b98f3c;
+  --m-accent: #d9b264;
+  --m-accent-2: #f7e6b4;
+  --m-accent-deep: #b98f3c;
+  --m-txt: #efe4d2;
+  --m-txt-2: #b9a688;
+  --m-txt-3: #8d8073;
+  --m-r-sm: 12px;
+  --m-r: 18px;
+  --m-r-lg: 26px;
+  --m-shadow-1: 0 1px 0 rgba(255, 255, 255, .04), 0 8px 22px rgba(0, 0, 0, .28);
+  --m-shadow-2: 0 2px 0 rgba(255, 255, 255, .05) inset, 0 18px 44px rgba(0, 0, 0, .42);
+  --m-glow: 0 0 0 1px rgba(217, 178, 100, .22), 0 12px 34px rgba(217, 178, 100, .14);
+  --m-ease: cubic-bezier(.22, .85, .2, 1);
+  --m-zoom: 1;
+}
+
+/* ---------- لوحات الألوان ---------- */
+html[data-accent="blue"] {
+  --m-accent: #6f9fe0; --m-accent-2: #d6e6ff; --m-accent-deep: #3c6ea8;
+  --m-glow: 0 0 0 1px rgba(111, 159, 224, .26), 0 12px 34px rgba(111, 159, 224, .16);
+  --m-line: rgba(111, 159, 224, .22);
+}
+html[data-accent="purple"] {
+  --m-accent: #a58ae6; --m-accent-2: #e6dbff; --m-accent-deep: #6d4fb0;
+  --m-glow: 0 0 0 1px rgba(165, 138, 230, .26), 0 12px 34px rgba(165, 138, 230, .16);
+  --m-line: rgba(165, 138, 230, .22);
+}
+html[data-accent="green"] {
+  --m-accent: #7fc9a4; --m-accent-2: #d9f5e6; --m-accent-deep: #3f8a66;
+  --m-glow: 0 0 0 1px rgba(127, 201, 164, .26), 0 12px 34px rgba(127, 201, 164, .16);
+  --m-line: rgba(127, 201, 164, .22);
+}
+
+/* ---------- الوضع الفاتح ---------- */
+html[data-theme="light"] {
+  --m-bg: #fbf6ec;
+  --m-bg-2: #f3ebdc;
+  --m-panel: #fffdf8;
+  --m-panel-2: #fdf6e9;
+  --m-line: rgba(150, 116, 60, .22);
+  --m-line-soft: rgba(90, 70, 40, .14);
+  --m-txt: #2c2419;
+  --m-txt-2: #5f5140;
+  --m-txt-3: #8c7c66;
+  --m-shadow-1: 0 1px 0 rgba(255, 255, 255, .9), 0 10px 24px rgba(120, 92, 48, .12);
+  --m-shadow-2: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px rgba(120, 92, 48, .16);
+}
+html[data-theme="light"][data-accent="gold"] { --m-accent: #b5862f; --m-accent-2: #e8c887; --m-accent-deep: #8a6320; }
+html[data-theme="light"][data-accent="blue"] { --m-accent: #3c6ea8; --m-accent-2: #a8c8ee; --m-accent-deep: #2a4f7c; }
+html[data-theme="light"][data-accent="purple"] { --m-accent: #6d4fb0; --m-accent-2: #bda8ee; --m-accent-deep: #4d3580; }
+html[data-theme="light"][data-accent="green"] { --m-accent: #3f8a66; --m-accent-2: #9ad9b8; --m-accent-deep: #2c6349; }
+
+/* ---------- حجم الخط ---------- */
+html[data-size="s"] { --m-zoom: .94; }
+html[data-size="l"] { --m-zoom: 1.1; }
+html[data-size] { zoom: var(--m-zoom); }
+
+/* ---------- تقليل الحركة ---------- */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: .001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) *,
+  html:not([data-motion="on"]) *::before,
+  html:not([data-motion="on"]) *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* ---------- أساسيات ---------- */
+body {
+  letter-spacing: .002em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(217, 178, 100, .3); color: #fff8ea; }
+html[data-theme="light"] ::selection { background: rgba(217, 178, 100, .35); color: #2c2419; }
+h1, h2, h3 { letter-spacing: -.005em; text-wrap: balance; }
+p { line-height: 1.85; }
+
+/* ---------- الوضع الفاتح للصفحات الصغيرة (ملفي / المراجعة / الإحصائيات / الإعدادات / لوحة الشرف / عن الموقع) ---------- */
+html[data-theme="light"] .card,
+html[data-theme="light"] .kpi,
+html[data-theme="light"] .podium,
+html[data-theme="light"] .empty,
+html[data-theme="light"] .tabs,
+html[data-theme="light"] .li,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .panel {
+  background: linear-gradient(180deg, #fffdf8, #fdf6e9) !important;
+  border-color: var(--m-line) !important;
+  color: var(--m-txt) !important;
+}
+html[data-theme="light"] .nm,
+html[data-theme="light"] .kpi b,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] .brand { color: #3a2d1b !important; }
+html[data-theme="light"] .sub,
+html[data-theme="light"] .foot,
+html[data-theme="light"] .kpi span,
+html[data-theme="light"] .li .n { color: var(--m-txt-2) !important; }
