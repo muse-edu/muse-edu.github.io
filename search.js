@@ -260,13 +260,19 @@
 
   function start() {
     injectCSS();
-    if (!build()) {
-      var n = 0;
-      var iv = setInterval(function () {
-        n++;
-        if (build() || n > 40) clearInterval(iv);
-      }, 150);
-    }
+    build();
+    try {
+      var mo = new MutationObserver(function () {
+        if (!document.querySelector('.msrch')) build();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      if (document.querySelector('.msrch') || n > 60) clearInterval(iv);
+      else build();
+    }, 200);
     seekFromQuery();
   }
 
