@@ -44,6 +44,32 @@
     }
   }
 
+
+  /* «اختبرني» محتاج نت: الزرار يقولها بدل ما يفتح لوحة فاضية */
+  function quizGuard(e) {
+    if (navigator.onLine !== false) return;
+    var t = e.target && e.target.closest ? e.target.closest('.qz-btn') : null;
+    if (!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    t.classList.add('is-offline');
+    t.setAttribute('title', 'اختبرني محتاج نت');
+    var old = document.querySelector('.muse-toast');
+    if (!old) {
+      old = document.createElement('div');
+      old.className = 'muse-toast';
+      old.setAttribute('role', 'status');
+      old.style.cssText = 'position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:86vw;z-index:99999;'
+        + 'padding:10px 18px;border-radius:999px;background:linear-gradient(160deg,#f7e6b4,#d9b264);color:#241a09;'
+        + 'font:800 13px/1.6 Tajawal,system-ui,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.5);pointer-events:none;text-align:center';
+      document.body.appendChild(old);
+    }
+    old.textContent = 'اختبرني محتاج نت';
+    clearTimeout(old._t);
+    old._t = setTimeout(function () { old.remove(); }, 2400);
+  }
+  document.addEventListener('click', quizGuard, true);
+
   document.addEventListener('error', function (e) {
     if (e.target && e.target.tagName === 'VIDEO') refresh();
   }, true);
