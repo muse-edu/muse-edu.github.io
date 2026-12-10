@@ -110,3 +110,9 @@ html[data-theme="light"] body .ch-b,
 html[data-theme="light"] body .podium b,
 html[data-theme="light"] body .kpi b { color: #8a6320 !important; }
 
+html[data-theme="light"] body .spr-t b { color: #8a6320 !important; }
+html[data-theme="light"] body .spr-t span { color: #5f5140 !important; }
+html[data-theme="light"] body .wk b { color: #8a6320 !important; }
+html[data-theme="light"] body .wk-me-top span { color: #5f5140 !important; }
+html[data-theme="light"] body .nb-sec span { color: #5f5140 !important; }
+
