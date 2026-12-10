@@ -4,6 +4,18 @@
   if (window.__museShare) return;
   window.__museShare = 1;
 
+  /* صفحات الفصل: بنرفع زرار فهيم فوق شريط التحميل وبنسب مكان تحته
+     عشان مفيش زرار يتغطى على الموبايل. */
+  try {
+    if (/^\/chapter\//.test(location.pathname) && !document.getElementById('muse-chapter-spacing')) {
+      var _cs = document.createElement('style');
+      _cs.id = 'muse-chapter-spacing';
+      _cs.textContent = '.ai-fab{bottom:calc(96px + env(safe-area-inset-bottom))!important}'
+        + 'body{padding-bottom:calc(26px + env(safe-area-inset-bottom))}';
+      (document.head || document.documentElement).appendChild(_cs);
+    }
+  } catch (e) {}
+
   /* عدّاد فتح الفصول — محلي على الجهاز بس، بيقراه /stats/ */
   try {
     var _vm = /^\/chapter\/([^\/]+)\/([^\/]+)/.exec(location.pathname);
