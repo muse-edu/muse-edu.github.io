@@ -70,9 +70,16 @@
   function compute() {
     var c = collect(), pos = c.pos, dur = c.dur, notes = c.notes;
     var subs = {};
-    var S = (typeof window.subjects !== 'undefined' && window.subjects) ? window.subjects : null;
-    var bySlug = {};
-    if (S) S.forEach(function (s) { bySlug[s.slug] = s.name || s.title || s.slug; });
+    var bySlug = { madkhal: 'مدخل العلوم التربوية والنفسية', tarikh: 'تاريخ الموسيقى العالمية', manahij: 'المناهج وتنظيماتها',
+                   nazariya: 'قواعد الموسيقى النظرية', arabiyya: 'قواعد الموسيقى العربية (١)', urud: 'عروض موسيقى' };
+    var S = null;
+    try { if (typeof subjects !== 'undefined' && Array.isArray(subjects)) S = subjects; } catch (e) {}
+    if (!S && Array.isArray(window.subjects)) S = window.subjects;
+    if (!S && window.subjects && typeof window.subjects === 'object') {
+      var vals = Object.keys(window.subjects).map(function (k) { return window.subjects[k]; });
+      if (vals.length && vals[0] && vals[0].slug) S = vals;
+    }
+    if (S && S.forEach) S.forEach(function (s) { if (s && s.slug) bySlug[s.slug] = s.name || s.title || s.slug; });
 
     var points = 0;
     for (var key in pos) {
