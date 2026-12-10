@@ -1285,7 +1285,7 @@ if ((all[key] || 0) >= pct) return;
 all[key] = pct;
 localStorage.setItem(scopeKeys().w, JSON.stringify(all));
 routeCache.clear();
-} catch (error) { /* التخزين مش متاح */ }
+} catch (error) {  }
 }
 const fileUrl = (name) => BASE + '/' + name;
 const to = (path) => BASE + path;
@@ -1419,6 +1419,7 @@ return '<a class="nb-now" href="' + to('/chapter/' + subject.slug + '/' + chapte
 function heroFonts() {
 if (document.getElementById('heroFonts')) return;
 var l = document.createElement('link');
+['/fonts/hero-ar.woff2','/fonts/hero-lat.woff2'].forEach(function(h){var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='';p.href=h;document.head.appendChild(p)});
 l.id = 'heroFonts'; l.rel = 'stylesheet'; l.href = '/hero-fonts.css';
 document.head.appendChild(l);
 }
@@ -1492,7 +1493,7 @@ full: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="curre
 function readStored(key, fallback) {
 try { const value = parseFloat(localStorage.getItem(key)); return isNaN(value) ? fallback : value; } catch (error) { return fallback; }
 }
-function writeStored(key, value) { try { localStorage.setItem(key, String(value)); } catch (error) { /* التخزين مش متاح */ } }
+function writeStored(key, value) { try { localStorage.setItem(key, String(value)); } catch (error) {  } }
 function fmtTime(seconds) {
 seconds = Math.max(0, Math.floor(seconds || 0));
 const m = Math.floor(seconds / 60);
@@ -1978,7 +1979,7 @@ function adoptScope(uid) {
             localStorage.removeItem(POS_KEY);
             localStorage.setItem(OWNER_KEY, uid);
         }
-    } catch (error) { /* التخزين مش متاح */ }
+    } catch (error) {  }
     routeCache.clear();
 }
 const AUTH_FLAG = 'ls-auth-seen';
@@ -2017,7 +2018,7 @@ function writePos(key, seconds, pct) {
         const all = readPos();
         all[key] = { p: Math.max(0, Math.round(seconds)), t: Date.now(), pct: pct };
         localStorage.setItem(scopeKeys().p, JSON.stringify(all));
-    } catch (error) { /* التخزين مش متاح */ }
+    } catch (error) {  }
 }
 
 function authNote(text) {
@@ -2239,7 +2240,7 @@ async function startSignIn() {
     if (inAppBrowser()) { showInAppHint(); return; }
     authBusy = true;
     try {
-        try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ }
+        try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) {  }
         const h = await loadFirebase();
         watchAuth();
         const kept = await ensurePersistence(h);
@@ -2313,7 +2314,7 @@ async function mergeCloud(user) {
         localStorage.setItem(scope.w, JSON.stringify(watched));
         localStorage.setItem(scope.p, JSON.stringify(positions));
         routeCache.clear();
-    } catch (error) { /* التخزين مش متاح */ }
+    } catch (error) {  }
     try {
         await h.dbMod.setDoc(ref, { chapters: merged, updated: Date.now() }, { merge: true });
     } catch (error) {
@@ -2355,7 +2356,7 @@ function watchAuth() {
             const first = user && (!currentUser || currentUser.uid !== user.uid);
             currentUser = user;
             profilePhoto = '';
-            if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) { /* التخزين مش متاح */ } }
+            if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) {  } }
             if (user) adoptScope(user.uid);
             syncAuthUI();
             if (user) loadProfile(h, user.uid);
@@ -2367,7 +2368,7 @@ function watchAuth() {
 
 function startAuthWarmup() {
     let seen = false;
-    try { seen = localStorage.getItem(AUTH_FLAG) === '1' || persistedSession(); } catch (error) { /* التخزين مش متاح */ }
+    try { seen = localStorage.getItem(AUTH_FLAG) === '1' || persistedSession(); } catch (error) {  }
     const run = () => { watchAuth(); };
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: seen ? 800 : 3000 });
     else window.setTimeout(run, seen ? 300 : 1500);
