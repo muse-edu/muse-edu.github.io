@@ -22,6 +22,7 @@ a{color:var(--gold);text-decoration:none}
 h1{font-size:26px;margin:8px 0 4px;color:var(--gold2)}
 .sub{color:var(--mut);font-size:13px;margin:0 0 20px;line-height:1.8}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 24px}
+.kpis.k3{grid-template-columns:repeat(3,1fr);margin-bottom:6px}
 .kpi{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),#171310;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px 10px;text-align:center}
 .kpi b{display:block;font-size:22px;color:var(--gold2);line-height:1.2}
 .kpi b.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
@@ -62,100 +63,109 @@ h1{font-size:26px;margin:8px 0 4px;color:var(--gold2)}
 <script src="/data/chapters.js"></script>
 <script>
 (function () {
-  var pos = {}, dur = {}, notes = {}, views = {}, review = {};
-  function rd(k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
-  try {
-    var keys = ['ls-pos'];
-    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k); }
-    keys.forEach(function (kk) {
-      var m = rd(kk);
-      for (var key in m) { if (!Object.prototype.hasOwnProperty.call(m, key)) continue; var r = m[key]; if (!r || !r.t) continue; if (!pos[key] || r.t > pos[key].t) pos[key] = r; }
-    });
-  } catch (e) {}
-  dur = rd('ls-dur'); notes = rd('ls-notes'); views = rd('muse-views'); review = rd('muse-review');
-  var cards = (review && review.cards) ? review.cards : {};
-
+  var API = 'https://muse-assistant.muse-edu.workers.dev/stats';
+  var kpis = document.getElementById('kpis');
+  var body = document.getElementById('body');
+  var sub = document.querySelector('.sub');
   var S = (typeof subjects !== 'undefined' && subjects) ? subjects : [];
   var NAMES = {};
-  S.forEach(function (s) { (s.chapters || []).forEach(function (c) { NAMES[s.slug + '/' + c.slug] = { t: c.name || c.title || c.slug, s: s.name }; }); });
-  function nameOf(key) { var n = NAMES[key]; return n ? (n.t + ' · ' + n.s) : key; }
-  function pctOf(key) {
-    var r = pos[key]; if (!r) return 0;
-    if (typeof r.pct === 'number') return Math.max(0, Math.min(100, Math.round(r.pct)));
-    var d = Number(dur[key]) || 0;
-    return d ? Math.max(0, Math.min(100, Math.round((r.p / d) * 100))) : 0;
-  }
-  function isDone(key) { var r = pos[key]; if (!r) return false; if (typeof r.pct === 'number') return r.pct >= 88; var d = Number(dur[key]) || 0; return d ? r.p >= d - 25 : r.p >= 420; }
-  function nCount(key) { var n = notes[key]; if (!n) return 0; if (Array.isArray(n)) return n.length; if (typeof n === 'object') return Object.keys(n).length; return 1; }
+  S.forEach(function (s) { (s.chapters || []).forEach(function (c) { NAMES[s.slug + '/' + c.slug] = c.name || c.title || c.slug; }); });
+  function nameOf(k) { return NAMES[k] || k || 'فصل'; }
   function ar(n) { try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
-  function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60); return ar(m) + ':' + (sec % 60 < 10 ? '٠' : '') + ar(sec % 60); }
-
-  var allKeys = {}, i;
-  for (i in pos) if (Object.prototype.hasOwnProperty.call(pos, i)) allKeys[i] = 1;
-  for (i in dur) if (Object.prototype.hasOwnProperty.call(dur, i)) allKeys[i] = 1;
-  for (i in views) if (Object.prototype.hasOwnProperty.call(views, i)) allKeys[i] = 1;
-
-  var done = 0, secs = 0, noteTotal = 0;
-  Object.keys(allKeys).forEach(function (k) { if (isDone(k)) done++; secs += Number(dur[k]) || 0; noteTotal += nCount(k); });
-
-  document.getElementById('kpis').innerHTML =
-    '<div class="kpi"><b>' + ar(done) + '</b><span>فصل خلّصته</span></div>' +
-    '<div class="kpi"><b class="ltr">' + mmss(secs) + '</b><span>وقت استماع</span></div>' +
-    '<div class="kpi"><b>' + ar(noteTotal) + '</b><span>ملاحظة</span></div>' +
-    '<div class="kpi"><b>' + ar(Object.keys(cards).length) + '</b><span>بطاقة مراجعة</span></div>';
-
-  function bars(list, unit, red) {
-    if (!list.length) return '';
-    var max = list[0].v || 1, h = '';
-    list.forEach(function (o, idx) {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function did() { try { return (typeof window.getDid === 'function') ? window.getDid() : (localStorage.getItem('muse_did') || ''); } catch (e) { return ''; } }
+  function mmss(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return ar(m) + ':' + (s < 10 ? '٠' : '') + ar(s); }
+  function kpi(v, label, ltr) { return '<div class="kpi"><b' + (ltr ? ' class="ltr"' : '') + '>' + v + '</b><span>' + label + '</span></div>'; }
+  function bars(list, red) {
+    var max = 1;
+    list.forEach(function (o) { if (o.v > max) max = o.v; });
+    var h = '';
+    list.forEach(function (o, i) {
       var w = Math.max(7, Math.round(o.v / max * 100));
-      h += '<div class="li' + (red ? ' red' : '') + '"><div class="n">' + ar(idx + 1) + '</div>' +
-           '<div class="nm">' + o.t + '</div><div class="tr"><div class="fl" data-w="' + w + '"></div></div>' +
-           '<div class="v">' + o.d + '</div></div>';
+      h += '<div class="li' + (red ? ' red' : '') + '"><div class="n">' + ar(i + 1) + '</div>' +
+        '<div class="nm">' + esc(o.t) + '</div><div class="tr"><div class="fl" data-w="' + w + '"></div></div>' +
+        '<div class="v">' + ar(o.v) + '</div></div>';
     });
     return h;
   }
-  function topBy(obj, fn) {
-    var out = [];
-    Object.keys(obj).forEach(function (k) { var v = fn(k); if (v > 0) out.push({ k: k, v: v }); });
-    out.sort(function (a, b) { return b.v - a.v; });
-    return out;
+  function paint() {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.fl'), function (el, i) {
+        setTimeout(function () { el.style.width = (el.getAttribute('data-w') || 0) + '%'; }, 60 + i * 55);
+      });
+    }); });
   }
 
-  var h = '';
-  var opened = topBy(views, function (k) { return Number(views[k]) || 0; }).slice(0, 5)
-    .map(function (o) { return { t: nameOf(o.k), v: o.v, d: ar(o.v) }; });
-  h += '<div class="sect">أكتر فصل بتفتحه</div>' + (opened.length ? bars(opened) :
-    '<div class="empty">لسه مفتحتش فصول من بعد ما الإحصائيات اشتغلت. افتح أي فصل وارجع هنا.</div>');
-
-  var prog = topBy(pos, pctOf).filter(function (o) { return o.v > 0; }).slice(0, 5)
-    .map(function (o) { return { t: nameOf(o.k), v: o.v, d: ar(o.v) + '%' }; });
-  h += '<div class="sect">أكتر فصل متقدّم فيه</div>' + (prog.length ? bars(prog) :
-    '<div class="empty">لسه مفيش تقدم محفوظ. شغّل أي فصل وهيتسجل هنا.</div>');
-
-  var wrong = [];
-  Object.keys(cards).forEach(function (id) {
-    var r = cards[id] || {}, w = Number(r.w) || 0;
-    if (!w) return;
-    var parts = String(id).split('#'), key = parts[0], num = Number(parts[1]) || 0;
-    wrong.push({ t: 'سؤال ' + ar(num + 1) + ' — ' + nameOf(key), v: w, d: ar(w) });
-  });
-  wrong.sort(function (a, b) { return b.v - a.v; });
-  h += '<div class="sect">أكتر سؤال بتغلط فيه</div>' + (wrong.length ? bars(wrong.slice(0, 5), '', true) :
-    '<div class="empty">مفيش أخطاء مسجّلة. جرّب «المراجعة السريعة» وهنعرف هنا إيه اللي محتاج تركيز.</div>');
-
-  document.getElementById('body').innerHTML = h;
-  requestAnimationFrame(function () { requestAnimationFrame(function () {
-    Array.prototype.forEach.call(document.querySelectorAll('.fl'), function (el, idx) {
-      setTimeout(function () { el.style.width = (el.getAttribute('data-w') || 0) + '%'; }, 60 + idx * 55);
+  /* من جهازك: وقت الاستماع والفصول والملاحظات */
+  function local() {
+    var pos = {}, dur = {}, notes = {};
+    function rd(k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+    try {
+      var keys = ['ls-pos'];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ls-pos:') === 0 && keys.indexOf(k) < 0) keys.push(k); }
+      keys.forEach(function (kk) {
+        var m = rd(kk);
+        for (var key in m) { if (!Object.prototype.hasOwnProperty.call(m, key)) continue; var r = m[key]; if (!r || !r.t) continue; if (!pos[key] || r.t > pos[key].t) pos[key] = r; }
+      });
+    } catch (e) {}
+    dur = rd('ls-dur'); notes = rd('ls-notes');
+    var done = 0, secs = 0, ntot = 0;
+    Object.keys(pos).forEach(function (k) {
+      var r = pos[k] || {}, d = Number(dur[k]) || 0, p = Number(r.p) || 0;
+      secs += p;
+      if (typeof r.pct === 'number' ? r.pct >= 88 : (d ? p >= d - 25 : p >= 420)) done++;
     });
-  }); });
+    Object.keys(notes).forEach(function (k) { var n = notes[k]; ntot += Array.isArray(n) ? n.length : (n && typeof n === 'object' ? Object.keys(n).length : (n ? 1 : 0)); });
+    return { done: done, secs: secs, notes: ntot };
+  }
 
-  var btn = document.createElement('button');
-  btn.className = 'mini'; btn.type = 'button'; btn.textContent = 'امسح عدّاد الفتح';
-  btn.addEventListener('click', function () { try { localStorage.removeItem('muse-views'); } catch (e) {} location.reload(); });
-  document.getElementById('body').appendChild(btn);
+  function renderLocal() {
+    var L = local();
+    return '<div class="sect">من جهازك</div>' +
+      '<div class="kpis k3">' + kpi(mmss(L.secs), 'وقت استماع', true) + kpi(ar(L.done), 'فصل خلّصته') + kpi(ar(L.notes), 'ملاحظة') + '</div>' +
+      '<p class="foot">الأرقام دي محفوظة على الجهاز ده بس. اللي فوق بيتحسب من أسئلتك واختباراتك على حسابك.</p>';
+  }
+
+  var d = did();
+  if (!d) {
+    kpis.innerHTML = kpi('—', 'سؤال لفهيم') + kpi('—', 'سؤال في اختبار') + kpi('—', 'إجابة صح') + kpi('—', 'نسبة الصح');
+    body.innerHTML = '<div class="empty">لسه مفيش حساب على الجهاز ده. اسأل فهيم أي سؤال أو جرّب «اختبرني» في أي فصل، وبعدها الإحصائيات هتظهر هنا.</div>' + renderLocal();
+    paint();
+    return;
+  }
+
+  fetch(API + '?did=' + encodeURIComponent(d), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+    .then(function (j) {
+      if (!j || j.ok === false) throw new Error('bad');
+      var t = j.totals || {}, ask = Number(t.ask) || 0, quiz = Number(t.quiz) || 0, cor = Number(t.correct) || 0;
+      var pct = quiz ? Math.round(cor / quiz * 100) : 0;
+      if (sub) sub.textContent = 'آخر ' + ar(Number(j.days) || 7) + ' أيام · كل رقم هنا متحسب من أسئلتك لفهيم واختباراتك.';
+      kpis.innerHTML = kpi(ar(ask), 'سؤال لفهيم') + kpi(ar(quiz), 'سؤال في اختبار') +
+        kpi(ar(cor), 'إجابة صح') + kpi(quiz ? ar(pct) + '%' : '—', 'نسبة الصح');
+      var h = '';
+      if (!ask && !quiz) {
+        h += '<div class="empty">لسه مفيش نشاط متسجّل. افتح أي فصل، دوس «اختبرني» أو اسأل فهيم، وارجع هنا تشوف نفسك بتتحسن فين.</div>';
+      } else {
+        var studied = (j.most_studied || []).slice(0, 5).map(function (o) { return { t: nameOf(o.chapter) || o.title, v: Number(o.count) || 0 }; })
+          .filter(function (o) { return o.v > 0; });
+        h += '<div class="sect">أكتر فصل بتذاكره</div>' + (studied.length ? bars(studied) :
+          '<div class="empty">لسه مفيش فصل اتكرر. اسأل فهيم في فصل معيّن وهيتحسب هنا.</div>');
+        var missed = (j.most_missed || []).slice(0, 5).map(function (o) { return { t: o.question || o.title || 'سؤال', v: Number(o.count) || 0 }; })
+          .filter(function (o) { return o.v > 0; });
+        h += '<div class="sect">أكتر سؤال بتغلط فيه</div>' + (missed.length ? bars(missed, true) :
+          '<div class="empty">مفيش أخطاء متسجّلة لحد دلوقتي. جرّب «اختبرني» وهنعرف هنا إيه اللي محتاج تركيز.</div>');
+      }
+      body.innerHTML = h + renderLocal();
+      paint();
+    })
+    .catch(function () {
+      kpis.innerHTML = kpi('—', 'سؤال لفهيم') + kpi('—', 'سؤال في اختبار') + kpi('—', 'إجابة صح') + kpi('—', 'نسبة الصح');
+      body.innerHTML = '<div class="empty">مش قادر أجيب الإحصائيات دلوقتي — الصفحة محتاجة نت.</div>' + renderLocal();
+      paint();
+    });
 })();
+
 </script>
 </body>
 </html>
