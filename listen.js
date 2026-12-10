@@ -104,8 +104,8 @@
     if (!S.on) return;
     if (S.i >= S.parts.length) { stop(btn); toast('خلص الشرح'); return; }
     var u = new SpeechSynthesisUtterance(S.parts[S.i]);
-    u.lang = S.voice ? S.voice.lang : 'ar-EG';
-    if (S.voice) u.voice = S.voice;
+    u.lang = (S.voice && S.voice.lang) ? S.voice.lang : 'ar-EG';
+    try { if (S.voice) u.voice = S.voice; } catch (e) { /* بعض المتصفحات بترفض كائن صوت مش أصلي */ }
     u.rate = 0.97;
     u.pitch = 1;
     u.onend = function () { S.i += 1; speakNext(btn); };
