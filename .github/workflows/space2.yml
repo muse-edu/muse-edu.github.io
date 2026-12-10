@@ -1,0 +1,40 @@
+name: "Chapter fab spacing 2"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: spacing2
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: write and commit
+        run: |
+          set -e
+          rm -f /tmp/f.b64
+          printf '%s' 'H4sIAFuwGmsC/7U7XZPbxpHv+hUjuhKCEgkSXC6XS+5uTpZdZV9ZkuvkSu5qvacCgSEJLQjwAHA/wrDqJEuyrMqLq+7e7ulSOdm+2C7FTrmUvPlXkK/5JeluDIAZAMtdOXf6IIGZnp6e7p6enu5m8wa7Mw85++u//wdb/XH1avVy9Yr9+L+r7/Fh/cmPf2E32frJ+sX62foTtvrT+tHq69WXCPB6/YytXkLX0/Xz9ePV6x//ol9jjK2+WL9Yfbf6avXN6tv1U/YrPmT3J2bA2a0P32cw6Mn6s3TY6gt4erF+svotAxxP1s/Z+unqe/z4FiCfw3DEtn4G+L6JByWEQOeL9WMchKS8XH0VAwEN7Ebzmjaae1bk+B7TamwBVDkjpp06nu2f6g8eTGG5RFKNBTyaB94AIIq9bJ8Zg2vQ1byRrBvmicl4BA1P+kjdM2DSo9XrjHXrR+tPgban+AB8YcDIV8CRH2ggsOVrWDgsmeHqiegvYL3rT6AX2AndsJRPkY/AydcoBGiG/keA4ntpkhcA+ufVD8jLcpYSHxiLgnNiQMyC5r9+3LQm5iziwcfNph7xMNJc3zKRVfrMjCaeOQWu/Pzn7LrtW/Mp9yJ9zKN3XY6Pb5+/b2tV5E9DIGmEM9NyvHG1VhOzMHZiBuyBFQL3UhRWwM2ICyxaNYzOXV6tDcQAANYdG+DLUctgET+LbvteBGgQXjedxsgcLoZ+FPnTvmW6lrbbnZ2BxnLvRAvNEW+AIM2G44U8asRgtdp1Zzrzg8j0omVVIGcwpKrT/P+HCIe+fb6YmbYN62jIONuX41ymC9dSPk64abPf/CZjbPIgWFvTzdmMe/btiePaGjBM8HgJn0sGYrYmTAP5LpaJWr+GPfo5aNS3oK2ofJl2485CkwB78WvcdbKerf6w/hQG/RH0H/T3t/EmfYyquf6UNcPIjMJmXv1ILU6mIDZFCbVDeDu6Wcuemjo/41aJWg5SNQY8OX07BrzQemgcId+bVfjE1/ZRnT2YmjPoXSwTfhJNSfM/3r93F6YIQk4zuvcjPzDHHLX+/YhPhbqfOPw0rNaQ99XFMn4AhCpTpZmI46S00HT44PgImrW78+mQB1rSREhaNaDUSChTKAhLKKjH9IZRABrljM4JWW2jlJE9t+/fx+0S6yYqejhpDCNvYTvhzDXP+47nOh5ovsvPBqbrjL2G' >> /tmp/f.b64
+          printf '%s' 'AzOHfQt0igeDsTnr78zOBlMzGDteI/JnfaMF70Kz+z1QZmMbGoZ+YMPODUzbmYf93d3dtK1vAEzou7DPg/HQ1NqdVt3Y3aobre263mnXBkPTOh4H/tyz+0UAozawfNcP+m+NtmzL7A5GYAOA6gkPnIheGqHza9432jqSQQ2n3BlPov5OqzWw5kEIg2e+g8tZ5tnQn/gnPFhspAApjBcXE1KE2KkVELPwZLxApvZbrMXMeeRLINMZg/+NIYgHwaezRbpE3rV6KrLIN8NoMfNDB7dEf+SccXsQ24tYdv3WQNgXNC1CUn2ccnDq2NGkPzXPgHSynAN8jlt73ZPTwa8Bhw1E7uKfQTpvIl0UNTN6F4k34xrSYQaNMfajnTe6LZuP62+Ndnh32Km/Ze8O291OKsp2xzBb0nySGLdyQuy1cHlnjXBiwhkN3DQ6QNMWfpAgWnX8q2/XBj4eGtE5sCMKTC8c+cG0T08uHED/ouFaatmU1BOzVAxkutEL6+lYeh0IxWnwE1hW2Pd8j5eIR/e9RTK9UT59K6cj5tCfR+kupO2HH43TAHYcftDWQ9aX7MqH8zACE5BINWlOxYZHjNGGj07CTbFH4FWIYHfYs3fsEpqYmWhjLLQBHrwNm1tgmohdyINEH4Ti5Xe4sVM3dnqwOUAyWyCa3DkI4KUTi92YbAbSHTwLATR16hzvIbcisGpaTXJuNnos5NHBCPRUMqcvNo9hdFVnBaSceSopyrRPdU+gK+5Rzm/liA4jQrxUVkfapE3DcU06Orkr0/hvcx6c3+cucMEPtEwHq9IheZ272SGpDs8t0XZOMm+Mu7rlmmF4F45cXGmKWgIAu3MrgjNoOI+4Vg18YFAdIOHcn4cZpnQ6dIOUZQNl2ZFFGFXOwdqFdHxgN3T7oxHM+Su0WYNrMpUfOMB2UCyt6nvJzJYLZugjZ8pBn2Aq/UFUSwc9QPSAKulW7gkq1oBPQRMFYrasM2O31SoR1zxwUzWMNYulvosfOGCHQcML3kyJ2J3I5Zosc6Q102rqJw8Er2vVGhAIZsPiWvPj8GZzDAJg0AhSmWpivYKaKBtUnNXlY9M6v+3PzjWUQTJ95rcJUswN+oMD0YPNRB+Z+onpzlGBsFNqzqkObAjfc89RfZTRtOv05MBDPaQzr1oASew2QLSql2teZCqz0A7S0iZcqX8srxRd0dv+dGp6' >> /tmp/f.b64
+          printf '%s' 'oGIWcOki9Y61pTgJ7WXA+QtWzW6pylW2yvqsGl97H6MnDre71e9iOHStvwWXWgYHYNAnkpXYQ7LLp0z7d2EtaIqV1xHkFkgPhTwy3ZDHA1P4keM54QTWnpEVW2mPqyaYJViiYM4HEigOFSu5iHewMzlMXVBj2bzIuoxoPfPEGZtgOGGzO7OhbwY23nhLmvVT8C/5R9Kak3Wjn79xgExGMvEMp4nOZ9wfsZkeTTgo9j6qtmBZVZ6FCZCciRJcRVbFVqm0m+SB/RIFy5hT8gwqtNShioel1xl2se3Mz1xnibksQ7ksqm7cVCBJVcIQz1zFSNom2aZFbD/7iRmtkzJLr2Cm+8JWL7NDMpNhGAeEEvbkOjScpqYTudLCeRDIMkOM0IRihi/doyMUJXwLXKXo3SDwg2qtwFzaWIhfB/JSjmWik+FjJhVHpFe992/fu4vGcA/uHgwvjW/7Z/sVvH+0O/Cvwsjx368Y2xU2Ie86fh45rrtfQbeuAp5M4B/z/QrcmwIwcLfRFUtaG8l4fTdtQsffMmf7FboHKM0PwXVO283AMRsTx7Y5tKEGVw72LCeA85pZQKTRqzDrfL8C1AT7la1KU+ntxp1Gu7Q3GWvsZt141DJ7vzLt6V1mbOnbrKv3WOeOsa134HHbbdA7gjaBWwc5JxO8io/89+CAgju7rHAUhNngiwEneWNC4xR3LAnekBOYG3SIwmzQRZ/U7ajMTR1uOILhOI0yD2ioo5VBNRDtSXPes4NLatqnnsw5gvCANhL0SIxrDsmnvGJEEY8/EVCWAqh49FFMMpwP0aN/IwxP6Vj7ko5PpSeJUWfccDyPB+99dOcDIJg2yE3cIDPTO8BTL14KNjXjtnhYwVkfltgjUpIP4faWUxK81m/Qkezyr6gIjgINga+fpCCBfwqTlozGuaATbm2RJp4bIefHtTiSBSP+/7QMl4mhEAxx/ARdy8OSDSGJIViZTl0wkA6CS8fkNSXjy5hie8C5MuZCpyxIeK0RKIZoguhtPvLhCBnWEUnisWD3BdrVvMEa6Z+YTPTh/gdU/ksRf8W0ACVavpRBKeSKxN699Usg9pAIWrBJwEewSZpT3gQGEPPI5cTlr19U4azOAbpkvcijUUY8WT+n5A/RgGmNRyWD6R4vDyskikoGxTFjeRBO8XuY7U+08hfoAJaN41HkeOOyoa/BOryk/19d' >> /tmp/f.b64
+          printf '%s' 'SOVbGDwxrSg/+itY6EvUDAx/v07szQ/Q+qpKZ/CRelYEHKMvigWAu4sUdY5jznHbpSFnN2wA5KXh5nQG4RXQ7WWOl8bDI+GL+wHTsPmYwS0U4FVX/Po9srr6LPAjH/eyPjHDe6feh4E/A7U9B3fHdTUYVmfHYG6QV46XuehkcmA2ADg8PpId9+tkxq4HOl09j3WKL94badUmrGUPg955XEC3PpuD47dgx312DN5bn90U41upLxSvE2FD8KckP8yssyGyRNx4wTKxBjP1KPOARQ+NdR24NbfqbKvEoONZ9hH5jMf8XJGnGUTIb2jWw5nrRLQaKYg0R8tJUIetozogSl+No0HpRURcBcThF7Lr6CqCp8TBCYa7LrqRSZ/sZaZSdWCG1gC+9lI43eXeOJpA482b6m2CaMTgh4A8dI5kj5/EFiK7KRmHpOCKUIyhLg74sCg3hZ6HMT0PkZ50TErRwzxFMU0W0pRCHz5UqIrpspATmkWhN6ALOAtkWTpIgt5RUMlhiPeAPvSlwRJrUmdhH2ZIW3BZS3mSZeHiI7BcNnR52WWmDFuCouBH3OHe/OrxTIR+G7y3EjfACpXka2n+Fl7nDQBU3A94zySUw7I5hQvAcgo3xS73qyG+w5SLUtp1Q4KjAQdlH8P+SZ4D49tp6qLXbbVEoqOD7fHNJn5WsxbbrZ8NkoD7OHDsAcXQ1Mh6IRPUqhvdutGp67tZ+kIExi9Ib8nB7+2amrzAwHy7lctddABKzVOlkXyRy4g5I6Um2tsh42bI6xm90Bi3Lav1EgYXM11vGbaxY3QGuXB7YTAOKRUPUJcKAXNted5169t1YFw3zvDZcLI04IIEy+sP3XmgtWdntZLp7MA8BUJzE2LiMc1ztVT1AAciUIjppRoxdTyt1z45rW+1Kf2jLL8DIkozGbKqbRBou6dItIHJMTilOq1iPqokDfTPmtHa/lntIqF2YwEOilkh2wE3g+BBWvOpN0Bhjlzw5c/jTJ8QIh/xjt2+kKu6EzbgfPcWpbS1LhYHXWrVbNUV0lJYxgH6w6NTzr0sO9UTSUUm9vRVM0lG7xIC2XAhJbt6WbIr1u2BCx5jVl3Sx4RxCcIzeZNIya5Ls1yqdYgVcKudmSR6Vk0S5dJzNJMeiiFGIYFdINczTxZXUBg1pduKc4Pl6Jj5d0o6yVymc26JfGR+9VI+Mtbc8mSj' >> /tmp/f.b64
+          printf '%s' 'xKDtN9KYVqnG0BIvyvwrCle71DgSLtxWoS/lgPVueeK4MJxGScszMoYk5kmyWMq5o+biE1Zj0rdXKtiQWwslQdxG2K6qfwYVUSgp4sKuKdeb+BqUztBiqaJdCCzp2RBuQ8fpInYvUBfcLKUKIgi2RlbL7A3UaoIN019FB0CFLlUCgS+cwp0ptyQxtGfu2F17kJO0VFTTLiVU2LaR70cLCZgsfirLTmpOexuEKSgQHKU6nk2mtqNunH+YctsxmZaVj+x08UBdZA6ccME6kguGz0VHri05cqhLad3ckY4hY636sVeSaSuE5NBjTa6Gqf9LRgpczLu3fqlPzZl0TfQy91a45tU9k0IC+xWMBHo6PmMokF41T8e9iaFHRjGt/YrY5CKWDWI2hy63RTSbQpFVrOiqHmThRU8vBBhV3ASaTJBahMoBVtStX6y+SEel2PeaZhKlXNYEw5BdciQQOZCEJaQQIbW8F01dKgjLnH8cIa5qMpNk6D3bOVHJ5FblYPXfq2+o6lXUDMZ1hFjEunq514QhB4VxMdoK8YHmVaUU5JNtjjfy2b50NQ/040JmSRJlEpCmMkCApZLAiiQSRKhHkkT2aNtmfaHoo1aJ2wq/YxhcYbWgg2hOrlZxgZC5iGnicFcliDhtkiZJpbCEt7G2wwwdO72oEbB0UXuHTEtV7ixSYheBcuFbJ8C4ahC56jwlgdt4FQiNy8iRJYVei7omeXggyeEBljPsNYfwSLFnSqvuV+KXijLyTGxW2oX7ldXv149BR1+CqqqR1crBX//rPwEloTgQgr2W1vLu4Skv44X3WIVje0PKAG3SmGz7SGguWBiad9jyT9fPYB99vvpSqsn/fvVq9TWj8Okz2FV/SALXr4B2EYv9HVXPf4Zl9I9X32HZfFIN/h2VyX+mp4qaag7Y6yuH+gG2PNiPHZk+JUGJrK+oTtAq9W8M7ivikUkpGcXPQItsbuNASh7L8KpqXZIZbRtZZhSf3zQz2r4oL5plJO902M7E6MKX0Rbf+J7LRErhIbyvaZlZVC2CVHyh7OKsNkrc+LIT9QobVGHildgub+mlSr/l+iG/cAFy3Uee/qQK66csQSbozRVHWHMcBkx8F114pIiDKmlVy3XAPsvVFxSS5/osIGf/HT4y5y4evUJ2WSSa1n4xRmKVYhgL+SayatXaGyG56hKk2D6WVXA9ApeT' >> /tmp/f.b64
+          printf '%s' 'R1TSIJ51wh5G4Lvkm4CncC72mTd3XTkhYNJPSkxJrpR4Ab+QJIv+DkYyhZoknk2uerK4hGN+bvunXlEOVIiRBoir74awDUGw6QSEnLA3b2CK5yX4Wfhrms/jX9nE6Z7vV3+Ghid9/LHND2BkX6e/6HkZZ85W34Jxfc7od0tUoITG6geEe7p6Tb+FoISctA/GczOwNZXN09nmTHEdjJXN/UyRKVY7nVHRDeo01cFlISTy65KgcBqjTpI10xkGhN9GgwQXh9suVmr/U6EIbkhmZXgZaJzr0cnwiYxPbDnfnLaJg1Hh6+DaxdcCtodZHH+GaAN6OIAG0UdtAU5EYC4fRXEbPSEgdapbv0AKTvkLUQQe12c38Di/A0ZaJ4utpRM2BA03wWCT3wfXntgfl82d+AlZUU9DK/BdPNNI/nXM3cE+cE6wXAlsVKrqFyIION7mEgRJMXJWiiXwdqni6trmEki0P/mtVQAio3EpFPC1JIXm+qb9wfDqqYyGO2w8DMsyGRs9W2CqM0srnhW/VmBMe8IAs0zVpjvU5Wabj3ignD8X3zS5W1aNZpnZsSwVpcfIEj7Eb0o5kdSUFI+kTXEeKJ1sg/nbYMGT8uE3tt8lhSaKPactH6miKjn1RHsImwazyeaYAjVJR5wNF7V8clqbyuni8jYq1avFRmJZZ3HBY1LlNsX7oMdPwUuOCPO9YciDE2CKWpQYCyg5ezO5YbIgFZwAouepr/sxKk1Re9yzFioCcj/etXXM5UUBVzfx8lpO47HE+fw+UClKAVEr6BeTmyT7zr07IlX2AYCTc0I00xRUPiKWMLi2rOHn3wBREJthxTsAAA==' >> /tmp/f.b64
+          base64 -d /tmp/f.b64 | gunzip > share.js
+          node --check share.js
+          grep -c 'muse-fab{bottom' share.js
+          wc -c share.js
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add share.js
+          if git diff --cached --quiet; then echo nothing; else git commit -m "chapter: lift the drawer button above the download bar too"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
