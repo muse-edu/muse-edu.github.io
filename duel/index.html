@@ -763,13 +763,22 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   $('bCreate').addEventListener('click', function () {
     setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
     var ch = CHAPTERS[subSel.value].c[chSel.value], btn = $('bCreate'); btn.disabled = true; btn.textContent = 'بيجهّز الأسئلة من الكتاب…';
-    fetch('/videos/captions/' + ch.f, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
-      .then(function (t) { return post('create', { name: name, chapter: ch.k, count: S.count, secs: S.secs, text: cleanVtt(t).slice(0, 6000) }); })
+    var subj = CHAPTERS[subSel.value], startAt = +chSel.value;
+    var extra = S.count > 25 ? 4 : 1;
+    var picks = subj.c.slice(startAt, startAt + extra);
+    Promise.all(picks.map(function (c) {
+      return fetch('/videos/captions/' + c.f, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) { return { chapter: c.k, text: cleanVtt(t).slice(0, 6000) }; }).catch(function () { return null; });
+    })).then(function (list) {
+      list = list.filter(function (x) { return x && x.text && x.text.length >= 200; });
+      if (!list.length) { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش نص كفاية للفصل ده.'); return null; }
+      return post('create', { name: name, chapter: ch.k, count: S.count, secs: S.secs, chapters: list, text: list[0].text });
+    })
       .then(function (j) {
         btn.disabled = false; btn.textContent = 'اعمل غرفة';
         if (!j.ok) { setErr('eCreate', errText(j, j._status)); return; }
         S.code = j.code; S.name = name; S.owner = true; S.chapterTitle = ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
-        if (j.generated != null && j.generated < j.requested) toast('اتولّد ' + ar(j.generated) + ' سؤال من ' + ar(j.requested)); apply(j);
+        if (j && j.total != null && j.requested != null && j.total < j.requested) toast('الغرفة فيها ' + ar(j.total) + ' سؤال من ' + ar(j.requested)); apply(j);
       }).catch(function () { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
   });
   function joinCode(code, name) {
