@@ -32,6 +32,9 @@
     + '.fa-in{flex:1;min-width:0;background:#1f1915;border:1px solid #3a3029;border-radius:14px;padding:11px 13px;color:#f4ece0;font:inherit;font-size:13px}'
     + '.fa-in:focus{outline:none;border-color:rgba(200,164,92,.55)}'
     + '.fa-send{border:0;border-radius:14px;padding:0 16px;background:linear-gradient(160deg,#c8a45c,#8f6f34);color:#1a1209;font:inherit;font-size:13px;font-weight:700;cursor:pointer}'
+    + '.fa-strip{margin-top:8px;font-size:11px;color:#cbb89c;border:1px solid rgba(217,178,100,.28);background:rgba(217,178,100,.08);border-radius:9px;padding:5px 9px;display:inline-block}'
+    + '.fa-go{margin-top:9px;display:inline-block;border:1px solid rgba(200,164,92,.45);background:rgba(200,164,92,.12);color:#f0dfbd;border-radius:11px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}'
+    + '.fa-res{display:block;margin-top:7px;padding:9px 11px;border:1px solid rgba(200,164,92,.28);border-radius:11px;background:rgba(200,164,92,.08);color:#f0dfbd;text-decoration:none;font-size:12.5px;line-height:1.6}'
     + '@media(min-width:760px){.fa-fab{inset-inline-start:20px}.fa-sheet{inset-inline-start:20px;inset-inline-end:auto;width:400px;bottom:calc(88px + env(safe-area-inset-bottom));border-radius:20px;border:1px solid #322922}}';
 
   function css() {
@@ -151,6 +154,54 @@
 
   var WORKER = 'https://muse-assistant.muse-edu.workers.dev/';
 
+  /* حقول فهيم: cantAnswer / degraded / fromChapter */
+  var FLAGS = { cantAnswer: false, degraded: false, fromChapter: false, search: null };
+  function resetFlags() { FLAGS = { cantAnswer: false, degraded: false, fromChapter: false, search: null }; }
+  function noteFlags(d) {
+    if (!d || typeof d !== 'object') return;
+    if (d.cantAnswer) FLAGS.cantAnswer = true;
+    if (d.degraded) FLAGS.degraded = true;
+    if (d.fromChapter) FLAGS.fromChapter = true;
+    if (d.search && typeof d.search.length === 'number' && d.search.length) FLAGS.search = d.search;
+  }
+  function openLocalSearch(q) {
+    var box = document.querySelector('#msrch input, .msrch-in, [data-search] input, input[type=search]');
+    if (!box) return false;
+    box.focus();
+    if (q) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    try { box.scrollIntoView({ block: 'center' }); } catch (e) {}
+    return true;
+  }
+  function renderFlags(out, q) {
+    if (!out || !out.parentNode) return;
+    var wrap = document.createElement('div');
+    if (FLAGS.degraded || FLAGS.fromChapter) wrap.appendChild(el('div', 'fa-strip', 'إجابة محدودة — من نص الفصل'));
+    if (FLAGS.cantAnswer) {
+      var list = FLAGS.search;
+      if (list && list.length) {
+        list.slice(0, 3).forEach(function (r) {
+          var a = el('a', 'fa-res', String(r.title || r.t || r.chapter || 'نتيجة'));
+          a.href = r.url || r.href || '#';
+          if (r.snippet || r.text) {
+            var sp = el('span', null, String(r.snippet || r.text).slice(0, 90));
+            sp.style.display = 'block'; sp.style.color = '#8d8073'; sp.style.fontSize = '10.5px'; sp.style.marginTop = '3px';
+            a.appendChild(sp);
+          }
+          wrap.appendChild(a);
+        });
+      } else {
+        var b = el('button', 'fa-go', 'دوّر في نص الفصل');
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (openLocalSearch(q)) return;
+          b.textContent = 'افتح الفصل واستخدم البحث جواه';
+          b.disabled = true;
+        });
+        wrap.appendChild(b);
+      }
+    }
+    if (wrap.childNodes.length) out.appendChild(wrap);
+  }
   function consumeSSE(res, out) {
     var reader = res.body.getReader(), dec = new TextDecoder(), buf = '', text = '';
     function line(raw) {
@@ -158,6 +209,7 @@
       if (raw.indexOf('{') !== 0) return;
       var d;
       try { d = JSON.parse(raw); } catch (e) { return; }
+      noteFlags(d);
       if (d && typeof d.delta === 'string' && d.delta) {
         text += d.delta;
         out.textContent = text;
@@ -188,6 +240,7 @@
         return consumeSSE(r, out).then(function (t) { return t && t.trim() ? t : ''; });
       }
       return r.json().then(function (d) {
+        noteFlags(d);
         var t = (d && (d.reply || d.answer || d.text)) || '';
         if (t) { out.textContent = t; log.scrollTop = log.scrollHeight; return t; }
         if (d && d.message) { out.textContent = d.message; log.scrollTop = log.scrollHeight; return '__shown'; }
@@ -207,9 +260,10 @@
     say('me', q);
     var out = say('bot', '…');
     out.classList.add('fa-wait');
+    resetFlags();
     general(q, out).then(function (t) {
       out.classList.remove('fa-wait');
-      if (t === '__shown' || (t && String(t).trim())) return;
+      if (t === '__shown' || (t && String(t).trim())) { renderFlags(out, q); return; }
       if (out.parentNode) out.parentNode.removeChild(out);
       answer(q);
     }).catch(function () {
