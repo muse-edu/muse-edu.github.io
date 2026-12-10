@@ -344,7 +344,7 @@
       + '</div>'
       + '<nav class="muse-nav">' + navHtml + '</nav>'
       + recentHtml
-      + '<div class="muse-drawer-foot">منصّة Muse — شرح لمنهج الفرقة الأولى، قسم الموسيقى.</div>';
+      + '<div class="muse-drawer-foot">منصّة Muse — شرح لمنهج الفرقة الأولى، قسم الموسيقى.<span class="muse-save-state" data-muse-saved>تقدمك محفوظ تلقائيًا</span></div>';
 
     var fab = document.createElement('button');
     fab.type = 'button';
