@@ -135,6 +135,9 @@ canvas#fx.on{display:block}
 .wq .tg{margin-top:6px;font-size:12px;color:var(--mut)}
 .wq .tg a.gotoch{color:var(--acc2);font-weight:700;text-decoration:underline;white-space:nowrap}
 .wq .sk{font-size:12.5px;color:var(--mut);margin-top:4px}
+.lobbyesc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lobbyesc .btn{font-size:14.5px;padding:12px 8px}
+@media(max-width:380px){.lobbyesc{grid-template-columns:1fr}}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .modes .mode{display:block;text-align:right;padding:13px 12px;border-radius:var(--rad);border:1.5px solid var(--line);background:linear-gradient(160deg,var(--card2),transparent);cursor:pointer;font:inherit;color:var(--txt);transition:border-color .15s,background .15s}
 .modes .mode b{display:block;font-size:17px;color:var(--acc2);margin-bottom:4px}
@@ -393,6 +396,10 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       <div class="chips" id="lChips"></div>
     </div>
     <button class="btn" id="bStart" type="button">ابدأ التحدي</button>
+    <div class="lobbyesc hide" id="lobbyEsc">
+      <button class="btn ghost" id="bLobbyBot" type="button">ابدأ مع الكمبيوتر</button>
+      <button class="btn ghost" id="bLobbySolo" type="button">ابدأ لوحدي</button>
+    </div>
     <p class="wait" id="lWait"></p>
     <div class="err" id="eLobby"></div>
   </section>
@@ -570,7 +577,8 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     var can = S.owner && j.players.length >= 2;
     $('bStart').classList.toggle('hide', !S.owner);
     $('bStart').disabled = !can;
-    $('lWait').textContent = S.owner ? (can ? '' : 'محتاج لاعب تاني على الأقل عشان تبدأ.') : 'مستني صاحب الغرفة يبدأ التحدي…';
+    $('lobbyEsc').classList.toggle('hide', !S.owner);
+    $('lWait').textContent = S.owner ? (can ? '' : 'مستني زمايلك؟ تقدر تبدأ على طول مع الكمبيوتر أو لوحدك.') : 'مستني صاحب الغرفة يبدأ التحدي…';
   }
 
   /* سؤال */
@@ -1100,6 +1108,28 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     setErr('eLobby', ''); var b = $('bStart'); b.disabled = true;
     sfx('start'); post('start', { code: S.code, name: S.name }).then(function (j) { if (!j.ok) { setErr('eLobby', errText(j, j._status)); b.disabled = false; } else if (j.status) apply(j); poll(); });
   });
+  function lobbyStart(withBot) {
+    if (!S.owner) return;
+    setErr('eLobby', '');
+    var btns = [$('bLobbyBot'), $('bLobbySolo'), $('bStart')];
+    btns.forEach(function (b) { if (b) b.disabled = true; });
+    var prep = withBot
+      ? post('join', { code: S.code, name: BOT_NAME }).then(function (jj) {
+          if (jj.ok === false) { setErr('eLobby', errText(jj, jj._status)); throw 0; }
+          return true;
+        })
+      : Promise.resolve(true);
+    prep.then(function () {
+      S.bot = !!withBot; S.botIdx = -1; S.solo = !withBot;
+      return post('start', { code: S.code, name: S.name });
+    }).then(function (j) {
+      if (j && j.ok === false) { setErr('eLobby', errText(j, j._status)); }
+      else if (j && j.status) apply(j);
+      poll();
+    }).catch(function () {}).then(function () { btns.forEach(function (b) { if (b) b.disabled = false; }); });
+  }
+  $('bLobbyBot').addEventListener('click', function () { sfx('start'); lobbyStart(true); });
+  $('bLobbySolo').addEventListener('click', function () { sfx('start'); lobbyStart(false); });
   $('bCopy').addEventListener('click', function () {
     var done = function () { toast('الكود اتنسخ'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.code).then(done, function () { toast(S.code); }); else toast(S.code);
