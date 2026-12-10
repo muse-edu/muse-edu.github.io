@@ -1,0 +1,42 @@
+name: ship-devcard
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-devcard
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: write files
+        run: |
+          rm -f /tmp/k0.b64
+          printf '%s' '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AI9AX5dADSbSme4Ujxz2CZ6Sn2CuiQQQt7CE3gSNHd19g4q29msy1uQL7JdVv1Jxv2R2rjTnd57i2si86Vyek3DoyoTXiPL/jPOMeJ0gcnP/P36+bu1q4aw7t+HXPYx6vQcLuSwkW1YwhnTKOjj9XUP+lvX64X/v502LcizcIstvgq0ylYkV/sH0QO/HKxDaS9ORUc4v9/iSAdoyGS7xI40A+pgtBPRQyJUby53W5K3uQwKSTsFoltfg3s2Gj0xYb48/aALFUUt81Hmihxz4NA9SeyLn7sLaXwCjiI0y08bTDntT1cYRnESI5CWtipKt5aoRMZtaWXAL/66pj2WNPwCy8mSCuwpRAeHHXqFN5hvBTLw+FedPohymNHNtCytLFUoBExrZ8ZFK4joWDZzZ4crRc7EVXMp2JRBj+1YQFmrScJ/sEd73sM/8BFi4BQAQkqWnjYB4VZ84Gm0Y1jbvQJV0EaP7Id5fyax4XzjpCtmsd3Yg2pwDAECvumCbSr4F+QLsQgAAABBZEWTgBSPSQABmgO+BAAAXQqswrHEZ/sCAAAAAARZWg==' >> /tmp/k0.b64
+          base64 -d /tmp/k0.b64 | xz -d > /tmp/patch_devcard.py
+          rm -f /tmp/k1.b64
+          printf '%s' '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' >> /tmp/k1.b64
+          base64 -d /tmp/k1.b64 | xz -d > sw.js
+          python3 /tmp/patch_devcard.py
+          grep -rl 'dev-card' --include=*.html . | wc -l
+          grep -o 'muse-v[0-9]*' sw.js | head -1
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- '*.html'
+          git commit -m "home: developer contact lives in the menu only" || true
+          git add sw.js
+          git commit -m "sw: v37" || true
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
