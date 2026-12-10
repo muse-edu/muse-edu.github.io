@@ -11,6 +11,8 @@
     size: 'm',
     motion: true,
     namePublic: true,
+    weekTab: true,
+    notify: false,
     reminder: { on: false, time: '20:00' }
   };
 
