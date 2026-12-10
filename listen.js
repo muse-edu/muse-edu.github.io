@@ -20,7 +20,10 @@
       + '.ls-listen:hover{background:rgba(217,178,100,.2)}'
       + '.ls-listen.is-on{border-color:rgba(240,193,105,.85);background:rgba(240,193,105,.24);color:#fff3d6}'
       + '.ls-listen svg{flex:0 0 auto}'
-      + '.ls-listen-note{display:block;margin-top:6px;font-size:11.5px;color:#9b8d7d}';
+      + '.ls-listen-note{display:block;margin-top:6px;font-size:11.5px;color:#9b8d7d}'
+      + 'html[data-theme="light"] .ls-listen{background:rgba(217,178,100,.22);color:#4a3510;border-color:rgba(150,115,40,.55)}'
+      + 'html[data-theme="light"] .ls-listen:hover{background:rgba(217,178,100,.34)}'
+      + 'html[data-theme="light"] .ls-listen-note{color:#7b6a52}';
     document.head.appendChild(s);
   }
 
@@ -220,7 +223,7 @@
         } else {
           var ARD = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
           var nn = String(n).split('').map(function (d) { return ARD[+d] || d; }).join('');
-          a.textContent = 'اختبرني على الفصل ده · ' + nn + ' أسئلة';
+          a.title = nn + ' أسئلة من بنك الفصل';
         }
       })
       .catch(function () {});
