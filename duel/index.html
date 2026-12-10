@@ -335,6 +335,8 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       <label>وقت السؤال</label>
       <div class="seg five" id="pSecs"><button type="button" data-s="10">١٠ث</button><button type="button" data-s="20" class="on">٢٠ث</button><button type="button" data-s="30">٣٠ث</button><button type="button" data-s="45">٤٥ث</button><button type="button" data-s="60">٦٠ث</button></div>
       <button class="btn" id="bCreate" type="button">اعمل غرفة</button>
+      <button class="btn ghost" id="bSolo" type="button" style="margin-top:10px">العب لوحدي</button>
+      <p class="hint" style="margin:8px 0 0;font-size:12px;color:var(--mut);text-align:center">لوحدي: تبدأ فورًا من غير كود ولا انتظار حد.</p>
       <div class="err" id="eCreate"></div>
     </div>
     <div class="or">أو</div>
@@ -767,10 +769,11 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   }
   function myName(id) { var n = $('pName').value.replace(/\s+/g, ' ').trim().slice(0, 20); if (!n) { setErr(id, ERR.bad_name); $('pName').focus(); return ''; } try { localStorage.setItem('muse-name', n); } catch (e) {} return n; }
 
-  $('bCreate').addEventListener('click', function () {
+  function startCreate(solo) {
     setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
-    var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = $('bCreate'); btn.disabled = true; btn.textContent = (S.count > 25 || whole) ? 'بيجهّز الأسئلة من الكتاب… ممكن ياخد ١٠ ثواني' : 'بيجهّز الأسئلة من الكتاب…';
+    var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = solo ? $('bSolo') : $('bCreate'), idle = solo ? 'العب لوحدي' : 'اعمل غرفة';
     var subj = CHAPTERS[subSel.value], startAt = +chSel.value, whole = startAt < 0;
+    btn.disabled = true; btn.textContent = (S.count > 25 || whole) ? 'بيجهّز الأسئلة من الكتاب… ممكن ياخد ١٠ ثواني' : 'بيجهّز الأسئلة من الكتاب…';
     var picks;
     if (whole) {
       var all = subj.c.slice();
@@ -790,17 +793,26 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
         .then(function (t) { return { chapter: c.k, text: cleanVtt(t).slice(0, 6000) }; }).catch(function () { return null; });
     })).then(function (list) {
       list = list.filter(function (x) { return x && x.text && x.text.length >= 200; });
-      if (!list.length) { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش نص كفاية للفصل ده.'); return null; }
+      if (!list.length) { btn.disabled = false; btn.textContent = idle; setErr('eCreate', 'مفيش نص كفاية للفصل ده.'); return null; }
       return post('create', { name: name, chapter: list[0].chapter, count: S.count, secs: S.secs, chapters: list, text: list[0].text });
     })
       .then(function (j) {
-        btn.disabled = false; btn.textContent = 'اعمل غرفة';
+        btn.disabled = false; btn.textContent = idle;
         if (whole && S.spanChapters) toast('أسئلة من ' + ar(S.spanChapters) + ' فصل');
         if (!j.ok) { setErr('eCreate', errText(j, j._status)); return; }
-        S.code = j.code; S.name = name; S.owner = true; S.chapterTitle = whole ? (CHAPTERS[subSel.value].n + ' — كل الفصول') : ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
-        if (j && j.total != null && j.requested != null && j.total < j.requested) toast('الغرفة فيها ' + ar(j.total) + ' سؤال من ' + ar(j.requested)); apply(j);
-      }).catch(function () { btn.disabled = false; btn.textContent = 'اعمل غرفة'; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
-  });
+        S.code = j.code; S.name = name; S.owner = true; S.solo = !!solo; S.chapterTitle = whole ? (CHAPTERS[subSel.value].n + ' — كل الفصول') : ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
+        if (j && j.total != null && j.requested != null && j.total < j.requested) toast('الغرفة فيها ' + ar(j.total) + ' سؤال من ' + ar(j.requested));
+        if (!solo) { apply(j); return; }
+        /* وضع الفردي: نبدأ على طول من غير لوبي ولا كود */
+        post('start', { code: S.code, name: S.name }).then(function (r) {
+          if (!r.ok) { setErr('eCreate', errText(r, r._status)); return; }
+          if (r.status) apply(r);
+          poll();
+        }).catch(function () { setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
+      }).catch(function () { btn.disabled = false; btn.textContent = idle; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
+  }
+  $('bCreate').addEventListener('click', function () { startCreate(false); });
+  $('bSolo').addEventListener('click', function () { startCreate(true); });
   function joinCode(code, name) {
     return post('join', { code: code, name: name }).then(function (j) {
       if (!j.ok) { setErr('eJoin', errText(j, j._status)); return; }
