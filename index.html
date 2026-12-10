@@ -361,7 +361,7 @@ html[data-aistyle] .ai-spk.is-dead{opacity:.3;cursor:default}
 const ASSIST = {};
 const AIX = {};
 const AI_STATE = {};
-/* اسم المساعد — غيّر السطر ده بس */
+
 const AI_NAME = 'فهيم';
 const AI_HINT = 'بيجاوب من شرح الفصل ده';
 
@@ -1950,7 +1950,7 @@ document.addEventListener('focusin', (event) => {
 const link = event.target.closest && event.target.closest('a[data-link]');
 if (link) warm(link);
 });
-/* ---------- حساب جوجل وتزامن التقدم ---------- */
+
 const FB_CFG = {
     apiKey: 'AIzaSyBAewwj2If2kVGM_NpTvFqkkfsKFP46EMQ',
     authDomain: 'harmonix-a7e30.firebaseapp.com',
@@ -2529,12 +2529,13 @@ if (file) uploadPhoto(file);
 
 window.addEventListener('popstate', render);
 render();</script>
-<script src="/player.js"></script>
+<script>if(/^\/chapter\//.test(location.pathname))document.write('<script src="\/player.js"><\/script>')</script>
 <script src="/search.js" defer></script>
 <script src="/voice.js" defer></script>
 <script src="/stream.js" defer></script>
 <script src="/plan.js" defer></script>
 <script src="/subject.js" defer></script>
+<script src="/fahim.js" defer></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
   </html>

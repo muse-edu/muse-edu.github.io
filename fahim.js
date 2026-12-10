@@ -1,0 +1,219 @@
+/* Muse — فهيم في كل الصفحات: دليل يوصّلك للفصل الصح.
+   صفحات الفصل عندها فهيم جوه المشغل، فالسكربت ده بيشتغل برة الفصول بس. */
+(function () {
+  'use strict';
+  if (/^\/chapter\//.test(location.pathname)) return;
+  if (window.__museFahim) return;
+  window.__museFahim = 1;
+
+  var CSS = '.fa-fab{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:1px solid #3a3029;background:linear-gradient(160deg,#c8a45c,#8f6f34);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:60;cursor:pointer;padding:0}'
+    + '.fa-fab img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}'
+    + '.fa-fab:active{transform:scale(.96)}'
+    + '.fa-sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:#191411;border-top:1px solid #322922;border-radius:20px 20px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.62);max-height:78vh;display:flex;flex-direction:column;direction:rtl;font-family:Tajawal,system-ui,sans-serif}'
+    + '.fa-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #2e2620}'
+    + '.fa-ava{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#2a221c}'
+    + '.fa-ava img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.fa-tt{display:flex;flex-direction:column;min-width:0}'
+    + '.fa-t{font-size:14.5px;font-weight:700;color:#e8d3a4;line-height:1.2}'
+    + '.fa-s{font-size:10.5px;color:#8d8073;margin-top:2px}'
+    + '.fa-x{margin-inline-start:auto;border:0;background:#221b16;color:#cbb89c;width:30px;height:30px;border-radius:9px;font:inherit;font-size:17px;line-height:1;cursor:pointer}'
+    + '.fa-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:120px}'
+    + '.fa-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.75;white-space:pre-wrap}'
+    + '.fa-bot{background:#221b16;border:1px solid #2e2620;border-start-start-radius:5px;color:#ece1d1;align-self:flex-start}'
+    + '.fa-me{background:rgba(200,164,92,.18);border:1px solid rgba(200,164,92,.34);border-end-end-radius:5px;color:#f7efe2;align-self:flex-end}'
+    + '.fa-lnk{display:block;margin-top:7px;padding:9px 11px;border:1px solid rgba(200,164,92,.28);border-radius:11px;background:rgba(200,164,92,.08);color:#f0dfbd;text-decoration:none}'
+    + '.fa-lnk b{display:block;color:#e8d3a4;font-size:12.5px;font-weight:600;line-height:1.45}'
+    + '.fa-lnk span{display:block;color:#8d8073;font-size:10.5px;margin-top:2px}'
+    + '.fa-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}'
+    + '.fa-chip{border:1px solid #3d3229;background:#1f1915;color:#d9c7a8;border-radius:999px;padding:7px 11px;font:inherit;font-size:11.5px;cursor:pointer}'
+    + '.fa-form{display:flex;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}'
+    + '.fa-in{flex:1;min-width:0;background:#1f1915;border:1px solid #3a3029;border-radius:14px;padding:11px 13px;color:#f4ece0;font:inherit;font-size:13px}'
+    + '.fa-in:focus{outline:none;border-color:rgba(200,164,92,.55)}'
+    + '.fa-send{border:0;border-radius:14px;padding:0 16px;background:linear-gradient(160deg,#c8a45c,#8f6f34);color:#1a1209;font:inherit;font-size:13px;font-weight:700;cursor:pointer}'
+    + '@media(min-width:760px){.fa-fab{inset-inline-start:20px}.fa-sheet{inset-inline-start:20px;inset-inline-end:auto;width:400px;bottom:calc(88px + env(safe-area-inset-bottom));border-radius:20px;border:1px solid #322922}}';
+
+  function css() {
+    if (document.getElementById('fa-css')) return;
+    var s = document.createElement('style');
+    s.id = 'fa-css';
+    s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+      .replace(/[^\w\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  var STOP = { 'فين': 1, 'ازاي': 1, 'ازاى': 1, 'ايه': 1, 'هو': 1, 'هي': 1, 'انا': 1, 'عايز': 1, 'عاوز': 1, 'ممكن': 1, 'من': 1, 'في': 1, 'على': 1, 'عن': 1, 'اذاكر': 1, 'ذاكر': 1, 'الفصل': 1, 'فصل': 1, 'ماده': 1, 'حاجه': 1, 'بتاع': 1, 'يعني': 1, 'ابدا': 1, 'ابدأ': 1, 'منين': 1, 'شرح': 1, 'اشرح': 1, 'عايزه': 1, 'عايزة': 1, 'دلوقتي': 1, 'كده': 1, 'ده': 1, 'دي': 1, 'او': 1, 'و': 1 };
+
+  function all() {
+    var out = [];
+    if (typeof subjects === 'undefined' || !subjects) return out;
+    for (var i = 0; i < subjects.length; i++) {
+      var s = subjects[i], chs = s.chapters || [];
+      for (var j = 0; j < chs.length; j++) {
+        out.push({ key: s.slug + '/' + chs[j].slug, title: chs[j].title || ('فصل ' + (j + 1)), sub: s.name, slug: s.slug, no: j + 1 });
+      }
+    }
+    return out;
+  }
+
+  function find(q) {
+    var toks = norm(q).split(' ').filter(function (t) { return t.length > 1 && !STOP[t]; });
+    if (!toks.length) return [];
+    var scored = [];
+    all().forEach(function (c) {
+      var nt = norm(c.title), ns = norm(c.sub), sc = 0;
+      toks.forEach(function (t) {
+        if (nt.indexOf(t) > -1) sc += 4; else if (ns.indexOf(t) > -1) sc += 2;
+      });
+      if (sc > 0) scored.push({ sc: sc, c: c });
+    });
+    scored.sort(function (a, b) { return b.sc - a.sc; });
+    return scored.slice(0, 3).map(function (x) { return x.c; });
+  }
+
+  function link(c) {
+    var a = el('a', 'fa-lnk');
+    a.href = '/chapter/' + c.key + '/';
+    a.appendChild(el('b', null, c.title));
+    a.appendChild(el('span', null, c.sub + ' · فصل ' + c.no));
+    return a;
+  }
+
+  var log, chips, input, sheet;
+
+  function say(who, text) {
+    var b = el('div', 'fa-msg ' + (who === 'me' ? 'fa-me' : 'fa-bot'));
+    b.textContent = text;
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+    return b;
+  }
+  function setChips(list) {
+    chips.innerHTML = '';
+    (list || []).forEach(function (t) {
+      var c = el('button', 'fa-chip', t);
+      c.type = 'button';
+      c.addEventListener('click', function () { ask(t); });
+      chips.appendChild(c);
+    });
+  }
+
+  function answer(q) {
+    var nq = norm(q);
+    if (/^(سلام|اهلا|هاي|ازيك|ازيكم|هلا)/.test(nq) || nq === '') {
+      return say('bot', 'أهلاً بيك. أنا فهيم.\nإنت مش جوه فصل دلوقتي، فدورتي أوصّلك للفصل الصح: اكتب اسم حاجة عايز تذاكرها، وأنا أديك الفصل اللي بتتكلم عنها.');
+    }
+    if (/(المواد|مواد|عندك ايه|فيه ايه)/.test(nq)) return subjects_();
+    if (/(خطط|خطتي|ابدأ منين|ابدا منين|ازاي ابدا|ازاي ابدأ|منين ابدا)/.test(nq)) {
+      var b = say('bot', 'أحسن بداية: اضغط «خطتي» فوق وحدّد دقايقك في اليوم (أو عدد الفصول في الأسبوع)، والموقع هيقسّم الـ٤١ فصل عليك ويقترح كل يوم فصلك.\nوبعدها افتح الفصل من صفحة المادة، وجوه الفصل اسألني في أي جزء وأنا أشرحلك من الشرح نفسه.');
+      var a = el('a', 'fa-lnk');
+      a.href = '/';
+      a.appendChild(el('b', null, 'الرئيسية والمواد'));
+      a.appendChild(el('span', null, 'من هنا تبدأ'));
+      b.appendChild(a);
+      return b;
+    }
+    var hits = find(q);
+    if (hits.length) {
+      var m = say('bot', hits.length === 1 ? 'الفصل ده هو اللي بتدور عليه:' : 'أقرب فصول لك:');
+      hits.forEach(function (c) { m.appendChild(link(c)); });
+      var t = el('div', 'fa-msg fa-bot', 'افتح الفصل، وجواه اسألني وأنا أجاوبك من شرحه بالظبط.');
+      log.appendChild(t);
+      log.scrollTop = log.scrollHeight;
+      return m;
+    }
+    return say('bot', 'مش لاقي فصل بالاسم ده في المنهج.\nجرّب اسم المادة (زي: عروض، موسيقى عربية، مناهج، تاريخ الموسيقى) أو جزء من عنوان الفصل.');
+  }
+
+  function subjects_() {
+    var b = say('bot', 'المنهج فيه ٦ مواد و٤١ فصل:');
+    if (typeof subjects !== 'undefined' && subjects) {
+      subjects.forEach(function (s) {
+        var a = el('a', 'fa-lnk');
+        a.href = '/subject/' + s.slug + '/';
+        a.appendChild(el('b', null, s.name));
+        a.appendChild(el('span', null, (s.chapters || []).length + ' فصل'));
+        b.appendChild(a);
+      });
+    }
+    log.scrollTop = log.scrollHeight;
+    return b;
+  }
+
+  function ask(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    say('me', q);
+    setTimeout(function () { answer(q); }, 120);
+  }
+
+  function mount() {
+    if (document.getElementById('faFab')) return;
+    css();
+    var fab = el('button', 'fa-fab');
+    fab.id = 'faFab';
+    fab.type = 'button';
+    fab.setAttribute('aria-label', 'فهيم');
+    var img = el('img', 'fa-fab-img');
+    img.src = '/art/fahim-sm.jpg';
+    img.alt = '';
+    img.width = 58; img.height = 58;
+    fab.appendChild(img);
+
+    sheet = el('div', 'fa-sheet');
+    sheet.id = 'faSheet';
+    sheet.hidden = true;
+    var head = el('div', 'fa-head');
+    var ava = el('span', 'fa-ava');
+    var av = el('img'); av.src = '/art/fahim-sm.jpg'; av.alt = '';
+    ava.appendChild(av);
+    var tt = el('div', 'fa-tt');
+    tt.appendChild(el('span', 'fa-t', 'فهيم'));
+    tt.appendChild(el('span', 'fa-s', 'دليل الموقع'));
+    var x = el('button', 'fa-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'إغلاق');
+    head.appendChild(ava); head.appendChild(tt); head.appendChild(x);
+
+    log = el('div', 'fa-log');
+    log.setAttribute('aria-live', 'polite');
+    chips = el('div', 'fa-chips');
+    var form = el('form', 'fa-form');
+    input = el('input', 'fa-in');
+    input.type = 'text';
+    input.placeholder = 'اكتب اللي عايز تذاكره…';
+    input.autocomplete = 'off';
+    var send = el('button', 'fa-send', 'إرسال');
+    send.type = 'submit';
+    form.appendChild(input); form.appendChild(send);
+
+    sheet.appendChild(head); sheet.appendChild(log); sheet.appendChild(chips); sheet.appendChild(form);
+    document.body.appendChild(fab);
+    document.body.appendChild(sheet);
+
+    var opened = false;
+    function open() {
+      sheet.hidden = false;
+      if (!opened) {
+        opened = true;
+        answer('');
+        setChips(['المواد', 'أبدأ منين؟', 'عروض', 'موسيقى عربية']);
+      }
+      setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
+    }
+    function close() { sheet.hidden = true; }
+    fab.addEventListener('click', function (e) { e.preventDefault(); if (sheet.hidden) open(); else close(); });
+    x.addEventListener('click', function (e) { e.preventDefault(); close(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value; input.value = ''; ask(v); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
