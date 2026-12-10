@@ -15,7 +15,19 @@
     + '.mp.is-idle .mp-big{opacity:0;pointer-events:none}'
     + '.mp .mp-row-seek{gap:8px;order:-1}'
     + '.mp .mp-row:not(.mp-row-seek){gap:2px;margin-top:2px}'
-    + '.mp .mp-time{color:#f4ece0;font-size:11.5px;min-width:34px;opacity:.95}'
+    + '.mp .mp-time{color:#f4ece0;font-size:12px;min-width:0;opacity:.95;font-variant-numeric:tabular-nums}'
+    + '.mp .mp-rip{position:absolute;top:0;bottom:0;width:50%;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:4}'
+    + '.mp .mp-rip.l{inset-inline-start:0}.mp .mp-rip.r{inset-inline-end:0}'
+    + '.mp .mp-rip span{width:80px;height:80px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;'
+    + 'font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;transform:scale(.7)}'
+    + '.mp .mp-rip.show{animation:mprip .62s ease}'
+    + '.mp .mp-rip.show span{animation:mprips .62s ease}'
+    + '@keyframes mprip{0%{opacity:0}18%{opacity:1}100%{opacity:0}}'
+    + '@keyframes mprips{0%{transform:scale(.7)}40%{transform:scale(1)}100%{transform:scale(1.08)}}'
+    + '.mp .mp-tgroup{display:inline-flex;align-items:center;gap:3px;padding:0 4px;direction:ltr}'
+    + '.mp .mp-tgroup .mp-sep{opacity:.6;margin:0 1px}'
+    + '.mp .mp-row-seek{height:14px;margin-bottom:-2px}'
+    + '.mp .mp-row-seek .mp-seek{margin:0 2px}'
     + '.mp .mp-time.mp-dur{opacity:.8}'
     + '.mp .mp-seek{-webkit-appearance:none;appearance:none;flex:1;height:16px;margin:0 4px;background:transparent;cursor:pointer}'
     + '.mp .mp-seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--mp-track,var(--mp-rest));transition:height .12s ease}'
@@ -26,8 +38,10 @@
     + '.mp .mp-seek::-moz-range-track{height:3px;border-radius:2px;background:var(--mp-track,var(--mp-rest))}'
     + '.mp .mp-seek::-moz-range-thumb{width:0;height:0;border:0;background:var(--mp-gold)}'
     + '.mp .mp-row-seek:hover .mp-seek::-moz-range-thumb{width:13px;height:13px}'
-    + '.mp .mp-btn{min-width:34px;height:34px;border-radius:8px;color:#f4ece0;font-size:12px}'
-    + '.mp .mp-btn:hover{background:rgba(255,255,255,.14)}'
+    + '.mp .mp-btn{min-width:36px;height:36px;border-radius:50%;color:#f4ece0;font-size:12px;transition:background .12s ease,transform .12s ease}'
+    + '.mp .mp-btn:active{transform:scale(.94)}'
+    + '.mp .mp-btn:hover{background:rgba(255,255,255,.16)}'
+    + '.mp .mp-btn svg{width:20px;height:20px}'
     + '.mp .mp-vol{width:0;opacity:0;transition:width .18s ease,opacity .18s ease;height:20px}'
     + '.mp .mp-row:hover .mp-vol,.mp .mp-vol:focus{width:62px;opacity:1}'
     + '.mp .mp-big{width:66px;height:66px;background:rgba(20,14,10,.62);color:#f6e6c8;backdrop-filter:blur(6px);'
@@ -287,17 +301,133 @@
       else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); video.muted = !video.muted; toast(video.muted ? 'r' : 'l', video.muted ? 'كتم' : 'صوت'); }
     });
 
-    var lastTap = 0, lastX = 0;
-    mp.addEventListener('touchend', function (e) {
-      if (e.target.closest('.mp-bar')) return;
-      var now = Date.now(), x = e.changedTouches[0].clientX, r = mp.getBoundingClientRect();
+    /* ---- ترتيب زي يوتيوب: الوقت جنب الأزرار، والترتيب زي يوتيوب ---- */
+    var rowMain = mp.querySelector('.mp-row:not(.mp-row-seek)');
+    var rowSeek = mp.querySelector('.mp-row-seek');
+    var curEl = mp.querySelector('.mp-cur');
+    var durEl = mp.querySelector('.mp-dur');
+    if (rowMain && curEl && durEl) {
+      var tgroup = document.createElement('div');
+      tgroup.className = 'mp-tgroup';
+      var sep = document.createElement('span');
+      sep.className = 'mp-time mp-sep';
+      sep.textContent = '/';
+      tgroup.appendChild(curEl);
+      tgroup.appendChild(sep);
+      tgroup.appendChild(durEl);
+      var volEl = rowMain.querySelector('.mp-vol');
+      if (volEl && volEl.nextSibling) rowMain.insertBefore(tgroup, volEl.nextSibling);
+      else rowMain.appendChild(tgroup);
+      if (rowSeek) rowSeek.style.gap = '0';
+      var order = ['.mp-toggle', '.mp-mute', '.mp-vol', '.mp-tgroup', '.mp-cc', '.mp-speed', '.mp-quality', '.mp-chapters', '.mp-gap', '.mp-full'];
+      var anchorEl = null;
+      for (var oi = 0; oi < order.length; oi++) {
+        var el = rowMain.querySelector(order[oi]);
+        if (!el) continue;
+        if (anchorEl) rowMain.insertBefore(el, anchorEl.nextSibling);
+        else rowMain.insertBefore(el, rowMain.firstChild);
+        anchorEl = el;
+      }
+    }
+
+    /* ---- يوتيوب: دبل تاتش ±10 ث، دوسة مطولة ×2، الضغطة العادية مالهاش لازمة ---- */
+    var ripL = document.createElement('div');
+    ripL.className = 'mp-rip l';
+    ripL.innerHTML = '<span>«10</span>';
+    var ripR = document.createElement('div');
+    ripR.className = 'mp-rip r';
+    ripR.innerHTML = '<span>10»</span>';
+    mp.appendChild(ripL);
+    mp.appendChild(ripR);
+
+    function ripple(side) {
+      var el = side === 'l' ? ripL : ripR;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+
+    function inChrome(t) {
+      return !!(t && t.closest && t.closest('.mp-bar, .mp-chap, .mp-menu, .mp-big'));
+    }
+
+    function sideOf(x) {
+      var r = mp.getBoundingClientRect();
       var third = r.width / 3;
-      if (now - lastTap < 330 && Math.abs(x - lastX) < 70) {
-        if (x < r.left + third) { seekBy(-10); toast('l', '-10 ث'); }
-        else if (x > r.right - third) { seekBy(10); toast('r', '+10 ث'); }
+      if (x < r.left + third) return 'l';
+      if (x > r.right - third) return 'r';
+      return 'm';
+    }
+
+    function jump(side) {
+      if (side === 'l') { seekBy(-10); ripple('l'); toast('l', '-10 ث'); }
+      else if (side === 'r') { seekBy(10); ripple('r'); toast('r', '+10 ث'); }
+      else { toggle(); }
+      wake();
+    }
+
+    var touchAt = 0;
+    var lastTap = 0;
+    var lastX = 0;
+    mp.addEventListener('touchstart', function () { touchAt = Date.now(); }, { passive: true });
+    mp.addEventListener('touchend', function (e) {
+      if (inChrome(e.target)) return;
+      if (holding) { lastTap = 0; return; }
+      var held = mp.classList.contains('is-holding') || (Date.now() - touchAt) > 420;
+      if (held) { lastTap = 0; return; }
+      var x = e.changedTouches[0].clientX;
+      var now = Date.now();
+      if (now - lastTap < 340 && Math.abs(x - lastX) < 90) {
+        jump(sideOf(x));
         lastTap = 0;
-      } else { lastTap = now; lastX = x; }
+        return;
+      }
+      lastTap = now;
+      lastX = x;
     }, { passive: true });
+
+    function onSurface(t) {
+      return t === video || (t && t.classList && t.classList.contains('mp-cues'));
+    }
+    /* نمنع كود الصفحة من تشغيل/إيقاف الفيديو بالضغط على الشاشة (زي يوتيوب) */
+    mp.addEventListener('click', function (e) {
+      if (!onSurface(e.target)) return;
+      e.stopPropagation();
+      if (Date.now() - touchAt < 800) return;
+      if (mp.classList.contains('is-idle')) wake();
+      else mp.classList.add('is-idle');
+    }, true);
+
+    /* الدوسة المطولة على جنب: ×2 طول ما هي مضغوطة */
+    var holdTimer = 0, holdRate = 1, holding = false;
+    function holdStart(e) {
+      if (!onSurface(e.target)) return;
+      e.stopPropagation();
+      holdRate = video.playbackRate || 1;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        holding = true;
+        video.playbackRate = 2;
+        mp.classList.add('is-holding');
+      }, 380);
+    }
+    function holdEnd(e) {
+      if (!onSurface(e.target) && !holding) return;
+      e.stopPropagation();
+      clearTimeout(holdTimer);
+      if (!holding) return;
+      holding = false;
+      video.playbackRate = holdRate;
+      mp.classList.remove('is-holding');
+    }
+    mp.addEventListener('pointerdown', holdStart, true);
+    mp.addEventListener('pointerup', holdEnd, true);
+    mp.addEventListener('pointercancel', holdEnd, true);
+    mp.addEventListener('dblclick', function (e) {
+      if (inChrome(e.target)) return;
+      if (Date.now() - touchAt < 900) return;
+      jump(sideOf(e.clientX));
+    });
 
     paint();
     wake();
