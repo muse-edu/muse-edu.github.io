@@ -6,6 +6,15 @@
 <meta name="color-scheme" content="dark" />
 <title>Muse</title>
 <meta name="description" content="Muse — شرح مواد الفرقة الأولى، كلية التربية النوعية، قسم التربية الموسيقية." />
+<!-- seo:start -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Muse" />
+<meta property="og:title" content="Muse — شرح مواد الفرقة الأولى" />
+<meta property="og:description" content="شرح مواد الفرقة الأولى، كلية التربية النوعية، قسم التربية الموسيقية." />
+<meta property="og:image" content="https://muse-edu.github.io/art/madkhal-ch1.jpg" />
+<meta property="og:url" content="https://muse-edu.github.io/" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- seo:end -->
 <meta name="theme-color" content="#14100e" />
 <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin />
@@ -1321,7 +1330,7 @@ const ART_MAP = {
 'nazariya/ch1': 'openbook', 'nazariya/ch2': 'staff', 'nazariya/ch3': 'stairs', 'nazariya/ch4': 'pencil', 'nazariya/ch5': 'interval', 'nazariya/ch6': 'piano', 'nazariya/ch7': 'chord', 'nazariya/ch8': 'metronome', 'nazariya/ch9': 'target',
 'madkhal/ch1': 'campus', 'madkhal/ch2': 'student', 'madkhal/ch3': 'teacher', 'madkhal/ch4': 'heartteacher', 'madkhal/ch5': 'trophy', 'madkhal/ch6': 'shelter',
 'arabiyya/ch1': 'accidental', 'arabiyya/ch2': 'oud', 'arabiyya/ch3': 'quarters', 'arabiyya/ch4': 'beads', 'arabiyya/ch5': 'maqam', 'arabiyya/ch6': 'ney', 'arabiyya/ch7': 'darbuka',
-'urud/ch1': 'scroll', 'urud/ch2': 'syllables', 'urud/ch3': 'sea', 'urud/ch4': 'circles', 'urud/ch5': 'bridge',
+'urud/ch1': 'scroll', 'urud/ch2': 'syllables', 'urud/ch3': 'sea', 'urud/ch3-p1': 'scroll', 'urud/ch3-p2': 'syllables', 'urud/ch3-p3': 'sea', 'urud/ch4': 'circles', 'urud/ch5': 'bridge',
 };
 function artFor(subject, chapter) {
 const key = ART_MAP[subject + '/' + chapter];
@@ -1439,7 +1448,7 @@ return brandBar + header(chapter.title, subject.name + (chapter.from ? ' · صف
 + closing;
 }
 function missingView() {
-return brandBar + header('الصفحة مش موجودة', 'Muse')
+return brandBar + header('الصفحة مش موجودة', 'اللينك غلط أو قديم')
 + '<section class="file-group"><h2 class="file-group-heading">رجوع</h2><p class="file-p">يمكن اللينك قديم. ارجع للمواد واختار من الأول.</p></section>'
 + backLink(to('/'), 'كل المواد') + closing;
 }
@@ -1879,11 +1888,19 @@ function motionBoost() {
   } catch (e) {}
 }
 
+let activeTransition = null;
 function render() {
 const html = viewFor(currentPath());
 const paint = () => { root.innerHTML = page(html); bindPlayer(); bindAssist(); syncAuthUI(); motionInit(); motionBoost(); };
-if (document.startViewTransition && !reducedMotion) document.startViewTransition(paint);
-else paint();
+if (document.startViewTransition && !reducedMotion) {
+try {
+if (activeTransition) { try { activeTransition.skipTransition(); } catch (error) { /* اتخطت خلاص */ } }
+const transition = document.startViewTransition(paint);
+activeTransition = transition;
+if (transition.finished && transition.finished.catch) transition.finished.catch(() => {}).then(() => { if (activeTransition === transition) activeTransition = null; });
+if (transition.ready && transition.ready.catch) transition.ready.catch(() => {});
+} catch (error) { paint(); }
+} else paint();
 window.scrollTo(0, 0);
 }
 function warm(link) {
@@ -2318,7 +2335,7 @@ function watchAuth() {
             if (user) adoptScope(user.uid);
             syncAuthUI();
             if (user) loadProfile(h, user.uid);
-            if (first) mergeCloud(user).catch(() => { authNote('مش قادر أقرا تقدمك من السحابة.'); });
+            if (first) mergeCloud(user).catch(() => { authNote('مش قادر أقرا تقدمك من السحابة.'); }).then(() => mergeNotesCloud(user));
             else if (!user) render();
         });
     }).catch(() => { /* من غير نت: الموقع شغال عادي */ });
@@ -2346,9 +2363,126 @@ document.addEventListener('click', (event) => {
 }, true);
 
 document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushCloud();
+    if (document.visibilityState === 'hidden') { flushCloud(); flushNotes(); }
 });
-window.addEventListener('pagehide', () => { flushCloud(); });
+window.addEventListener('pagehide', () => { flushCloud(); flushNotes(); });
+/* ---------- ملاحظات الفصل: مزامنة مع حساب جوجل ---------- */
+const NOTES_KEY = "ls-notes";
+function noteText(value) { return String(value == null ? "" : value).replace(/\s+$/, ""); }
+function writeNotesLocal(all) { try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch (error) { } }
+function readNotesLocal() {
+    let obj = {};
+    try { const raw = localStorage.getItem(NOTES_KEY); obj = raw ? JSON.parse(raw) : {}; } catch (error) { obj = {}; }
+    if (!obj || typeof obj !== "object") obj = {};
+    let migrated = false;
+    const now = Date.now();
+    Object.keys(obj).forEach((key) => {
+        const book = obj[key];
+        if (!book || typeof book !== "object") { delete obj[key]; migrated = true; return; }
+        Object.keys(book).forEach((seg) => {
+            const value = book[seg];
+            if (typeof value === "string") { book[seg] = { text: value, at: now }; migrated = true; }
+            else if (!value || typeof value !== "object") { delete book[seg]; migrated = true; }
+        });
+        if (!Object.keys(book).length) { delete obj[key]; migrated = true; }
+    });
+    if (migrated) writeNotesLocal(obj);
+    return obj;
+}
+function notesPlain(all) {
+    const out = {};
+    Object.keys(all).forEach((key) => {
+        const book = {};
+        Object.keys(all[key] || {}).forEach((seg) => {
+            const text = noteText(all[key][seg] && all[key][seg].text);
+            if (text) book[seg] = text;
+        });
+        if (Object.keys(book).length) out[key] = book;
+    });
+    return out;
+}
+function notesChanged() { try { document.dispatchEvent(new CustomEvent("muse:notes")); } catch (error) { } }
+let pendingNotes = {};
+let notesTimer = 0;
+function saveNoteLocal(key, seg, text) {
+    const all = readNotesLocal();
+    if (!all[key]) all[key] = {};
+    all[key][String(seg)] = { text: noteText(text), at: Date.now() };
+    writeNotesLocal(all);
+}
+function queueNote(key, seg, text) {
+    if (!currentUser) return;
+    const book = pendingNotes[key] || {};
+    book[String(seg)] = { text: noteText(text), at: Date.now() };
+    pendingNotes[key] = book;
+    window.clearTimeout(notesTimer);
+    notesTimer = window.setTimeout(flushNotes, 900);
+}
+async function flushNotes() {
+    if (!currentUser || !Object.keys(pendingNotes).length) return;
+    const batch = pendingNotes;
+    pendingNotes = {};
+    try {
+        const h = await loadFirebase();
+        await h.dbMod.setDoc(h.dbMod.doc(h.db, "users", currentUser.uid, "notes", "state"), { items: batch, updated: Date.now() }, { merge: true });
+    } catch (error) {
+        Object.keys(batch).forEach((key) => {
+            pendingNotes[key] = Object.assign({}, batch[key], pendingNotes[key] || {});
+        });
+        authNote('الملاحظة اتحفظت على الجهاز.');
+    }
+}
+function mergeNotesCloud(user) {
+    if (!user) return Promise.resolve();
+    return loadFirebase()
+        .then((h) => h.dbMod.getDoc(h.dbMod.doc(h.db, "users", user.uid, "notes", "state")))
+        .then((snap) => {
+            const cloud = (snap && snap.exists() && snap.data().items) || {};
+            const local = readNotesLocal();
+            const merged = {};
+            const up = {};
+            const now = Date.now();
+            const keys = Object.keys(local).concat(Object.keys(cloud)).filter((key, index, list) => list.indexOf(key) === index);
+            keys.forEach((key) => {
+                const mine = local[key] || {};
+                const theirs = cloud[key] || {};
+                const book = {};
+                const segs = Object.keys(mine).concat(Object.keys(theirs)).filter((seg, index, list) => list.indexOf(seg) === index);
+                segs.forEach((seg) => {
+                    const mineEntry = mine[seg] || null;
+                    const theirEntry = theirs[seg] || null;
+                    const mineAt = mineEntry ? (mineEntry.at || 0) : -1;
+                    const theirAt = theirEntry ? (theirEntry.at || 0) : -1;
+                    const mineText = mineEntry ? noteText(mineEntry.text) : "";
+                    const theirText = theirEntry ? noteText(theirEntry.text) : "";
+                    const pick = mineAt >= theirAt ? mineText : theirText;
+                    if (pick) {
+                        book[seg] = { text: pick, at: Math.max(mineAt, theirAt) || now };
+                        if (mineText && mineText !== theirText && mineAt >= theirAt) {
+                            if (!up[key]) up[key] = {};
+                            up[key][seg] = { text: mineText, at: now };
+                        }
+                    }
+                });
+                if (Object.keys(book).length) merged[key] = book;
+            });
+            writeNotesLocal(merged);
+            notesChanged();
+            const upKeys = Object.keys(up);
+            if (upKeys.length) {
+                upKeys.forEach((key) => { pendingNotes[key] = Object.assign({}, up[key], pendingNotes[key] || {}); });
+                window.clearTimeout(notesTimer);
+                notesTimer = window.setTimeout(flushNotes, 300);
+            }
+        })
+        .catch(() => { authNote('مش قادر أقرا ملاحظاتك من السحابة.'); });
+}
+window.MUSE_NOTES = {
+    signedIn: () => Boolean(currentUser),
+    save: (key, seg, text) => { saveNoteLocal(key, seg, text); queueNote(key, seg, text); },
+    allBooks: () => notesPlain(readNotesLocal())
+};
+
 startAuthWarmup();
 
 
@@ -2370,4 +2504,4 @@ render();</script>
 <script src="/player.js"></script>
 <link rel="stylesheet" href="/chapter-dl.css" />
 </body>
-  </html>
+</html>
