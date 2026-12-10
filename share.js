@@ -131,20 +131,160 @@
     if (gap) row.insertBefore(b, gap); else row.appendChild(b);
   }
 
-  function addAboutLink() {
-    var foot = document.querySelector('.file-closing');
-    if (!foot || foot.querySelector('.sh-about')) return;
-    var box = document.createElement('div');
-    box.className = 'sh-about';
-    box.innerHTML = '<a href="/me/" data-link>ملفي</a><span>·</span><a href="/review/" data-link>مراجعة سريعة</a><span>·</span><a href="/about/" data-link>عن الموقع</a><span>·</span><a href="/about/#contact" data-link>تواصل</a>';
-    foot.appendChild(box);
+  /* ---------- القائمة الجانبية ---------- */
+  var NAV = [
+    { href: '/me/', label: 'ملفي' },
+    { href: '/about/', label: 'عن الموقع' },
+    { href: '/stats/', label: 'الإحصائيات', soon: true },
+    { href: '/settings/', label: 'الإعدادات' },
+    { href: '/about/#contact', label: 'التواصل مع المطور' }
+  ];
+
+  function recent() {
+    var pos = {};
+    try { pos = JSON.parse(localStorage.getItem('ls-pos') || '{}') || {}; } catch (e) { pos = {}; }
+    var out = [];
+    for (var k in pos) {
+      if (!Object.prototype.hasOwnProperty.call(pos, k)) continue;
+      var r = pos[k];
+      if (!r || !r.t || k.indexOf('/') < 0) continue;
+      out.push({ k: k, t: +r.t || 0 });
+    }
+    out.sort(function (a, b) { return b.t - a.t; });
+    return out.slice(0, 3);
+  }
+
+  function chapTitle(key) {
+    var parts = key.split('/');
+    var sub = parts[0], ch = parts[1];
+    try {
+      if (typeof subjects !== 'undefined' && subjects) {
+        for (var i = 0; i < subjects.length; i++) {
+          var s = subjects[i];
+          if (!s || s.id !== sub || !s.chapters) continue;
+          for (var j = 0; j < s.chapters.length; j++) {
+            var c = s.chapters[j];
+            if (c && (c.id === ch || c.key === key)) return { t: c.title || ch, s: s.title || sub };
+          }
+          return { t: ch, s: s.title || sub };
+        }
+      }
+    } catch (e) {}
+    return { t: ch, s: sub };
+  }
+
+  function addMenu() {
+    if (document.getElementById('museMenuBtn')) return;
+    var css = document.getElementById('muse-menu-css');
+    if (!css) {
+      css = document.createElement('style');
+      css.id = 'muse-menu-css';
+      css.textContent = [
+        '.muse-fab{position:fixed;inset-inline-end:14px;bottom:16px;z-index:8600;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,14,.94);color:#d9b264;border:1px solid rgba(217,178,100,.5);box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;padding:0;transition:transform .25s ease,background .2s ease}',
+        '.muse-fab:hover{background:#1d1714;color:#f7e6b4}',
+        '.muse-back{position:fixed;inset:0;z-index:8700;background:rgba(6,5,4,.6);backdrop-filter:blur(2px)}',
+        '.muse-drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:8800;width:min(82vw,320px);background:#14100e;border-inline-end:1px solid rgba(217,178,100,.28);box-shadow:-18px 0 40px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .26s ease;display:flex;flex-direction:column;overflow-y:auto;color:#efe4d2}',
+        '.muse-drawer.is-open{transform:translateX(0)}',
+        '.muse-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;border-bottom:1px solid rgba(217,178,100,.18)}',
+        '.muse-drawer-head b{font-size:18px;color:#f7e6b4;letter-spacing:.5px}',
+        '.muse-x{background:none;border:1px solid rgba(217,178,100,.35);color:#d9b264;width:32px;height:32px;border-radius:10px;font-size:18px;line-height:1;cursor:pointer}',
+        '.muse-nav{display:flex;flex-direction:column;padding:10px 10px 4px}',
+        '.muse-nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 12px;border-radius:12px;color:#efe4d2;text-decoration:none;font-size:15px;border-bottom:1px solid rgba(217,178,100,.08)}',
+        '.muse-nav a:hover{background:rgba(217,178,100,.1);color:#f7e6b4}',
+        '.muse-nav a.is-soon{opacity:.6;pointer-events:none}',
+        '.muse-soon{font-size:11px;color:#14100e;background:#d9b264;border-radius:999px;padding:2px 8px}',
+        '.muse-sec{padding:16px 22px 6px;font-size:11.5px;color:#9b8d7d;letter-spacing:.4px}',
+        '.muse-recent{padding:0 10px 10px}',
+        '.muse-recent a{display:block;padding:9px 12px;border-radius:10px;text-decoration:none;color:#cfc0a8;font-size:13px}',
+        '.muse-recent a:hover{background:rgba(217,178,100,.08);color:#f7e6b4}',
+        '.muse-recent small{display:block;color:#8a7d6d;font-size:11px;margin-top:2px}',
+        '.muse-drawer-foot{margin-top:auto;padding:14px 18px 18px;font-size:11.5px;color:#8a7d6d;border-top:1px solid rgba(217,178,100,.14)}',
+        '@media (max-width:760px){.muse-fab{width:44px;height:44px;inset-inline-end:12px;bottom:14px}}'
+      ].join('\n');
+      document.head.appendChild(css);
+    }
+
+    var items = NAV.map(function (n) {
+      return '<a href="' + n.href + '"' + (n.soon ? ' class="is-soon" aria-disabled="true"' : '') + '><span>' + n.label + '</span>' + (n.soon ? '<span class="muse-soon">قريب</span>' : '') + '</a>';
+    }).join('');
+
+    var rows = recent();
+    var recentHtml = '';
+    if (rows.length) {
+      recentHtml = '<div class="muse-sec">آخر فصول فتحتها</div><div class="muse-recent">' + rows.map(function (r) {
+        var info = chapTitle(r.k);
+        return '<a href="/chapter/' + r.k + '/"><span>' + info.t + '</span><small>' + info.s + '</small></a>';
+      }).join('') + '</div>';
+    }
+
+    var back = document.createElement('div');
+    back.className = 'muse-back';
+    back.hidden = true;
+
+    var panel = document.createElement('aside');
+    panel.id = 'museDrawer';
+    panel.className = 'muse-drawer';
+    panel.setAttribute('dir', 'rtl');
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML = '<div class="muse-drawer-head"><b>Muse</b><button type="button" class="muse-x" aria-label="إقفال القائمة">✕</button></div>'
+      + '<nav class="muse-nav">' + items + '</nav>'
+      + recentHtml
+      + '<div class="muse-drawer-foot">منصّة Muse — شرح مبسّط لمنهج تانية ثانوي.</div>';
+
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'museMenuBtn';
+    fab.className = 'muse-fab';
+    fab.setAttribute('aria-label', 'القائمة');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+    function open() {
+      back.hidden = false;
+      panel.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+      fab.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      back.hidden = true;
+      panel.classList.remove('is-open');
+      panel.setAttribute('aria-hidden', 'true');
+      fab.setAttribute('aria-expanded', 'false');
+    }
+
+    fab.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    back.addEventListener('click', close);
+    panel.querySelector('.muse-x').addEventListener('click', close);
+    panel.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (a && !a.classList.contains('is-soon')) close();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    /* مايغطّيش المشغّل: يطلع فوق الفيديو لو اتقاطع معاه */
+    function guard() {
+      var mp = document.querySelector('.mp, video');
+      if (!mp) { fab.style.transform = ''; return; }
+      var r = mp.getBoundingClientRect();
+      var b = fab.getBoundingClientRect();
+      if (!r.width || !r.height) { fab.style.transform = ''; return; }
+      var hit = !(r.bottom < b.top || r.top > b.bottom || r.right < b.left || r.left > b.right);
+      fab.style.transform = hit ? 'translateY(-' + Math.round(b.bottom - r.top + 12) + 'px)' : '';
+    }
+    window.addEventListener('scroll', guard, { passive: true });
+    window.addEventListener('resize', guard);
+    setTimeout(guard, 600);
+
+    document.body.appendChild(back);
+    document.body.appendChild(panel);
+    document.body.appendChild(fab);
   }
 
   function scan() {
     injectCSS();
     addToHeader();
     addToPlayer();
-    addAboutLink();
+    addMenu();
   }
 
   document.addEventListener('click', function (e) {

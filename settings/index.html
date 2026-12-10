@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الإعدادات — Muse</title>
+<meta name="description" content="إعدادات Muse: اسمك، صوت فهيم، وسرعة «اسمع الشرح».">
+<link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-400-ar.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-700-ar.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#14100e;--panel:#1b1512;--line:rgba(217,178,100,.22);--gold:#d9b264;--gold2:#f7e6b4;--txt:#efe4d2;--mut:#9b8d7d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#241a14 0%,var(--bg) 55%) no-repeat var(--bg);color:var(--txt);font-family:Tajawal,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.brand{font-size:20px;font-weight:700;color:var(--gold2);letter-spacing:.5px}
+.back{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+h1{font-size:22px;margin:6px 0 4px;color:var(--gold2)}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 22px;line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lbl{font-size:15px;font-weight:700}
+.hint{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.6}
+input[type=text]{background:#120e0c;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:15px;min-width:200px;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{background:#120e0c;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:14px;padding:9px 16px;border-radius:11px;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#e8c988,#cfa457);color:#1a1208;border-color:#e8c988;font-weight:700}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;background:#d9b264;color:#1a1208;font-weight:700;font-size:13.5px;padding:9px 18px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:none}
+.foot{color:var(--mut);font-size:12.5px;line-height:1.9;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">Muse</a>
+    <a class="back" href="/me/">ملفي</a>
+  </div>
+
+  <h1>الإعدادات</h1>
+  <p class="sub">كل حاجة هنا بتتحفظ على جهازك لوحده. مفيش حساب ولا بيانات بتطلع من المتصفح.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="lbl">اسمك</div>
+        <div class="hint">اسم أول بس. بيظهر في «ملفي» و«لوحة الشرف».</div>
+      </div>
+      <input type="text" id="name" maxlength="24" placeholder="اكتب اسمك" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="lbl">صوت فهيم</div>
+        <div class="hint">الصوت اللي بيشرح بيه فهيم في المحادثة.</div>
+      </div>
+      <div class="seg" id="voice">
+        <button type="button" data-v="female">ست</button>
+        <button type="button" data-v="male">راجل</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="lbl">سرعة «اسمع الشرح»</div>
+        <div class="hint">سرعة قراءة نص الفصل بصوت المتصفح.</div>
+      </div>
+      <div class="seg" id="rate">
+        <button type="button" data-r="0.85">هادي</button>
+        <button type="button" data-r="1">عادي</button>
+        <button type="button" data-r="1.15">سريع</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">الإعدادات بتتطبق على الصفحات اللي بتفتح بعد كده. لو غيّرت الاسم، هيتغيّر في «ملفي» على طول.</p>
+</div>
+<div class="toast" id="toast">تم الحفظ</div>
+
+<script>
+(function(){
+  var NAME='muse-name', VOICE='muse-voice', RATE='muse-listen-rate';
+  function get(k,d){ try{ var v=localStorage.getItem(k); return (v===null||v==='')?d:v; }catch(e){ return d; } }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var toast=document.getElementById('toast'), tt=null;
+  function say(){ toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove('on'); },1400); }
+
+  var nameEl=document.getElementById('name');
+  nameEl.value=get(NAME,'');
+  nameEl.addEventListener('input',function(){
+    var v=nameEl.value.replace(/\s+/g,' ').trim().slice(0,24);
+    set(NAME,v);
+    try{ window.dispatchEvent(new CustomEvent('muse-name',{detail:v})); }catch(e){}
+  });
+  nameEl.addEventListener('change',say);
+
+  var vb=document.querySelectorAll('#voice button');
+  function paintVoice(){
+    var v=get(VOICE,'female');
+    for(var i=0;i<vb.length;i++) vb[i].classList.toggle('on', vb[i].getAttribute('data-v')===v);
+  }
+  for(var i=0;i<vb.length;i++) vb[i].addEventListener('click',function(){
+    set(VOICE,this.getAttribute('data-v'));
+    try{ if(typeof window.MUSE_SAVE_VOICE==='function') window.MUSE_SAVE_VOICE(this.getAttribute('data-v')); }catch(e){}
+    paintVoice(); say();
+  });
+
+  var rb=document.querySelectorAll('#rate button');
+  function paintRate(){
+    var r=parseFloat(get(RATE,'1'))||1;
+    for(var j=0;j<rb.length;j++) rb[j].classList.toggle('on', parseFloat(rb[j].getAttribute('data-r'))===r);
+  }
+  for(var j=0;j<rb.length;j++) rb[j].addEventListener('click',function(){
+    set(RATE,this.getAttribute('data-r')); paintRate(); say();
+  });
+
+  paintVoice(); paintRate();
+})();
+</script>
+<script src="/share.js" defer></script>
+</body>
+</html>

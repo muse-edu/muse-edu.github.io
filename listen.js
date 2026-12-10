@@ -106,7 +106,7 @@
     var u = new SpeechSynthesisUtterance(S.parts[S.i]);
     u.lang = (S.voice && S.voice.lang) ? S.voice.lang : 'ar-EG';
     try { if (S.voice) u.voice = S.voice; } catch (e) { /* بعض المتصفحات بترفض كائن صوت مش أصلي */ }
-    u.rate = 0.97;
+    u.rate = (function(){ try{ var r=parseFloat(localStorage.getItem('muse-listen-rate')); return (r>=0.5&&r<=2)?r:0.97; }catch(e){ return 0.97; } })();
     u.pitch = 1;
     u.onend = function () { S.i += 1; speakNext(btn); };
     u.onerror = function () { S.i += 1; setTimeout(function () { speakNext(btn); }, 120); };
