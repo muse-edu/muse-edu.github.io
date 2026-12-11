@@ -1,0 +1,39 @@
+name: Publish videos release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view videos-v1 >/dev/null 2>&1 || gh release create videos-v1 --title "فيديوهات المنصة" --notes "أصول فيديوهات الفصول (720p / 480p) — روابط ثابتة للمشغّل."
+
+      - name: Upload mp4 assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          count=0
+          for f in videos/*.mp4; do
+            gh release upload videos-v1 "$f" --clobber
+            count=$((count + 1))
+          done
+          echo "uploaded $count files"
+
+      - name: List assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view videos-v1 --json assets --jq '.assets[] | "\(.name)\t\(.size)"' | sort > assets.tsv
+          wc -l < assets.tsv
+          head -5 assets.tsv
