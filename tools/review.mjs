@@ -61,10 +61,20 @@ function pickTerm(sentence) {
   return best;
 }
 
+/* بعض الفصول ملف الترجمة بتاعها اسمه مش على القاعدة (subject-chapter)،
+   فبنوصّلها بالاسم الصح هنا بدل ما نكرر الملفات. */
+const CAPTION_ALIAS = {
+  'arabiyya/ch1': 'ar-ch1.vtt',
+  'urud/ch3-p1': 'urud-ch3a.vtt',
+  'urud/ch3-p2': 'urud-ch3b.vtt',
+  'urud/ch3-p3': 'urud-ch3c.vtt',
+};
+
 const chapterTexts = [];
 for (const s of subjects) {
   for (const c of s.chapters) {
-    const f = path.join(CAPS, s.slug + '-' + c.slug + '.vtt');
+    const alias = CAPTION_ALIAS[s.slug + '/' + c.slug];
+    const f = path.join(CAPS, alias || (s.slug + '-' + c.slug + '.vtt'));
     if (!fs.existsSync(f)) continue;
     chapterTexts.push({ key: s.slug + '/' + c.slug, subject: s.name, title: c.title, cues: cues(f) });
   }
@@ -81,6 +91,15 @@ for (const ch of chapterTexts) {
 }
 const uniqPool = Array.from(new Set(pool));
 
+/* الفصول اللي ليها بطاقات في data/review.json بنسيبها زي ما هي،
+   وبنولّد بطاقات للناقص بس — عشان إضافة فصل جديد متغيّرش أسئلة الفصول التانية. */
+const existing = [];
+try {
+  const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  if (Array.isArray(prev.cards)) existing.push(...prev.cards);
+} catch (e) {}
+const have = new Set(existing.map((c) => c.k));
+
 const cards = [];
 let seed = 7;
 function rnd(n) {
@@ -89,6 +108,7 @@ function rnd(n) {
 }
 
 for (const ch of chapterTexts) {
+  if (have.has(ch.key)) continue;
   const BOILER = /(Muse|أهلاً بيك|هنقف فيه على|الفصل الأول من مادة|الفصل ده بيجاوب|تعالى نشوف|يلا بينا)/;
   const sents = ch.cues.filter((c) => c.length >= 50 && c.length <= 150 && !BOILER.test(c));
   const picked = [];
@@ -133,5 +153,6 @@ for (const ch of chapterTexts) {
   cards.push(...picked);
 }
 
-fs.writeFileSync(OUT, JSON.stringify({ built: new Date().toISOString().slice(0, 10), cards }) + '\n');
-console.log('chapters', chapterTexts.length, 'cards', cards.length, 'bytes', fs.statSync(OUT).size);
+const merged = existing.concat(cards);
+fs.writeFileSync(OUT, JSON.stringify({ built: new Date().toISOString().slice(0, 10), cards: merged }) + '\n');
+console.log('chapters', chapterTexts.length, 'new cards', cards.length, 'total', merged.length, 'bytes', fs.statSync(OUT).size);
