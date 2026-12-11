@@ -1,0 +1,102 @@
+name: ship-swfix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-swfix
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          python3 - <<'PYEOF'
+          import io, re, sys
+          p = 'sw.js'
+          s = io.open(p, encoding='utf-8').read()
+
+          NEW_NAV = '''async function nav(req) {
+            var pages = await caches.open(PAGES);
+            var net = fetch(req).then(function (res) {
+              if (res && res.ok) {
+                pages.put(req, res.clone());
+                res.clone().text().then(function (html) { return precacheFrom(html, req.url); }).catch(function () { });
+              }
+              return res;
+            });
+            try {
+              return await Promise.race([net, timeout(4000)]);
+            } catch (err) {
+              net.catch(function () { });
+              var hit = await pages.match(req, { ignoreSearch: true });
+              if (hit) return hit;
+              var shell = await caches.open(SHELL);
+              var s = await shell.match('/index.html') || await shell.match('/');
+              if (s) return s;
+              var off = await shell.match('/offline.html');
+              return off || new Response('\\u0627\\u0646\\u062a \\u0623\\u0648\\u0641\\u0644\\u0627\\u064a\\u0646', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+            }
+          }'''
+
+          NEW_ASSET = '''async function asset(req) {
+            var shell = await caches.open(SHELL);
+            var pages = await caches.open(PAGES);
+            var code = /\\.(js|css|json)(\\?|$)/.test(new URL(req.url).pathname);
+            if (code) {
+              var net = fetch(req).then(function (res) { if (res && res.ok) pages.put(req, res.clone()); return res; });
+              try { return await Promise.race([net, timeout(3000)]); }
+              catch (err) {
+                net.catch(function () { });
+                var sh2 = await shell.match(req, { ignoreSearch: true });
+                if (sh2) return sh2;
+                var h2 = await pages.match(req, { ignoreSearch: true });
+                if (h2) return h2;
+                return new Response('', { status: 504 });
+              }
+            }
+            var sh = await shell.match(req, { ignoreSearch: true });
+            if (sh) return sh;
+            var hit = await pages.match(req, { ignoreSearch: true });
+            if (hit) return hit;
+            try {
+              var res2 = await fetch(req);
+              if (res2 && res2.ok) pages.put(req, res2.clone());
+              return res2;
+            } catch (err2) {
+              return new Response('', { status: 504 });
+            }
+          }'''
+
+          m = re.search(r'async function nav\(req\) \{.*?\n\}\n', s, re.S)
+          assert m, 'nav not found'
+          s = s[:m.start()] + NEW_NAV + '\n' + s[m.end():]
+
+          m2 = re.search(r'async function asset\(req\) \{.*?\n\}\n', s, re.S)
+          assert m2, 'asset not found'
+          s = s[:m2.start()] + NEW_ASSET + '\n' + s[m2.end():]
+
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('sw.js patched: nav=network-first, asset=network-first for js/css')
+          PYEOF
+          sed -i 's/muse-v70/muse-v71/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+          node --check sw.js && echo "sw.js syntax ok"
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "sw: network-first html/js/css so deploys show up on first reload"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
