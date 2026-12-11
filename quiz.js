@@ -10,7 +10,12 @@
     s.id = 'qz-css';
     s.textContent = '.qz-btn{display:inline-flex;align-items:center;gap:5px}'
       + '.qz-btn svg{opacity:.9}'
-      + '.qz-wait{opacity:.55;pointer-events:none}';
+      + '.qz-wait{opacity:.55;pointer-events:none}'
+      + '.qz-done{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}'
+      + '.qz-done button,.qz-done a{font:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;text-decoration:none}'
+      + '.qz-again{border:0;background:linear-gradient(160deg,#f7e6b4,#d9b264);color:#2a1d08}'
+      + '.qz-back{border:1px solid rgba(217,178,100,.5);color:#f7e6b4}'
+      + 'html[data-theme="light"] .qz-back{color:#6b5a35;border-color:rgba(150,116,60,.45)}';
     (document.head || document.documentElement).appendChild(s);
   }
 
@@ -118,7 +123,23 @@
   function finish() {
     var total = QZ.cards.length, score = QZ.score;
     var line = score === total ? 'ممتاز! كل الإجابات صح.' : (score === 0 ? 'كلها غلط — راجع الفصل تاني.' : 'كمّل كويس.');
-    bubble('bot', 'خلصت: ' + arNum(score) + ' صح من ' + arNum(total) + '. ' + line);
+    var b = bubble('bot', 'خلصت: ' + arNum(score) + ' صح من ' + arNum(total) + '. ' + line);
+    if (b) {
+      var bar = document.createElement('div');
+      bar.className = 'qz-done';
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'qz-again';
+      again.textContent = 'أعد الاختبار';
+      again.addEventListener('click', function (e) { e.preventDefault(); run(); });
+      var back = document.createElement('a');
+      back.className = 'qz-back';
+      back.href = '/subject/' + (QZ.key.split('/')[0] || '');
+      back.textContent = 'ارجع للفصل';
+      bar.appendChild(again);
+      bar.appendChild(back);
+      b.appendChild(bar);
+    }
     QZ.on = false;
   }
   function answerLocal(raw) {
