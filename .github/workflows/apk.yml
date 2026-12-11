@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'twa/twa-manifest.json'
+      - 'twa-android/**'
       - '.github/workflows/apk.yml'
 
 permissions:
@@ -24,10 +24,6 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -41,18 +37,11 @@ jobs:
           curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d "$SDK/cmdline-tools"
           mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
-          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          ls "$SDK"
-          ls "$SDK/platforms"
-          ls "$SDK/build-tools"
-
-      - name: Install bubblewrap
-        run: npm install -g @bubblewrap/cli
+          ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: Restore signing key
         env:
@@ -63,39 +52,27 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keys/muse-release.jks"
           ls -l "$RUNNER_TEMP/keys/muse-release.jks"
 
-      - name: Bubblewrap config
-        run: |
-          mkdir -p ~/.bubblewrap
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
 
-      - name: Diagnose toolchain
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          cat ~/.bubblewrap/config.json || true
-          ls -la "$ANDROID_HOME" || true
-          ls "$ANDROID_HOME/build-tools" || true
-          ls "$ANDROID_HOME/platforms" || true
-          java -version || true
-          bubblewrap doctor || true
-
-      - name: Build APK
+      - name: Build release APK
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASS }}
+          KEYSTORE_PATH: ${{ runner.temp }}/keys/muse-release.jks
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: muse
+          KEY_PASS: ${{ secrets.KEY_PASS }}
         run: |
-          cd twa
-          bubblewrap build --skipPwaValidation \
-            --signingKeyPath "$RUNNER_TEMP/keys/muse-release.jks" \
-            --signingKeyAlias muse
-          ls -la
+          set -e
+          cd twa-android
+          gradle assembleRelease --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/release/
 
       - name: Verify signature and package
         run: |
           set -e
-          APK=$(ls twa/*signed*.apk | head -1)
-          echo "apk: $APK"
+          APK=twa-android/app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
           grep -qi "9B:68:B5:E4:61:91:5E:AC:90:23:76:54:79:8D:2F:80:34:AA:D6:2A:EB:4E:F9:4D:E7:21:5C:72:C1:38:A2:5E" /tmp/certs.txt \
@@ -105,8 +82,7 @@ jobs:
       - name: Publish APK to the site
         run: |
           set -e
-          APK=$(ls twa/*signed*.apk | head -1)
-          cp "$APK" muse.apk
+          cp twa-android/app/build/outputs/apk/release/app-release.apk muse.apk
           ls -l muse.apk
           git config user.name "muse-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -124,4 +100,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: muse-apk
-          path: twa/*signed*.apk
+          path: twa-android/app/build/outputs/apk/release/app-release.apk
