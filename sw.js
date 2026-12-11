@@ -4,7 +4,7 @@
    - أي تنقّل (navigate) بيتقدّم من الكاش الأول، ولو مش موجود بيرجع للـshell،
      فالـSPA بيرسم صفحة الفصل من العنوان حتى لو الفصل ما اتزارش قبل كده.
    - الفيديو مش جزء من الشرط: بيتكاش آخر 3 فيديوهات بس، ولو مش موجود بيقول للطالب. */
-var V = 'muse-v76';
+var V = 'muse-v46';
 var SHELL = V + '-shell';
 var PAGES = V + '-pages';
 var MEDIA = V + '-media';
@@ -137,6 +137,7 @@ async function precacheFrom(html, base) {
 /* تنقّل: كاش الأول، وبعدين شبكة، وبعدين الـshell، وبعدين صفحة الأوفلاين. */
 async function nav(req) {
   var pages = await caches.open(PAGES);
+  var hit = await pages.match(req, { ignoreSearch: true });
   var net = fetch(req).then(function (res) {
     if (res && res.ok) {
       pages.put(req, res.clone());
@@ -144,46 +145,32 @@ async function nav(req) {
     }
     return res;
   });
+  if (hit) { net.catch(function () { }); return hit; }
   try {
     return await Promise.race([net, timeout(4000)]);
   } catch (err) {
     net.catch(function () { });
-    var hit = await pages.match(req, { ignoreSearch: true });
-    if (hit) return hit;
     var shell = await caches.open(SHELL);
     var s = await shell.match('/index.html') || await shell.match('/');
     if (s) return s;
     var off = await shell.match('/offline.html');
-    return off || new Response('\u0627\u0646\u062a \u0623\u0648\u0641\u0644\u0627\u064a\u0646', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    return off || new Response('انت أوفلاين', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
 }
 
 /* ملفات: كاش الأول (الـshell متكاش وقت التثبيت)، وبعدين شبكة. */
 async function asset(req) {
   var shell = await caches.open(SHELL);
-  var pages = await caches.open(PAGES);
-  var code = /\.(js|css|json)(\?|$)/.test(new URL(req.url).pathname);
-  if (code) {
-    var net = fetch(req).then(function (res) { if (res && res.ok) pages.put(req, res.clone()); return res; });
-    try { return await Promise.race([net, timeout(3000)]); }
-    catch (err) {
-      net.catch(function () { });
-      var sh2 = await shell.match(req, { ignoreSearch: true });
-      if (sh2) return sh2;
-      var h2 = await pages.match(req, { ignoreSearch: true });
-      if (h2) return h2;
-      return new Response('', { status: 504 });
-    }
-  }
   var sh = await shell.match(req, { ignoreSearch: true });
   if (sh) return sh;
+  var pages = await caches.open(PAGES);
   var hit = await pages.match(req, { ignoreSearch: true });
   if (hit) return hit;
   try {
-    var res2 = await fetch(req);
-    if (res2 && res2.ok) pages.put(req, res2.clone());
-    return res2;
-  } catch (err2) {
+    var res = await fetch(req);
+    if (res && res.ok) pages.put(req, res.clone());
+    return res;
+  } catch (err) {
     return new Response('', { status: 504 });
   }
 }
