@@ -172,6 +172,7 @@
       <button class="tab" role="tab" data-tab="students" aria-selected="false">الطلاب</button>
       <button class="tab" role="tab" data-tab="lb" aria-selected="false">لوحة الشرف</button>
       <button class="tab" role="tab" data-tab="names" aria-selected="false">الأسماء</button>
+      <button class="tab" role="tab" data-tab="duels" aria-selected="false">التحديات</button>
     </div>
 
     <div id="pOverview">
@@ -206,6 +207,14 @@
       <div class="card">
         <h2 class="sec">الأسماء المحجوزة <span class="cnt" id="nameCnt"></span></h2>
         <ul class="list" id="namesList"></ul>
+      </div>
+      <div class="foot"><span></span><button class="linkbtn" type="button" data-out>خروج</button></div>
+    </div>
+
+    <div id="pDuels" class="hide">
+      <div class="card">
+        <h2 class="sec">التحديات <span class="cnt" id="duelCnt"></span></h2>
+        <ul class="list" id="duelsList"></ul>
       </div>
       <div class="foot"><span></span><button class="linkbtn" type="button" data-out>خروج</button></div>
     </div>
@@ -439,9 +448,32 @@
     }).catch(function (e) { $('namesList').innerHTML = '<li class="empty">' + esc(e.message) + '</li>'; });
   }
 
+  /* ---------- التحديات (غرف الدويل) ---------- */
+  function paintDuels(rows) {
+    $('duelCnt').textContent = rows.length ? ar(rows.length) : '';
+    if (!rows.length) { $('duelsList').innerHTML = '<li class="empty">مفيش تحديات مفتوحة.</li>'; return; }
+    $('duelsList').innerHTML = rows.map(function (r) {
+      var meta = [];
+      if (r.created_at) meta.push(when(r.created_at));
+      meta.push(ar(r.players || 0) + ' لاعب');
+      meta.push(ar(r.questions || 0) + ' سؤال');
+      meta.push(r.finished ? 'خلصت' : 'شغالة');
+      return '<li class="row"><span class="rk">' + esc((r.code || '؟').slice(0, 1)) + '</span><span class="who"><b dir="ltr" style="text-align:start">' + esc(r.code || '') + '</b><span>' + esc(meta.join(' · ')) + '</span></span><button class="act gold" data-del-duel="' + esc(r.code || '') + '" title="احذف التحدي">' + I.trash + '</button></li>';
+    }).join('');
+  }
+  function loadDuels() {
+    $('duelsList').innerHTML = '<li class="empty">بيحمّل…</li>';
+    api('/api/admin/duel/rooms').then(function (j) {
+      if (j && j._s === 404) throw new Error('المسار لسه مش جاهز على السيرفر.');
+      if (!j || j.ok === false) throw new Error('مش قادر أجيب التحديات.');
+      var rows = Array.isArray(j.rooms) ? j.rooms : (Array.isArray(j) ? j : []);
+      paintDuels(rows);
+    }).catch(function (e) { $('duelsList').innerHTML = '<li class="empty">' + esc(e.message) + '</li>'; });
+  }
+
   /* ---------- تابات ---------- */
-  var LOADERS = { overview: load, students: loadStudents, lb: loadLb, names: loadNames };
-  var PANELS = { overview: 'pOverview', students: 'pStudents', lb: 'pLb', names: 'pNames' };
+  var LOADERS = { overview: load, students: loadStudents, lb: loadLb, names: loadNames, duels: loadDuels };
+  var PANELS = { overview: 'pOverview', students: 'pStudents', lb: 'pLb', names: 'pNames', duels: 'pDuels' };
   var current = 'overview';
   function openTab(name) {
     current = name;
@@ -458,7 +490,7 @@
 
   /* ---------- أزرار الحذف والتعديل ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-del-student],[data-del-lb],[data-release],[data-edit],[data-out]') : null;
+    var t = e.target.closest ? e.target.closest('[data-del-student],[data-del-lb],[data-del-duel],[data-release],[data-edit],[data-out]') : null;
     if (!t) return;
     if (t.hasAttribute('data-out')) { setToken(''); showDash(false); setErr(''); return; }
     if (t.hasAttribute('data-del-student')) {
@@ -491,6 +523,17 @@
         if (!j || j.ok === false) throw new Error('التعديل متمّش.');
         toast('اتحفظت النقاط'); loadLb(); load();
       }).catch(function (err) { toast(err.message || 'التعديل متمّش.'); });
+      return;
+    }
+    if (t.hasAttribute('data-del-duel')) {
+      var dcode = t.getAttribute('data-del-duel');
+      ask('حذف تحدي', 'متأكد إنك عايز تحذف تحدي «' + dcode + '»؟ الغرفة وسجل اللعب بتاعها هيتمسحوا والعدادات هتنزل.', 'احذف', function () {
+        api('/api/admin/duel/delete', { method: 'POST', body: JSON.stringify({ code: dcode }) }).then(function (j) {
+          if (j && j._s === 404) throw new Error('المسار لسه مش جاهز على السيرفر.');
+          if (!j || j.ok !== true) throw new Error(j && j.error === 'not_found' ? 'التحدي ده مش موجود.' : 'الحذف متمّش.');
+          toast('اتحذف'); loadDuels(); load();
+        }).catch(function (err) { toast(err.message || 'الحذف متمّش.'); });
+      });
       return;
     }
     if (t.hasAttribute('data-release')) {
