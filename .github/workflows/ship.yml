@@ -1,0 +1,72 @@
+name: ship
+on:
+  workflow_dispatch:
+    inputs:
+      patch_b64:
+        description: 'python patch (base64, optional)'
+        required: false
+        default: ''
+      message:
+        description: 'commit message'
+        required: true
+        default: 'update'
+permissions:
+  contents: write
+concurrency:
+  group: ship
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: apply patch
+        env:
+          PATCH_B64: ${{ github.event.inputs.patch_b64 }}
+        run: |
+          set -e
+          if [ -n "$PATCH_B64" ]; then
+            echo "$PATCH_B64" | base64 -d > /tmp/patch.py
+            python3 /tmp/patch.py
+          else
+            echo "no patch"
+          fi
+      - name: cleanup one-off ship workflows
+        run: |
+          cd .github/workflows
+          ls -1 ship-*.yml 2>/dev/null | grep -v '^ship.yml$' | xargs -r git rm -q
+          cd ../..
+      - name: bump service worker version
+        run: |
+          python3 - <<'PYEOF'
+          import io, re
+          p = 'sw.js'
+          s = io.open(p, encoding='utf-8').read()
+          m = re.search(r"muse-v(\d+)", s)
+          if not m:
+              raise SystemExit('no version found')
+          nxt = int(m.group(1)) + 1
+          s = re.sub(r"muse-v\d+", "muse-v%d" % nxt, s, count=1)
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('sw ->', 'muse-v%d' % nxt)
+          PYEOF
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "${{ github.event.inputs.message }}"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || git rebase --abort || true
+            if git push origin main; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" = "1"
+          git log --oneline -1
+          git ls-remote origin main
