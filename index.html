@@ -381,6 +381,7 @@ const AI_GREETING = 'أنا ' + AI_NAME + '، اسألني في أي حاجة ف
 const AI_LOADING = 'بجهّز ' + AI_NAME + '…';
 const AI_FAIL = 'مش قادر أحمّل بيانات الفصل دلوقتي. جرّب تفتح ' + AI_NAME + ' تاني بعد شوية.';
 
+function arD(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function arN(s) {
   return (s || '')
     .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -1488,18 +1489,18 @@ return brandBarHome
 + '<a href="/settings/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 17h3M11.5 17H20"/><circle cx="15" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg><span>الإعدادات</span></a>'
 + '</nav>'
 + nbResume()
-+ '<div class="nb-sec" id="subjects"><h2>المواد</h2><span>' + subjects.length + ' مواد · ' + chapterCount + ' فصل</span></div>'
++ '<div class="nb-sec" id="subjects"><h2>المواد</h2><span>' + arD(subjects.length) + ' مواد · ' + arD(chapterCount) + ' فصل</span></div>'
 + '<div class="nb-grid">' + subjects.map(function (subject) {
 return '<a class="nb-card" href="' + to('/subject/' + subject.slug) + '" data-link>'
 + '<span class="nb-card-top"><span class="nb-name">' + esc(subject.name) + '</span>'
-+ '<span class="nb-cnt">' + subject.chapters.length + ' فصول</span></span>'
++ '<span class="nb-cnt">' + arD(subject.chapters.length) + ' فصول</span></span>'
 + '<span class="nb-wave" aria-hidden="true">' + nbWave(subject.slug) + '</span></a>';
 }).join('') + '</div>'
 + closing;
 }
 function subjectView(subject) {
 const pages = subject.chapters.reduce((total, chapter) => total + (chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0), 0);
-const fact = subject.chapters.length + ' فصول' + (pages ? ' · ' + pages + ' صفحة' : '');
+const fact = arD(subject.chapters.length) + ' فصول' + (pages ? ' · ' + pages + ' صفحة' : '');
 return brandBar + header(subject.name, fact)
 + backLink(to('/'), 'كل المواد')
 + '<section class="file-group"><h2 class="file-group-heading">الفصول</h2><div class="ls-cards">'
