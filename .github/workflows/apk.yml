@@ -33,12 +33,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Android SDK packages
+      - name: Android SDK from the runner image
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          yes | sdkmanager --licenses > /dev/null || true
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK" || true
+          SM=""
+          for c in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"; do
+            if [ -x "$c" ]; then SM="$c"; break; fi
+          done
+          echo "sdkmanager: ${SM:-none}"
+          if [ -n "$SM" ]; then
+            (yes | "$SM" --licenses) > /dev/null 2>&1 || true
+            "$SM" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+          ls "$SDK/build-tools" || true
+          ls "$SDK/platforms" || true
 
       - name: Install bubblewrap
         run: npm install -g @bubblewrap/cli
@@ -55,9 +67,7 @@ jobs:
       - name: Bubblewrap config
         run: |
           mkdir -p ~/.bubblewrap
-          cat > ~/.bubblewrap/config.json <<EOF
-          {"jdkPath":"$JAVA_HOME","androidSdkPath":"$ANDROID_HOME"}
-          EOF
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
 
       - name: Build APK
@@ -71,18 +81,20 @@ jobs:
             --signingKeyAlias muse
           ls -la
 
-      - name: Verify signature
+      - name: Verify signature and package
         run: |
+          set -e
           APK=$(ls twa/*signed*.apk | head -1)
           echo "apk: $APK"
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
-          grep -q "9B:68:B5:E4:61:91:5E:AC:90:23:76:54:79:8D:2F:80:34:AA:D6:2A:EB:4E:F9:4D:E7:21:5C:72:C1:38:A2:5E" /tmp/certs.txt \
+          grep -qi "9B:68:B5:E4:61:91:5E:AC:90:23:76:54:79:8D:2F:80:34:AA:D6:2A:EB:4E:F9:4D:E7:21:5C:72:C1:38:A2:5E" /tmp/certs.txt \
             || (echo "certificate fingerprint mismatch"; exit 1)
           "$BT/aapt" dump badging "$APK" | head -5
 
       - name: Publish APK to the site
         run: |
+          set -e
           APK=$(ls twa/*signed*.apk | head -1)
           cp "$APK" muse.apk
           ls -l muse.apk
