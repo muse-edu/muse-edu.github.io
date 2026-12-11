@@ -1528,7 +1528,7 @@ function cardHtml(subject, chapter, index) {
 const ready = Boolean(videoFor(subject.slug, chapter.slug));
 const progress = readWatched()[subject.slug + '/' + chapter.slug] || 0;
 const pages = chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0;
-const meta = (pages ? pages + ' صفحات' : 'فصل') + (chapter.from ? ' · ص ' + chapter.from + '–' + chapter.to : '');
+const meta = (pages ? arD(pages) + ' صفحات' : 'فصل') + (chapter.from ? ' · ص ' + arD(chapter.from) + '–' + arD(chapter.to) : '');
 return '<a class="ls-card" href="' + to('/chapter/' + subject.slug + '/' + chapter.slug) + '" data-link>'
 + '<span class="ls-media">' + artFor(subject.slug, chapter.slug) + '<span class="ls-num">' + (index + 1) + '</span>' + playIcon
 + '<span class="ls-media-note">' + (ready ? 'الفيديو جاهز' : 'الفيديو بيتجهز') + '</span></span>'
@@ -1613,7 +1613,7 @@ return '<a class="nb-card" href="' + to('/subject/' + subject.slug) + '" data-li
 }
 function subjectView(subject) {
 const pages = subject.chapters.reduce((total, chapter) => total + (chapter.from && chapter.to ? chapter.to - chapter.from + 1 : 0), 0);
-const fact = arD(subject.chapters.length) + ' فصول' + (pages ? ' · ' + pages + ' صفحة' : '');
+const fact = arD(subject.chapters.length) + ' فصول' + (pages ? ' · ' + arD(pages) + ' صفحة' : '');
 return brandBar + header(subject.name, fact)
 + backLink(to('/'), 'كل المواد')
 + '<section class="file-group"><h2 class="file-group-heading">الفصول</h2><div class="ls-cards">'
@@ -1623,7 +1623,7 @@ return brandBar + header(subject.name, fact)
 function chapterView(subject, chapter) {
 const video = videoFor(subject.slug, chapter.slug);
 const stage = playerHtml(video, subject.slug + '/' + chapter.slug, '<div class="mp-cover" aria-hidden="true">' + artFor(subject.slug, chapter.slug) + '<span class="mp-cover-title">' + esc(chapter.title) + '</span></div>');
-return brandBar + header(chapter.title, subject.name + (chapter.from ? ' · صفحات الكتاب ' + chapter.from + '–' + chapter.to : ''))
+return brandBar + header(chapter.title, subject.name + (chapter.from ? ' · صفحات الكتاب ' + arD(chapter.from) + '–' + arD(chapter.to) : ''))
 + backLink(to('/subject/' + subject.slug), 'كل الفصول')
 + '<div class="ls-stage">' + stage + '</div>'
 + '<div class="ls-files">'
