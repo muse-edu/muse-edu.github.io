@@ -420,9 +420,19 @@ function aiPath(key) {
   return (typeof BASE === 'string' ? BASE : '') + '/assist/' + key.replace('/', '-') + '.json';
 }
 
+var ASSIST_KEYS = null;
 function aiLoad(key) {
   if (ASSIST[key]) return Promise.resolve(true);
   if (AI_STATE[key] === 'loading') return Promise.resolve(false);
+  if (ASSIST_KEYS && ASSIST_KEYS.indexOf(key) < 0) { AI_STATE[key] = 'none'; return Promise.resolve(false); }
+  if (!ASSIST_KEYS) {
+    AI_STATE[key] = 'loading';
+    return fetch((typeof BASE === 'string' ? BASE : '') + '/assist/index.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : { keys: [] }; })
+      .then(function (j) { ASSIST_KEYS = Array.isArray(j && j.keys) ? j.keys : []; })
+      .catch(function () { ASSIST_KEYS = []; })
+      .then(function () { AI_STATE[key] = null; return aiLoad(key); });
+  }
   AI_STATE[key] = 'loading';
   const ck = 'muse-ai-1:' + key;
   let cached = null;
