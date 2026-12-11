@@ -75,7 +75,8 @@ jobs:
           ls -l "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
-          grep -qi "9B:68:B5:E4:61:91:5E:AC:90:23:76:54:79:8D:2F:80:34:AA:D6:2A:EB:4E:F9:4D:E7:21:5C:72:C1:38:A2:5E" /tmp/certs.txt \
+          FP="9b68b5e461915eac90237654798d2f8034aad62aeb4ef94de7215c72c138a25e"
+          tr -d ": \n" < /tmp/certs.txt | grep -qi "$FP" \
             || (echo "certificate fingerprint mismatch"; exit 1)
           "$BT/aapt" dump badging "$APK" | head -5
 
