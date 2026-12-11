@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.museedu.app",
+      "sha256_cert_fingerprints": [
+        "9B:68:B5:E4:61:91:5E:AC:90:23:76:54:79:8D:2F:80:34:AA:D6:2A:EB:4E:F9:4D:E7:21:5C:72:C1:38:A2:5E"
+      ]
+    }
+  }
+]
