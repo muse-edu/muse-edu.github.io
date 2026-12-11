@@ -133,8 +133,9 @@ html[data-theme="light"] .back{color:#6b4a12;border-color:rgba(58,45,27,.2)}
     var S=(typeof subjects!=='undefined')?subjects:[];
     var ch=0;S.forEach(function(s){ch+=(s.chapters||[]).length});
     var a=document.getElementById('st-sub'),b=document.getElementById('st-ch');
-    if(a)a.textContent=S.length||'—';
-    if(b)b.textContent=ch||'—';
+    function arD(n){var d='٠١٢٣٤٥٦٧٨٩';return String(n).split('').map(function(c){return /[0-9]/.test(c)?d[+c]:c}).join('')}
+    if(a)a.textContent=S.length?arD(S.length):'—';
+    if(b)b.textContent=ch?arD(ch):'—';
   }catch(e){}
 })();
 </script>

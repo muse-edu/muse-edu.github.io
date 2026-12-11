@@ -126,3 +126,14 @@ html[data-theme="light"] .tag { color: #7a5518 !important; }
 html[data-theme="light"] .hero-stats div { background: #fffdf8 !important; border-color: rgba(150, 116, 60, .28) !important; }
 html[data-theme="light"] .hero-stats span { color: #5f5140 !important; }
 html[data-theme="light"] .hero-stats b { color: #8a6320 !important; }
+
+/* /me/ name box in light theme */
+html[data-theme="light"] .namebox { background: #fffdf8 !important; border-color: rgba(150,116,60,.3) !important; }
+html[data-theme="light"] .namebox label { color: #6b5a35 !important; }
+html[data-theme="light"] .namerow input { background: #fffdf8 !important; color: #2a2118 !important; border-color: rgba(150,116,60,.35) !important; }
+html[data-theme="light"] .namebox .hint { color: #5f5140 !important; }
+
+/* small meta text contrast */
+html[data-theme="light"] .muse-save-state { color: #6b5b46 !important; }
+html[data-theme="light"] .spr-t span { color: #5f5140 !important; }
+html[data-theme="dark"] .muse-save-state { color: #9c8d78 !important; }

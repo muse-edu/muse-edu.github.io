@@ -31,6 +31,10 @@
     }
     return out;
   }
+  function arD(n) {
+    var d = '٠١٢٣٤٥٦٧٨٩';
+    return String(n).split('').map(function (c) { return /[0-9]/.test(c) ? d[+c] : c; }).join('');
+  }
   function fmt(sec) {
     sec = Math.max(0, Math.round(sec || 0));
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -105,7 +109,7 @@
       bar.innerHTML = '<i style="width:' + pct + '%"></i>';
       var tx = document.createElement('span');
       tx.className = 'spr-t';
-      tx.innerHTML = r ? (done(r, d) ? '<b>خلصت</b>' : '<b>' + pct + '%</b> · آخر نقطة ' + fmt(r.p)) : '<span>لسه ما بدأتش</span>';
+      tx.innerHTML = r ? (done(r, d) ? '<b>خلصت</b>' : '<b>' + arD(pct) + '%</b> · آخر نقطة ' + arD(fmt(r.p))) : '<span>لسه ما بدأتش</span>';
       box.appendChild(bar);
       box.appendChild(tx);
       a.appendChild(box);
@@ -128,8 +132,8 @@
     var lastTitle = '';
     list.forEach(function (c) { if (c.key === lastKey) lastTitle = c.title; });
     var lastSec = lastKey && P[lastKey] ? P[lastKey].p : 0;
-    card.innerHTML = '<div class="sps-h"><div><div class="sps-t">' + pctAll + '% من المادة خلص</div>'
-      + '<div class="sps-s">' + doneN + ' من ' + list.length + ' فصل' + (lastTitle ? ' · آخر نقطة: ' + lastTitle + ' ' + fmt(lastSec) : '') + '</div></div>'
+    card.innerHTML = '<div class="sps-h"><div><div class="sps-t">' + arD(pctAll) + '% من المادة خلص</div>'
+      + '<div class="sps-s">' + arD(doneN) + ' من ' + arD(list.length) + ' فصل' + (lastTitle ? ' · آخر نقطة: ' + lastTitle + ' ' + arD(fmt(lastSec)) : '') + '</div></div>'
       + (lastKey ? '<button class="sps-go" type="button">كمّل</button>' : '') + '</div>'
       + '<div class="sps-bar"><i style="width:' + pctAll + '%"></i></div>';
     var go = card.querySelector('.sps-go');
