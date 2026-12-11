@@ -1,0 +1,50 @@
+name: ship-polish4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-polish4
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          python3 - <<'PYEOF'
+          import io
+          p = 'chapter-dl.css'
+          s = io.open(p, encoding='utf-8').read()
+          add = """
+          html[data-theme="light"] .ls-files {
+            background: transparent !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+          }
+          """
+          if '.ls-files {\n  background: transparent' in s:
+              print('already')
+          else:
+              io.open(p, 'w', encoding='utf-8').write(s.rstrip() + '\n' + add)
+              print('chapter-dl: light strip cleared')
+          PYEOF
+          sed -i 's/muse-v66/muse-v67/g' sw.js
+          grep -o 'muse-v6[0-9]*' sw.js | head -1
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "chapter: download strip matches the light theme"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
