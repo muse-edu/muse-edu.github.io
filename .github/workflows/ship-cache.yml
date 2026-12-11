@@ -1,0 +1,73 @@
+name: ship-cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-cache
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          python3 - <<'PYEOF'
+          import io, glob, re
+          OLD = re.compile(r"function museOwnerCheck\(user\) \{.*?\n\}\n", re.S)
+          NEW = """function museOwnerCheck(user) {
+              if (!user || typeof user.getIdToken !== 'function') return;
+              var uid = user.uid || user.email || 'u';
+              var CK = 'muse-role-cache';
+              try {
+                  var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
+                  if (c && c.uid === uid && c.exp > Date.now()) {
+                      if (c.role === 'owner') {
+                          try { localStorage.setItem('muse-role', 'owner'); } catch (e0) {  }
+                          document.documentElement.setAttribute('data-muse-role', 'owner');
+                      } else { museOwnerReset(); }
+                      return;
+                  }
+              } catch (e1) {  }
+              user.getIdToken().then(function (tk) {
+                  return fetch('https://muse-assistant.muse-edu.workers.dev/api/admin/login-google', {
+                      method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ idToken: tk })
+                  });
+              }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+                  var owner = !!(j && j.ok === true && j.role === 'owner' && j.token);
+                  museApplyRole(owner ? 'owner' : 'student', j && j.token, j && j.expires_at);
+                  try { sessionStorage.setItem(CK, JSON.stringify({ uid: uid, role: owner ? 'owner' : 'student', exp: Date.now() + 1800000 })); } catch (e2) {  }
+              }).catch(function () { museApplyRole('student', null, 0); });
+          }
+          """
+          n = 0
+          for p in sorted(glob.glob('**/*.html', recursive=True)):
+              s = io.open(p, encoding='utf-8').read()
+              if 'function museOwnerCheck(user)' not in s or 'muse-role-cache' in s:
+                  continue
+              s2 = OLD.sub(NEW, s, count=1)
+              if s2 != s:
+                  io.open(p, 'w', encoding='utf-8').write(s2)
+                  n += 1
+          print('owner cache patched:', n)
+          PYEOF
+          sed -i 's/muse-v74/muse-v75/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "owner: cache role decision in sessionStorage for 30 minutes"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
