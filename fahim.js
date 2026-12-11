@@ -292,6 +292,11 @@
     });
   }
 
+  function cssOff() {
+    var st = document.getElementById('fa-css');
+    if (st && st.parentNode) st.parentNode.removeChild(st);
+  }
+
   function mount() {
     if (document.getElementById('faFab')) return;
     if (document.getElementById('aiFab') || document.getElementById('aiSheet')) return;
@@ -336,6 +341,15 @@
     sheet.appendChild(head); sheet.appendChild(log); sheet.appendChild(chips); sheet.appendChild(form);
     document.body.appendChild(fab);
     document.body.appendChild(sheet);
+    /* لو الصفحة فيها مساعد الصفحة الأصلي (#aiFab) نشيل الزرار المكرر */
+    var dedupe = setInterval(function () {
+      if (!document.getElementById('aiFab')) return;
+      clearInterval(dedupe);
+      if (fab.parentNode) fab.parentNode.removeChild(fab);
+      if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
+      cssOff();
+    }, 300);
+    setTimeout(function () { clearInterval(dedupe); }, 6000);
 
     var opened = false;
     function open() {
