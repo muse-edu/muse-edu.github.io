@@ -12,6 +12,7 @@ on:
         default: 'update'
 permissions:
   contents: write
+  workflows: write
 concurrency:
   group: ship
   cancel-in-progress: false
