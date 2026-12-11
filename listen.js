@@ -6,8 +6,9 @@
   window.__museListen = 1;
 
   var AR = /^ar/i;
-  var S = { on: false, i: 0, parts: [], voice: null, utt: null };
+  var S = { on: false, i: 0, parts: [], voice: null, utt: null, retried: 0 };
   var synth = window.speechSynthesis || null;
+  var TEXT = null, TEXT_P = null;
 
   function css() {
     if (document.getElementById('museListenCSS')) return;
@@ -64,14 +65,55 @@
     return out;
   }
 
+  /* تقسيم النص لجمل قصيرة: iOS بيقطع النص الطويل، وكمان الـpause/resume بيشتغل أحسن مع جمل قصيرة. */
   function joinParts(lines) {
-    var parts = [], buf = '';
-    for (var i = 0; i < lines.length; i++) {
-      buf += (buf ? ' ' : '') + lines[i];
-      if (buf.length >= 170) { parts.push(buf); buf = ''; }
+    var text = (lines || []).join(' ').replace(/\s+/g, ' ').trim();
+    var out = [], buf = '', END = '.!?؟،؛:';
+    for (var i = 0; i < text.length; i++) {
+      buf += text.charAt(i);
+      var ch = text.charAt(i);
+      var boundary = END.indexOf(ch) >= 0 && buf.length >= 45;
+      if (boundary || buf.length >= 140) {
+        out.push(buf.trim());
+        buf = '';
+      }
     }
-    if (buf) parts.push(buf);
-    return parts;
+    if (buf.trim()) out.push(buf.trim());
+    return out.filter(function (x) { return x.length > 1; });
+  }
+
+  /* نص الشرح بيتحمّل بدري عشان أول speak() يبقى جوه نفس ضغطة المستخدم (شرط iOS). */
+  function prefetch() {
+    if (TEXT_P) return TEXT_P;
+    var u = vttUrl();
+    if (!u) { TEXT_P = Promise.resolve([]); return TEXT_P; }
+    TEXT_P = fetch(u, { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { TEXT = parse(t); return TEXT; })
+      .catch(function () { TEXT = []; return TEXT; });
+    return TEXT_P;
+  }
+
+  function voicesNow() {
+    try { return synth.getVoices() || []; } catch (e) { return []; }
+  }
+
+  /* على iOS getVoices() بترجع فاضية أول ما الصفحة تفتح، ولازم نستنى voiceschanged. */
+  function withVoices(cb) {
+    var list = voicesNow();
+    if (list.length) { cb(list); return; }
+    var done = false, t0 = Date.now();
+    function finish() {
+      if (done) return;
+      done = true;
+      try { synth.removeEventListener('voiceschanged', finish); } catch (e) {}
+      cb(voicesNow());
+    }
+    try { synth.addEventListener('voiceschanged', finish); } catch (e) {}
+    synth.onvoiceschanged = finish;
+    var iv = setInterval(function () {
+      if (voicesNow().length || Date.now() - t0 > 2500) { clearInterval(iv); finish(); }
+    }, 200);
   }
 
 
@@ -89,10 +131,9 @@
       ? 'جهازك فيه صوت عربي واحد بس، فالصوت مش هيتغير بين راجل وست.'
       : 'جهازك مش فيه صوت ' + (want === 'male' ? 'راجل' : 'ست') + ' عربي، فهيقرأ بصوت تاني.');
   }
-  function pickVoice() {
-    var list = [];
-    try { list = synth.getVoices() || []; } catch (e) { list = []; }
-    var ar = list.filter(function (v) { return /^ar/i.test(v.lang || ''); });
+  function pickVoice(given) {
+    var list = given && given.length ? given : voicesNow();
+    var ar = list.filter(function (v) { return AR.test(v.lang || ''); });
     if (!ar.length) return null;
     var want = 'female';
     try { want = localStorage.getItem('muse-voice') === 'male' ? 'male' : 'female'; } catch (e) {}
@@ -116,6 +157,8 @@
   }
 
   function stop(btn) {
+    if (S.failT) { clearTimeout(S.failT); S.failT = 0; }
+    S.started = false;
     S.on = false;
     S.i = 0;
     S.utt = null;
@@ -123,54 +166,90 @@
     if (btn) setLabel(btn, false, '');
   }
 
-  function speakNext(btn) {
+  function rateNow() {
+    try { var r = parseFloat(localStorage.getItem('muse-listen-rate')); return (r >= 0.5 && r <= 2) ? r : 0.97; } catch (e) { return 0.97; }
+  }
+  function pitchNow() {
+    try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; }
+  }
+
+  function speakAt(btn, idx) {
     if (!S.on) return;
-    if (S.i >= S.parts.length) { stop(btn); toast('خلص الشرح'); return; }
-    var u = new SpeechSynthesisUtterance(S.parts[S.i]);
+    if (idx >= S.parts.length) { stop(btn); toast('خلص الشرح'); return; }
+    S.i = idx;
+    var u = new SpeechSynthesisUtterance(S.parts[idx]);
     u.lang = (S.voice && S.voice.lang) ? S.voice.lang : 'ar-EG';
+    if (!S.voice) u.lang = 'ar-EG';
     try { if (S.voice) u.voice = S.voice; } catch (e) { /* بعض المتصفحات بترفض كائن صوت مش أصلي */ }
-    u.rate = (function(){ try{ var r=parseFloat(localStorage.getItem('muse-listen-rate')); return (r>=0.5&&r<=2)?r:0.97; }catch(e){ return 0.97; } })();
-    u.pitch = (function(){ try { return localStorage.getItem('muse-voice') === 'male' ? 0.82 : 1.12; } catch (e) { return 1.12; } })();
-    u.onend = function () { S.i += 1; speakNext(btn); };
-    u.onerror = function () { S.i += 1; setTimeout(function () { speakNext(btn); }, 120); };
+    u.rate = rateNow();
+    u.pitch = pitchNow();
+    u.volume = 1;
+    var moved = false;
+    u.onstart = function () {
+      S.started = true;
+      if (S.failT) { clearTimeout(S.failT); S.failT = 0; }
+      if (btn && !S.voice) setLabel(btn, true, 'بيقرأ الشرح بصوت الجهاز…');
+    };
+    u.onend = function () { if (moved) return; moved = true; speakAt(btn, idx + 1); };
+    u.onerror = function (ev) {
+      if (moved) return;
+      moved = true;
+      var err = ev && ev.error;
+      if (err === 'interrupted' || err === 'canceled') return;
+      if (err === 'not-allowed') { stop(btn); toast('المتصفح منع الصوت — دوس «اسمع الشرح» تاني'); return; }
+      setTimeout(function () { speakAt(btn, idx + 1); }, 150);
+    };
     S.utt = u;
-    synth.speak(u);
+    try { synth.speak(u); } catch (e) { setTimeout(function () { speakAt(btn, idx + 1); }, 200); return; }
+    /* لو مفيش صوت بدأ بعد ثانية وأربع، بنعمل resume ونحاول تاني مرة واحدة */
+    setTimeout(function () {
+      if (!S.on || moved) return;
+      if (synth.speaking || synth.pending) return;
+      try { synth.resume(); } catch (e) {}
+      if (S.retried >= 2) { stop(btn); toast(helpText()); return; }
+      S.retried += 1;
+      try { synth.cancel(); synth.speak(u); } catch (e) {}
+    }, 1400);
+  }
+
+  function helpText() {
+    return 'الصوت مش بيشتغل على الجهاز ده. فعّله من إعدادات الجهاز: '
+      + 'آيفون: إمكانية الوصول ← المحتوى المنطوق ← الأصوات ← العربية. '
+      + 'أندرويد: اللغة والإدخال ← تحويل النص لكلام ← تثبيت صوت عربي. '
+      + 'وتقدر تشوف التشخيص على /tts/';
+  }
+
+  function beginRead(btn, list) {
+    var v = pickVoice(list);
+    /* لو مفيش صوت عربي بنجرّب أي صوت متاح مع تحديد اللغة العربية (بعض الأجهزة بتشتغل كده) */
+    var any = (list && list.length) ? list[0] : null;
+    S.voice = v || any;
+    S.parts = joinParts(TEXT || []);
+    S.i = 0;
+    S.retried = 0;
+    S.on = true;
+    setLabel(btn, true, v
+      ? 'بيقرأ الشرح بصوت ' + (/^ar[-_]EG/i.test(v.lang) ? 'مصري' : 'عربي') + '…'
+      : 'بحاول أشغّل الصوت…');
+    if (v) lsGenderNote(list, v);
+    speakAt(btn, 0);
+    if (!v) S.failT = setTimeout(function () {
+      S.failT = 0;
+      if (S.on && !S.started) { stop(btn); toast(helpText()); }
+    }, 4500);
   }
 
   function start(btn) {
     if (!synth) { toast('المتصفح ده مش بيدعم القراءة الصوتية'); return; }
-    var noteEl = btn.parentNode ? btn.parentNode.querySelector('.ls-listen-note') : null;
-    if (!S.parts.length) {
-      var u = vttUrl();
-      if (!u) { toast('نص الشرح لسه مش متاح للفصل ده'); return; }
-      S.parts = [];
-      fetch(u, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (t) {
-          var lines = parse(t);
-          if (!lines.length) { toast('نص الشرح لسه مش متاح للفصل ده'); return; }
-          S.parts = joinParts(lines);
-          S.voice = pickVoice();
-          if (!S.voice) {
-            if (noteEl) noteEl.textContent = 'جهازك مش فيه صوت عربي — بنعرض النص بدلاً منه';
-            toast('جهازك مش فيه صوت عربي متاح للمتصفح');
-            return;
-          }
-          lsGenderNote(synth.getVoices(), S.voice);
-          S.on = true; S.i = 0;
-          setLabel(btn, true, 'بيقرأ الشرح بصوت ' + (/(EG)/i.test(S.voice.lang) ? 'مصري' : 'عربي') + '…');
-          speakNext(btn);
-        })
-        .catch(function () { toast('مش قادر أجيب نص الشرح'); });
-      return;
-    }
-    S.voice = pickVoice();
-    if (!S.voice) { toast('جهازك مش فيه صوت عربي متاح للمتصفح'); return; }
-    lsGenderNote(synth.getVoices(), S.voice);
-    S.on = true; S.i = 0;
-    setLabel(btn, true, 'بيقرأ الشرح…');
-    speakNext(btn);
+    /* لازم أول نداء صوتي يحصل جوه نفس ضغطة المستخدم (شرط iOS/Safari) */
+    try { synth.cancel(); } catch (e) {}
+    if (TEXT && TEXT.length) { withVoices(function (list) { beginRead(btn, list); }); return; }
+    try { synth.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {}
+    prefetch().then(function (lines) {
+      if (!lines || !lines.length) { toast('نص الشرح لسه مش متاح للفصل ده'); return; }
+      withVoices(function (list) { beginRead(btn, list); });
+    });
   }
-
 
   /* «اختبرني على الفصل ده» — زرار جنب «اسمع الشرح» بيفتح اختبار الفصل في صفحة المراجعة */
   function chapterKey() {
@@ -251,9 +330,31 @@
   }
 
   if (synth) {
-    synth.addEventListener && synth.addEventListener('voiceschanged', function () { S.voice = pickVoice(); });
+    try { synth.addEventListener('voiceschanged', function () { S.voice = pickVoice(); }); } catch (e) {}
   }
-  window.addEventListener('pagehide', function () { if (synth) synth.cancel(); });
+  window.addEventListener('pagehide', function () { if (synth) { try { synth.cancel(); } catch (e) {} } });
+  document.addEventListener('visibilitychange', function () {
+    if (!synth) return;
+    try {
+      if (document.hidden) { if (S.on) synth.pause(); }
+      else if (S.on) synth.resume();
+    } catch (e) {}
+  });
+  /* تشخيص: صفحة /tts/ بتقرا من هنا */
+  window.__museTTS = {
+    voices: voicesNow,
+    pick: function () { return pickVoice(); },
+    speakTest: function (text, done) {
+      var u = new SpeechSynthesisUtterance(text || 'اختبار الصوت في منصة Muse. لو سمعت الجملة دي يبقى الصوت شغال.');
+      var v = pickVoice();
+      u.lang = v ? v.lang : 'ar-EG';
+      try { if (v) u.voice = v; } catch (e) {}
+      u.rate = rateNow(); u.pitch = pitchNow();
+      if (done) { u.onend = function () { done('end'); }; u.onerror = function (e) { done('error:' + (e && e.error)); }; }
+      try { synth.cancel(); synth.speak(u); return true; } catch (e) { return false; }
+    }
+  };
+  setTimeout(prefetch, 1200);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();

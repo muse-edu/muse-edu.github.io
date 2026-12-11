@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>تشخيص الصوت · Muse</title>
+<meta name="theme-color" content="#14100e">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/muse-ui.css">
+<script src="/theme.js"></script>
+<style>
+body{margin:0;background:var(--m-bg,#14100e);color:var(--m-txt,#efe4d2);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.8}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:6px 0 4px;color:var(--m-gold-2,#f7e6b4)}
+p.sub{margin:0 0 16px;color:var(--m-txt-2,#b9a688);font-size:13.5px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(217,178,100,.24);border-radius:18px;padding:14px;margin-bottom:14px}
+.k{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(217,178,100,.18);font-size:14px}
+.k:last-child{border:0}
+.k b{color:var(--m-gold-2,#f7e6b4);font-weight:700}
+ul.voices{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.voices li{font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(217,178,100,.08);border:1px solid rgba(217,178,100,.18)}
+ul.voices li small{color:var(--m-txt-2,#b9a688)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;padding:11px 18px;border-radius:14px;border:0;background:linear-gradient(160deg,#f7e6b4,#d9b264);color:#241a09;cursor:pointer;margin:4px 6px 4px 0}
+.btn.ghost{background:transparent;border:1px solid rgba(217,178,100,.45);color:var(--m-gold-2,#f7e6b4)}
+#log{font-size:12.5px;white-space:pre-wrap;color:var(--m-txt-2,#b9a688);max-height:180px;overflow:auto}
+html[data-theme="light"] body{background:#fffdf8;color:#2c2419}
+html[data-theme="light"] h1{color:#7a5313}
+html[data-theme="light"] p.sub{color:#6f6350}
+html[data-theme="light"] .card{background:#fffdf8;border-color:rgba(150,116,60,.26)}
+html[data-theme="light"] .k{border-bottom-color:rgba(150,116,60,.18)}
+html[data-theme="light"] .k b{color:#7a5313}
+html[data-theme="light"] ul.voices li{background:rgba(169,121,31,.08);border-color:rgba(150,116,60,.22)}
+html[data-theme="light"] ul.voices li small{color:#6f6350}
+html[data-theme="light"] .btn.ghost{color:#7a5313;border-color:rgba(150,116,60,.4)}
+html[data-theme="light"] #log{color:#6f6350}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>تشخيص الصوت</h1>
+  <p class="sub">الصفحة دي بتقولك بالظبط المتصفح شايف كام صوت، وإيه لغاتهم، وإيه الصوت اللي «اسمع الشرح» هيستخدمه.</p>
+
+  <div class="card">
+    <div class="k"><span>المتصفح بيدعم القراءة الصوتية؟</span><b id="kSupport">—</b></div>
+    <div class="k"><span>عدد الأصوات المتاحة</span><b id="kCount">—</b></div>
+    <div class="k"><span>عدد الأصوات العربية</span><b id="kAr">—</b></div>
+    <div class="k"><span>الصوت اللي هيُستخدم</span><b id="kPick">—</b></div>
+    <div class="k"><span>نوع الصوت المطلوب من الإعدادات</span><b id="kWant">—</b></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px;color:inherit">الأصوات</h2>
+    <ul class="voices" id="voices"><li>بيتحمّل…</li></ul>
+  </div>
+
+  <div class="card">
+    <button class="btn" id="bTest" type="button">اختبر صوت قصير</button>
+    <button class="btn ghost" id="bAgain" type="button">إعادة فحص الأصوات</button>
+    <div id="log">—</div>
+  </div>
+</div>
+<script>
+(function () {
+  var ARD = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(n) { return String(n).split('').map(function (d) { return ARD[+d] || d; }).join(''); }
+  var synth = window.speechSynthesis || null;
+  function log(m) { var el = document.getElementById('log'); el.textContent = (el.textContent === '—' ? '' : el.textContent) + m + '\n'; el.scrollTop = el.scrollHeight; }
+  function voices() { try { return (synth && synth.getVoices()) || []; } catch (e) { return []; } }
+  function paint() {
+    var list = voices();
+    var arList = list.filter(function (v) { return /^ar/i.test(v.lang || ''); });
+    document.getElementById('kSupport').textContent = synth ? 'أيوه' : 'لأ';
+    document.getElementById('kCount').textContent = ar(list.length);
+    document.getElementById('kAr').textContent = ar(arList.length);
+    var pick = (window.__museTTS && window.__museTTS.pick) ? window.__museTTS.pick() : null;
+    document.getElementById('kPick').textContent = pick ? (pick.name + ' (' + pick.lang + ')') : 'مفيش صوت عربي';
+    var want = 'أنثى';
+    try { want = localStorage.getItem('muse-voice') === 'male' ? 'ذكر' : 'أنثى'; } catch (e) {}
+    document.getElementById('kWant').textContent = want;
+    var ul = document.getElementById('voices');
+    if (!list.length) { ul.innerHTML = '<li>المتصفح مش شايف أي صوت. على iPhone: الإعدادات ← إمكانية الوصول ← المحتوى المنطوق ← الأصوات ← العربية.</li>'; return; }
+    ul.innerHTML = list.map(function (v) {
+      return '<li><b>' + v.name + '</b> <small>(' + v.lang + (v.default ? ' · افتراضي' : '') + (v.localService ? ' · على الجهاز' : ' · أونلاين') + ')</small></li>';
+    }).join('');
+  }
+  document.getElementById('bAgain').addEventListener('click', function () { log('إعادة فحص…'); paint(); });
+  document.getElementById('bTest').addEventListener('click', function () {
+    if (!synth) { log('المتصفح مش بيدعم الصوت'); return; }
+    log('بدأ الاختبار…');
+    var ok = (window.__museTTS && window.__museTTS.speakTest) ? window.__museTTS.speakTest(null, function (r) { log('النتيجة: ' + r); paint(); }) : false;
+    if (!ok) log('مش قادر أشغّل الصوت من هنا');
+    setTimeout(function () { log('speaking=' + synth.speaking + ' pending=' + synth.pending + ' paused=' + synth.paused); }, 1500);
+  });
+  if (synth) { try { synth.addEventListener('voiceschanged', function () { log('voiceschanged'); paint(); }); } catch (e) {} }
+  paint();
+  setTimeout(paint, 1200);
+  setTimeout(paint, 3000);
+})();
+</script>
+</body>
+</html>
