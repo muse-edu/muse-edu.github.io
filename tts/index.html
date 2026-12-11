@@ -74,7 +74,11 @@ html[data-theme="light"] #log{color:#6f6350}
     document.getElementById('kCount').textContent = ar(list.length);
     document.getElementById('kAr').textContent = ar(arList.length);
     var pick = (window.__museTTS && window.__museTTS.pick) ? window.__museTTS.pick() : null;
-    document.getElementById('kPick').textContent = pick ? (pick.name + ' (' + pick.lang + ')') : 'مفيش صوت عربي';
+    var pickTxt;
+    if (pick) pickTxt = pick.name + ' (' + pick.lang + ')';
+    else if (!list.length) pickTxt = 'لسه المتصفح مابلّغش عن أي صوت';
+    else pickTxt = 'فيه أصوات بس مفيش عربي — هنقرأ بصوت الجهاز';
+    document.getElementById('kPick').textContent = pickTxt;
     var want = 'أنثى';
     try { want = localStorage.getItem('muse-voice') === 'male' ? 'ذكر' : 'أنثى'; } catch (e) {}
     document.getElementById('kWant').textContent = want;
@@ -94,8 +98,8 @@ html[data-theme="light"] #log{color:#6f6350}
   });
   if (synth) { try { synth.addEventListener('voiceschanged', function () { log('voiceschanged'); paint(); }); } catch (e) {} }
   paint();
-  setTimeout(paint, 1200);
-  setTimeout(paint, 3000);
+  var ticks = 0;
+  var iv = setInterval(function () { paint(); if (++ticks > 12) clearInterval(iv); }, 700);
 })();
 </script>
 </body>
