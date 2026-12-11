@@ -291,6 +291,8 @@
         'html[data-theme="light"] .muse-nav a[aria-current="page"]{background:linear-gradient(90deg,rgba(217,178,100,.3),rgba(217,178,100,.08));color:#5f4310}',
         'html[data-theme="light"] .muse-nav a[aria-current="page"] .md-ic{color:#8a6320}',
         'html[data-theme="light"] .muse-recent a{color:#5f5140}',
+        'html[data-theme="light"] .muse-recent small{color:#5f5140}',
+        'html[data-theme="light"] .muse-drawer-foot{color:#6b5b46}',
         'html[data-theme="light"] .muse-drawer-foot{color:#8c7c66;border-top-color:rgba(150,116,60,.16)}',
         '.sh-duel{display:block;position:relative;margin:14px 0 18px;padding:18px 18px 16px;border-radius:20px;overflow:hidden;text-decoration:none;color:#f6ecdb;border:1px solid rgba(217,178,100,.42);background:radial-gradient(420px 200px at 85% -30%,rgba(217,178,100,.34),transparent 62%),linear-gradient(160deg,#241a10,#14100e 72%);box-shadow:0 16px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(247,230,180,.14)}',
         '.sh-duel:before{content:"";position:absolute;inset:0;background:radial-gradient(220px 140px at 12% 120%,rgba(143,209,158,.18),transparent 70%);pointer-events:none}',
