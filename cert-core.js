@@ -217,7 +217,8 @@ function vcode(name, rank, subject, dateISO) {
 function arDate(iso) {
   if (!iso) return '';
   var p = iso.split('-');
-  return parseInt(p[2], 10) + ' ' + AR_MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
+  var s = parseInt(p[2], 10) + ' ' + AR_MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
+  return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
 }
 
 /* ---------- الرسم ---------- */
