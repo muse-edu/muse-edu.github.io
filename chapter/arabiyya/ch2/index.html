@@ -415,6 +415,13 @@ html[data-theme="light"][data-aistyle] .ai-typing i{background:#a9791f}
 html[data-theme="light"][data-aistyle] .ai-tbl th{background:rgba(169,121,31,.14);color:#5a4318}
 html[data-theme="light"][data-aistyle] .ai-tbl th,html[data-theme="light"][data-aistyle] .ai-tbl td{border-color:rgba(150,116,60,.32)}
 </style>
+
+<style id="ai-src">
+.ai-src{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:5px 11px;border-radius:999px;border:1px solid rgba(200,164,92,.45);background:rgba(200,164,92,.12);color:inherit;font-size:11.5px;font-weight:700;text-decoration:none}
+.ai-src:hover{background:rgba(200,164,92,.24)}
+html[data-theme="light"] .ai-src{border-color:rgba(150,116,60,.42);background:rgba(169,121,31,.10);color:#5a4318}
+html[data-theme="light"] .ai-src:hover{background:rgba(169,121,31,.18)}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1011,9 +1018,35 @@ if (aiVoiceSupported()) {
   try { window.speechSynthesis.onvoiceschanged = function () { aiVoicesNow(); }; } catch (e) {}
 }
 
+function aiCleanReply(text) {
+  const raw = String(text || '');
+  const urlRe = /(https?:\/\/[^\s<>"')\]]+)/g;
+  let link = '';
+  let m;
+  while ((m = urlRe.exec(raw))) {
+    const u = m[1].replace(/[.,،؛]+$/, '');
+    const chap = u.match(/\/chapter\/[^\/\s?#]+\/[^\/\s?#]+/);
+    if (chap) { link = chap[0] + '/'; break; }
+    if (!link) link = 'current';
+  }
+  let out = raw.replace(urlRe, function (u) { return u.slice(u.replace(/[.,،؛]+$/, '').length); });
+  out = out.replace(/\bmuse-edu\.github\.io(\/[^\s<>"')\]]*)?/gi, '');
+  out = out.replace(/\(\s*\)/g, '').replace(/\[\s*\]/g, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.؛:!؟])/g, '$1')
+    .replace(/\n{3,}/g, '\n\n').replace(/^[\s،؛:.\-]+/, '').trim();
+  if (!link && out !== raw) link = 'current';
+  return { text: out, link: link };
+}
+
 function aiPush(who, text, silent) {
   const log = document.getElementById('aiLog');
   if (!log) return;
+  let aiSrc = '';
+  if (who !== 'me' && text && text !== AI_LOADING && text !== AI_FAIL) {
+    const c = aiCleanReply(text);
+    text = c.text;
+    aiSrc = c.link;
+  }
   const el = document.createElement('div');
   el.className = 'ai-msg ' + (who === 'me' ? 'ai-me' : 'ai-bot');
   const body = document.createElement('span');
@@ -1026,6 +1059,13 @@ function aiPush(who, text, silent) {
   const d = new Date();
   t.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   el.appendChild(t);
+  if (aiSrc) {
+    const a = document.createElement('a');
+    a.className = 'ai-src';
+    a.href = aiSrc === 'current' ? location.pathname : aiSrc;
+    a.textContent = 'افتح الفصل';
+    el.appendChild(a);
+  }
   if (who !== 'me' && text && text !== AI_LOADING && text !== AI_FAIL) {
     const sp = document.createElement('button');
     sp.type = 'button';
