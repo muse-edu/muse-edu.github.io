@@ -1,0 +1,175 @@
+name: ship-ownercheck
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-ownercheck
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: write page
+        run: |
+          mkdir -p owner-check
+          cat > owner-check/index.html <<'PAGEEOF'
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="robots" content="noindex, nofollow">
+          <title>فحص حساب المالك — Muse</title>
+          <style>
+            :root{--ink:#14100e;--gold:#b8860b;--bg:#fffdf8;--line:#e8dcc0;--ok:#0a7d3c;--bad:#b3261e}
+            *{box-sizing:border-box}
+            body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;line-height:1.7}
+            .wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+            h1{font-size:26px;margin:8px 0 14px}
+            .card{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px;background:#fff}
+            .k{font-size:17px;color:#6b5a35;margin-bottom:4px}
+            .v{font-size:22px;font-weight:700;word-break:break-all}
+            .verdict{font-size:40px;font-weight:800;text-align:center;padding:18px;border-radius:16px;margin:16px 0;letter-spacing:1px}
+            .owner{background:#e6f4ea;color:var(--ok);border:2px solid #b7dfc4}
+            .student{background:#fff4e5;color:#8a5a00;border:2px solid #f0d9b0}
+            .error{background:#fdecea;color:var(--bad);border:2px solid #f3c2bd}
+            pre{white-space:pre-wrap;word-break:break-all;font-size:17px;background:#faf7ef;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+            button{font-family:inherit;font-size:20px;font-weight:700;padding:14px 20px;border-radius:14px;border:2px solid var(--gold);background:var(--gold);color:#fff;margin:6px 6px 6px 0;cursor:pointer}
+            button.ghost{background:#fff;color:var(--gold)}
+            #err{color:var(--bad);font-weight:700;white-space:pre-wrap}
+          </style>
+          </head>
+          <body>
+          <div class="wrap">
+            <h1>فحص حساب المالك</h1>
+
+            <div class="card">
+              <div class="k">حالة تسجيل الدخول</div>
+              <div class="v" id="who">بيفحص…</div>
+            </div>
+
+            <div class="card">
+              <div class="k">الإيميل</div>
+              <div class="v" id="mail">—</div>
+            </div>
+
+            <div class="verdict student" id="verdict">…</div>
+
+            <div class="card">
+              <div class="k">رد الـWorker الخام</div>
+              <pre id="raw">—</pre>
+            </div>
+
+            <div class="card">
+              <div class="k">أي خطأ</div>
+              <div id="err">مفيش</div>
+            </div>
+
+            <div>
+              <button id="in">سجّل بجوجل</button>
+              <button id="again" class="ghost">جرّب تاني</button>
+              <button id="out" class="ghost">خروج</button>
+            </div>
+          </div>
+
+          <script>
+          (function () {
+            var API = 'https://muse-assistant.muse-edu.workers.dev';
+            var $ = function (id) { return document.getElementById(id); };
+            function err(msg) { var e = $('err'); e.textContent = (e.textContent === 'مفيش' ? '' : e.textContent + '\n') + String(msg); }
+            window.addEventListener('error', function (ev) { err('JS error: ' + (ev.message || '') + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || '')); });
+            window.addEventListener('unhandledrejection', function (ev) { err('Promise error: ' + (ev.reason && (ev.reason.message || ev.reason) || '')); });
+            function verdict(kind, text) { var v = $('verdict'); v.className = 'verdict ' + kind; v.textContent = text; }
+
+            var cfg = {
+              apiKey: 'AIzaSyBAewwj2If2kVGM_NpTvFqkkfsKFP46EMQ',
+              authDomain: 'harmonix-a7e30.firebaseapp.com',
+              projectId: 'harmonix-a7e30',
+              storageBucket: 'harmonix-a7e30.firebasestorage.app',
+              messagingSenderId: '87016428551',
+              appId: '1:87016428551:web:c9e1ebe25f87a35937c6a2'
+            };
+            var VER = '10.12.2';
+            var auth = null, authMod = null, provider = null;
+
+            async function boot() {
+              var appMod = await import('https://www.gstatic.com/firebasejs/' + VER + '/firebase-app.js');
+              var aMod = await import('https://www.gstatic.com/firebasejs/' + VER + '/firebase-auth.js');
+              var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+              auth = aMod.getAuth(app);
+              authMod = aMod;
+              provider = new aMod.GoogleAuthProvider();
+              authMod.onAuthStateChanged(auth, function (user) {
+                $('who').textContent = user ? 'مسجّل دخول' : 'مفيش مستخدم مسجّل';
+                $('mail').textContent = user ? (user.email || '(من غير إيميل)') : '—';
+                if (user) check(user); else verdict('student', 'مفيش تسجيل دخول');
+              });
+            }
+
+            async function check(user) {
+              try {
+                verdict('student', 'بيفحص…');
+                $('raw').textContent = '…';
+                var tk = await user.getIdToken(true);
+                var r = await fetch(API + '/api/admin/login-google', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ idToken: tk })
+                });
+                var txt = await r.text();
+                $('raw').textContent = 'HTTP ' + r.status + '\n' + txt;
+                var j = {};
+                try { j = JSON.parse(txt); } catch (e) { }
+                if (j && j.ok === true && j.role === 'owner') {
+                  verdict('owner', 'OWNER');
+                  try {
+                    localStorage.setItem('muse-role', 'owner');
+                    if (j.token) localStorage.setItem('muse-admin-token', j.token);
+                    if (j.expires_at) { var e2 = Number(j.expires_at) || 0; localStorage.setItem('muse-admin-exp', String(e2 < 1e12 ? e2 * 1000 : e2)); }
+                  } catch (e) { err('مش قادر أكتب في localStorage: ' + e.message); }
+                } else if (j && j.role === 'student') {
+                  verdict('student', 'STUDENT');
+                } else {
+                  verdict('error', 'ERROR');
+                  err('الرد مش متوقع: HTTP ' + r.status);
+                }
+              } catch (e) {
+                verdict('error', 'ERROR');
+                err('النداء فشل: ' + (e && e.message ? e.message : e));
+              }
+            }
+
+            $('in').addEventListener('click', function () {
+              if (!auth) return err('Firebase لسه بيحمّل، جرّب تاني بعد ثانية');
+              authMod.signInWithPopup(auth, provider).catch(function (e) { err('تسجيل الدخول فشل: ' + (e.code || '') + ' ' + (e.message || '')); });
+            });
+            $('again').addEventListener('click', function () { if (auth && auth.currentUser) check(auth.currentUser); else err('مفيش مستخدم'); });
+            $('out').addEventListener('click', function () { if (auth) authMod.signOut(auth); });
+
+            boot().catch(function (e) { err('تحميل Firebase فشل: ' + (e && e.message ? e.message : e)); verdict('error', 'ERROR'); });
+          })();
+          </script>
+          </body>
+          </html>
+          PAGEEOF
+          sed -i 's/muse-v71/muse-v72/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+          wc -c owner-check/index.html
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "add temporary owner-check diagnostic page"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
