@@ -294,6 +294,7 @@
 
   function mount() {
     if (document.getElementById('faFab')) return;
+    if (document.getElementById('aiFab') || document.getElementById('aiSheet')) return;
     css();
     var fab = el('button', 'fa-fab');
     fab.id = 'faFab';
