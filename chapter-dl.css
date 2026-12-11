@@ -44,3 +44,9 @@ html[data-theme="light"] .ls-files > .ls-file:nth-child(2) {
 html[data-theme="light"] .ls-files > .ls-file:nth-child(2) svg,
 html[data-theme="light"] .ls-files > .ls-file:nth-child(2) .ls-file-label { color: #5b4213 !important; }
 html[data-theme="light"] .ls-files > .ls-file:nth-child(2) .ls-file-hint { color: #6b5b46 !important; }
+
+html[data-theme="light"] .ls-files {
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
