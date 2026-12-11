@@ -1,3 +1,6 @@
 /* Muse — تباين النصوص في ثيم فاتح لصفحات الفصول */
 html[data-theme="light"] .ls-back { color: #8a6320 !important; }
 html[data-theme="light"] .mpn-empty { color: #5f5140 !important; }
+html[data-theme="light"] .file-fact { color: #5f5140 !important; }
+html[data-theme="light"] .file-closing-note { color: #5f5140 !important; }
+html[data-theme="light"] .muse-drawer small { color: #5f5140 !important; }
