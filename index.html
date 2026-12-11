@@ -2399,6 +2399,18 @@ async function flushCloud() {
 
 function museOwnerCheck(user) {
     if (!user || typeof user.getIdToken !== 'function') return;
+    var uid = user.uid || user.email || 'u';
+    var CK = 'muse-role-cache';
+    try {
+        var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
+        if (c && c.uid === uid && c.exp > Date.now()) {
+            if (c.role === 'owner') {
+                try { localStorage.setItem('muse-role', 'owner'); } catch (e0) {  }
+                document.documentElement.setAttribute('data-muse-role', 'owner');
+            } else { museOwnerReset(); }
+            return;
+        }
+    } catch (e1) {  }
     user.getIdToken().then(function (tk) {
         return fetch('https://muse-assistant.muse-edu.workers.dev/api/admin/login-google', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2407,6 +2419,7 @@ function museOwnerCheck(user) {
     }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
         var owner = !!(j && j.ok === true && j.role === 'owner' && j.token);
         museApplyRole(owner ? 'owner' : 'student', j && j.token, j && j.expires_at);
+        try { sessionStorage.setItem(CK, JSON.stringify({ uid: uid, role: owner ? 'owner' : 'student', exp: Date.now() + 1800000 })); } catch (e2) {  }
     }).catch(function () { museApplyRole('student', null, 0); });
 }
 function museApplyRole(role, token, exp) {
