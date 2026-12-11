@@ -958,7 +958,7 @@ html[data-theme="light"] .nt-chip:hover{background:#f6ead0}
   (function arena() {
     var q = new URLSearchParams(location.search).get('arena');
     var saved = null; try { saved = JSON.parse(localStorage.getItem('muse-set') || '{}').arena; } catch (e) {}
-    var pick = THEMES.indexOf(q) >= 0 ? q : (THEMES.indexOf(saved) >= 0 ? saved : 'forest');
+    var pick = THEMES.indexOf(q) >= 0 ? q : (THEMES.indexOf(saved) >= 0 ? saved : 'royal');
     document.documentElement.setAttribute('data-arena', pick); S.arena = pick;
   })();
   window.__arena = function (n) { document.documentElement.setAttribute('data-arena', n); };
