@@ -215,6 +215,10 @@
       <div class="card">
         <h2 class="sec">التحديات <span class="cnt" id="duelCnt"></span></h2>
         <ul class="list" id="duelsList"></ul>
+        <div style="display:flex;gap:8px;align-items:flex-start;margin-top:14px">
+          <input id="dCode" placeholder="كود الغرفة" maxlength="8" autocomplete="off" dir="ltr" style="margin:0;flex:1">
+          <button class="btn" id="bDelCode" type="button" style="width:auto;margin:0;padding:12px 16px">احذف بالكود</button>
+        </div>
       </div>
       <div class="foot"><span></span><button class="linkbtn" type="button" data-out>خروج</button></div>
     </div>
@@ -457,8 +461,9 @@
       if (r.created_at) meta.push(when(r.created_at));
       meta.push(ar(r.players || 0) + ' لاعب');
       meta.push(ar(r.questions || 0) + ' سؤال');
-      meta.push(r.finished ? 'خلصت' : 'شغالة');
-      return '<li class="row"><span class="rk">' + esc((r.code || '؟').slice(0, 1)) + '</span><span class="who"><b dir="ltr" style="text-align:start">' + esc(r.code || '') + '</b><span>' + esc(meta.join(' · ')) + '</span></span><button class="act gold" data-del-duel="' + esc(r.code || '') + '" title="احذف التحدي">' + I.trash + '</button></li>';
+      if (r.status) meta.push(esc(r.status)); else meta.push(r.finished ? 'خلصت' : 'شغالة');
+      if (r.subject) meta.push(esc(r.subject) + (r.title ? ' · ' + esc(r.title) : ''));
+      return '<li class="row"><span class="rk">' + esc((r.code || '؟').slice(0, 1)) + '</span><span class="who"><b dir="ltr" style="text-align:start">' + esc(r.code || '') + '</b><span>' + meta.join(' · ') + '</span></span><button class="act gold" data-del-duel="' + esc(r.code || '') + '" title="احذف التحدي">' + I.trash + '</button></li>';
     }).join('');
   }
   function loadDuels() {
@@ -620,6 +625,19 @@
 
   $('bSetup').addEventListener('click', doSetup);
   $('sPass2').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSetup(); });
+  function deleteByCode() {
+    var inp = $('dCode'), code = (inp.value || '').trim().toUpperCase();
+    if (!code) { toast('اكتب كود الغرفة.'); inp.focus(); return; }
+    ask('حذف تحدي', 'متأكد إنك عايز تحذف الغرفة «' + code + '»؟ سجل اللعب بتاعها هيتمسح والعدادات هتنزل.', 'احذف', function () {
+      api('/api/admin/duel/delete', { method: 'POST', body: JSON.stringify({ code: code }) }).then(function (j) {
+        if (j && j._s === 404) throw new Error('المسار لسه مش جاهز على السيرفر.');
+        if (!j || j.ok !== true) throw new Error(j && j.error === 'not_found' ? 'مفيش غرفة بالكود ده.' : (j && j.error === 'bad_code' ? 'الكود مش صح.' : 'الحذف متمّش.'));
+        inp.value = ''; toast('اتحذف'); loadDuels(); load();
+      }).catch(function (err) { toast(err.message || 'الحذف متمّش.'); });
+    });
+  }
+  $('bDelCode').addEventListener('click', deleteByCode);
+  $('dCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); deleteByCode(); } });
   $('bLogin').addEventListener('click', login);
   $('aPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   $('bRefresh').addEventListener('click', function () { if (current === 'overview') load(); else openTab(current); });
