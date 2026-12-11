@@ -33,24 +33,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK from the runner image
+      - name: Install a clean Android SDK
         run: |
           set -e
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          ls "$SDK" || true
-          SM=""
-          for c in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"; do
-            if [ -x "$c" ]; then SM="$c"; break; fi
-          done
-          echo "sdkmanager: ${SM:-none}"
-          if [ -n "$SM" ]; then
-            (yes | "$SM" --licenses) > /dev/null 2>&1 || true
-            "$SM" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
-          fi
-          ls "$SDK/build-tools" || true
-          ls "$SDK/platforms" || true
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK"
+          ls "$SDK/platforms"
+          ls "$SDK/build-tools"
 
       - name: Install bubblewrap
         run: npm install -g @bubblewrap/cli
