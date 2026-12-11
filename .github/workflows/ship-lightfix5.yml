@@ -1,0 +1,60 @@
+name: ship-lightfix5
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-lightfix5
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          python3 - <<'PYEOF'
+          import io, sys
+          p = 'share.js'
+          s = io.open(p, encoding='utf-8').read()
+          old = 'html[data-theme="light"] .md-sec{color:#a08f74}'
+          new = 'html[data-theme="light"] .md-sec{color:#6f5f49}'
+          if old in s:
+              s = s.replace(old, new)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              print('share.js patched')
+          elif new in s:
+              print('share.js already patched')
+          else:
+              print('share.js pattern MISSING')
+              sys.exit(1)
+
+          c = 'light-fix.css'
+          css = io.open(c, encoding='utf-8').read()
+          add = 'html[data-theme="light"] p.hint { color: #6b5b46 !important; }\nhtml[data-theme="light"] .tag { color: #7a5518 !important; }'
+          if 'p.hint { color: #6b5b46' not in css:
+              css = css.rstrip() + '\n\n/* owner dashboard: hint + tag */\n' + add + '\n'
+              io.open(c, 'w', encoding='utf-8').write(css)
+              print('light-fix.css appended')
+          else:
+              print('light-fix.css already has it')
+          PYEOF
+          sed -i 's/muse-v58/muse-v59/g' sw.js
+          grep -o 'muse-v5[0-9]*' sw.js | head -1
+          grep -o 'md-sec{color:#[0-9a-f]*}' share.js | head -2
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "light theme: drawer section labels and owner dashboard hint/tag"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
