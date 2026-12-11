@@ -2182,7 +2182,7 @@ return '<div class="ls-acc-card" role="dialog" aria-modal="true" aria-label="ح�
 + '<div class="ls-acc-row"><span>فيديوهات بدأتها</span><b>' + st.videoStarted + '</b></div>'
 + '<div class="ls-acc-row"><span>فيديوهات لسه</span><b>' + st.videoLeft + '</b></div>'
 + '<p class="ls-acc-note">الفصول اللي لسه ملهاش فيديو مش محسوبة في الفيديوهات المتاحة، وبتظهر في «فصول لسه».</p>'
-+ '<div class="ls-acc-actions"><button class="ls-auth-out" type="button" data-auth="out">خروج من الحساب</button><button class="ls-acc-x" type="button" data-auth="close">إغلاق</button></div>'
++ '<div class="ls-acc-actions"><a class="ls-acc-admin" href="/admin/" data-owner-only>لوحة التحكم</a><button class="ls-auth-out" type="button" data-auth="out">خروج من الحساب</button><button class="ls-acc-x" type="button" data-auth="close">إغلاق</button></div>'
 + '</div>';
 }
 function openAccount() {
@@ -2361,6 +2361,38 @@ async function flushCloud() {
     }
 }
 
+function museOwnerCheck(user) {
+    if (!user || typeof user.getIdToken !== 'function') return;
+    user.getIdToken().then(function (tk) {
+        return fetch('https://muse-assistant.muse-edu.workers.dev/api/admin/login-google', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken: tk })
+        });
+    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+        var owner = !!(j && j.ok === true && j.role === 'owner' && j.token);
+        museApplyRole(owner ? 'owner' : 'student', j && j.token, j && j.expires_at);
+    }).catch(function () { museApplyRole('student', null, 0); });
+}
+function museApplyRole(role, token, exp) {
+    try {
+        if (role === 'owner' && token) {
+            localStorage.setItem('muse-admin-token', token);
+            var e = Number(exp) || 0;
+            if (e) localStorage.setItem('muse-admin-exp', String(e < 1e12 ? e * 1000 : e));
+            localStorage.setItem('muse-role', 'owner');
+        } else {
+            localStorage.removeItem('muse-admin-token');
+            localStorage.removeItem('muse-admin-exp');
+            localStorage.removeItem('muse-role');
+        }
+    } catch (err) {  }
+    document.documentElement.setAttribute('data-muse-role', role === 'owner' ? 'owner' : 'student');
+}
+function museOwnerReset() {
+    try { localStorage.removeItem('muse-admin-token'); localStorage.removeItem('muse-admin-exp'); localStorage.removeItem('muse-role'); } catch (e) {  }
+    document.documentElement.setAttribute('data-muse-role', 'student');
+}
+
 function watchAuth() {
     if (authWatched) return;
     authWatched = true;
@@ -2369,6 +2401,7 @@ function watchAuth() {
         h.authMod.onAuthStateChanged(h.auth, (user) => {
             const first = user && (!currentUser || currentUser.uid !== user.uid);
             currentUser = user;
+            if (user) { try { museOwnerCheck(user); } catch (e) { } } else { try { museOwnerReset(); } catch (e) { } }
             profilePhoto = '';
             if (user) { try { localStorage.setItem(AUTH_FLAG, '1'); } catch (error) {  } }
             if (user) adoptScope(user.uid);

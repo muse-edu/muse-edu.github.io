@@ -1,3 +1,4 @@
+try{document.documentElement.setAttribute('data-muse-role', localStorage.getItem('muse-role') === 'owner' ? 'owner' : 'student');}catch(e){}
 /* Muse — محرّك الإعدادات (theme engine)
    بيقرا إعدادات الطالب من localStorage ويطبّقها على <html>:
    data-theme / data-accent / data-size / data-motion.

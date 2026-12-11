@@ -629,3 +629,9 @@ html[data-theme="light"] .mp-notes-sec input::placeholder { color: #9a8a72 !impo
 .ls-page .file-group { margin-top: 16px !important; }
 .sps { padding: 13px 16px !important; }
 .file-fact { margin-top: 6px !important; }
+
+[data-owner-only]{display:none!important}
+html[data-muse-role="owner"] [data-owner-only]{display:inline-flex!important}
+html[data-muse-role="owner"] .ls-acc-admin{display:inline-flex!important}
+.ls-acc-admin{align-items:center;gap:6px;border:1px solid rgba(217,178,100,.45);border-radius:999px;padding:8px 14px;color:#f7e6b4;background:rgba(217,178,100,.12);font-size:13px;text-decoration:none}
+.ls-acc-admin:hover{background:rgba(217,178,100,.22)}
