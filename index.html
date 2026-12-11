@@ -1032,7 +1032,9 @@ function aiCleanReply(text) {
   out = out.replace(/\bmuse-edu\.github\.io(\/[^\s<>"')\]]*)?/gi, '');
   out = out.replace(/\(\s*\)/g, '').replace(/\[\s*\]/g, '')
     .replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.؛:!؟])/g, '$1')
-    .replace(/\n{3,}/g, '\n\n').replace(/^[\s،؛:.\-]+/, '').trim();
+    .replace(/\n{3,}/g, '\n\n').replace(/^[\s،؛:.\-]+/, '')
+    .replace(/[\s—–\-،؛:]+$/, '').trim();
+  if (out.length < 12) out = 'الإجابة مش واضحة في نص الفصل ده — جرّب تسألني بطريقة تانية.';
   if (!link && out !== raw) link = 'current';
   return { text: out, link: link };
 }
