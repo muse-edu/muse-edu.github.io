@@ -73,7 +73,7 @@ jobs:
           test "$ok" = "1"
       - name: digits nabs
         run: |
-python3 - <<'PYEOF'
+          python3 - <<'PYEOF'
           import io, sys, re
 
           def rd(p): return io.open(p, encoding='utf-8').read()
@@ -155,7 +155,8 @@ python3 - <<'PYEOF'
           else:
               rb = rb.replace('Disallow: /admin/', 'Disallow: /admin/\nDisallow: /nabs/', 1)
               wr('robots.txt', rb); print('robots: nabs disallowed')
-                    sed -i 's/muse-v74/muse-v75/g' sw.js
+          PYEOF
+          sed -i 's/muse-v74/muse-v75/g' sw.js
           grep -o 'muse-v7[0-9]*' sw.js | head -1
       - name: commit digits nabs
         run: |
