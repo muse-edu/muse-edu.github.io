@@ -98,6 +98,15 @@ jobs:
           done
           exit 1
 
+      - name: Publish GitHub Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release view apk-v1 > /dev/null 2>&1 || gh release create apk-v1 --title "Muse APK 1.0.0" --notes "تطبيق Muse — versionCode 1 · com.museedu.app"
+          gh release upload apk-v1 muse.apk --clobber
+          gh release view apk-v1 --json assets --jq '.assets[] | .name + " " + (.size|tostring) + " " + .url'
+
       - uses: actions/upload-artifact@v4
         with:
           name: muse-apk
