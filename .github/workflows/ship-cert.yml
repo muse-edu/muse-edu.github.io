@@ -1,0 +1,51 @@
+name: ship-cert
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-cert
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          python3 - <<'PYEOF'
+          import io
+          p = 'certificate/index.html'
+          s = io.open(p, encoding='utf-8').read()
+          if 'cert-light' in s:
+              print('already')
+          else:
+              block = ('<style id="cert-light">\n'
+                       'html[data-theme="light"] body{background:#fffdf8;color:#2a2118}\n'
+                       'html[data-theme="light"] .panel{background:linear-gradient(180deg,#fffdf8,#fdf3de);border-color:rgba(184,134,11,.28);box-shadow:0 20px 50px rgba(184,134,11,.16)}\n'
+                       'html[data-theme="light"] input[type=text],html[data-theme="light"] select{background:#fff;border-color:rgba(184,134,11,.35);color:#2a2118}\n'
+                       'html[data-theme="light"] input::placeholder{color:#8a7a5c}\n'
+                       'html[data-theme="light"] canvas{box-shadow:0 18px 44px rgba(184,134,11,.18)}\n'
+                       '</style>\n')
+              s = s.replace('</head>', block + '</head>', 1)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              print('cert: light block added')
+          PYEOF
+          sed -i 's/muse-v75/muse-v76/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "certificate: light theme colors"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
