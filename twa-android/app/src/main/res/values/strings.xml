@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Muse</string>
+    <string name="asset_statements">
+        [{
+            \"relation\": [{
+                \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+                \"target\": {
+                    \"namespace\": \"web\",
+                    \"site_url\": \"https://muse-edu.github.io\"
+                }
+            }]
+        }]
+    </string>
+</resources>
