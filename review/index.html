@@ -449,7 +449,12 @@ html[data-theme="light"] .opt.is-bad{background:#fdeee9 !important;border-color:
     timer = setInterval(tick, 1000);
     tick();
     if (!queue.length) {
-      stage.innerHTML = '<div class="empty">مفيش أسئلة متاحة للفصل ده دلوقتي — جرّب تفتح الفصل تاني أو ارجع بعد شوية.</div>';
+      clearInterval(timer);
+      mTime.textContent = '٠:٠٠';
+      mBar.style.width = '0%';
+      stage.innerHTML = FIXK
+        ? '<div class="empty">مفيش أسئلة متاحة للفصل ده دلوقتي — جرّب تفتح الفصل تاني أو ارجع بعد شوية.</div>'
+        : '<div class="empty">مفيش بطاقات مستحقة للمراجعة دلوقتي — كل اللي عليك اتراجع. ارجع بعد شوية أو افتح فصل من صفحة المادة.</div>';
       ended = true;
       return;
     }
