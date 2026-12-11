@@ -121,3 +121,8 @@ html[data-theme="light"] body .wk-strip b { color: #8a6320 !important; }
 /* owner dashboard: hint + tag */
 html[data-theme="light"] p.hint { color: #6b5b46 !important; }
 html[data-theme="light"] .tag { color: #7a5518 !important; }
+
+/* /me/ hero stat boxes */
+html[data-theme="light"] .hero-stats div { background: #fffdf8 !important; border-color: rgba(150, 116, 60, .28) !important; }
+html[data-theme="light"] .hero-stats span { color: #5f5140 !important; }
+html[data-theme="light"] .hero-stats b { color: #8a6320 !important; }

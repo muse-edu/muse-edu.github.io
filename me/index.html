@@ -213,11 +213,12 @@ color:#1b1410;background:linear-gradient(160deg,#f7e6b4,#d9b264 60%,#a97f2e);box
   });
   var points = doneCount * 10 + noteCount * 2;
 
-  document.getElementById('t-done').textContent = doneCount;
-  document.getElementById('t-started').textContent = startedCount;
-  document.getElementById('t-min').textContent = Math.round(secWatched / 60);
-  document.getElementById('t-notes').textContent = noteCount;
-  document.getElementById('t-points').textContent = points;
+  function arNum(n) { return String(n).split('').map(function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d] || d; }).join(''); }
+  document.getElementById('t-done').textContent = arNum(doneCount);
+  document.getElementById('t-started').textContent = arNum(startedCount);
+  document.getElementById('t-min').textContent = arNum(Math.round(secWatched / 60));
+  document.getElementById('t-notes').textContent = arNum(noteCount);
+  document.getElementById('t-points').textContent = arNum(points);
 
   var subs = document.getElementById('subs');
   S.forEach(function (s) {

@@ -24,3 +24,23 @@
 .ls-files > .ls-file:nth-child(1):hover{border-color:transparent;filter:brightness(1.04);transform:none}
 .ls-files > .ls-file:nth-child(2):hover{border-color:rgba(255,255,255,.24);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));transform:none}
 }
+
+/* الثيم الفاتح: الزرارين بألوان الموقع */
+html[data-theme="light"] .ls-files > .ls-file:nth-child(1) {
+  background: linear-gradient(160deg, #f7e6b4, #e0bd77) !important;
+  border-color: rgba(150, 116, 60, .5) !important;
+  color: #241a09 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .ls-files > .ls-file:nth-child(1) svg,
+html[data-theme="light"] .ls-files > .ls-file:nth-child(1) .ls-file-label { color: #241a09 !important; }
+html[data-theme="light"] .ls-files > .ls-file:nth-child(1) .ls-file-hint { color: #5b4213 !important; }
+html[data-theme="light"] .ls-files > .ls-file:nth-child(2) {
+  background: #fffdf8 !important;
+  border-color: rgba(150, 116, 60, .45) !important;
+  color: #5b4213 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .ls-files > .ls-file:nth-child(2) svg,
+html[data-theme="light"] .ls-files > .ls-file:nth-child(2) .ls-file-label { color: #5b4213 !important; }
+html[data-theme="light"] .ls-files > .ls-file:nth-child(2) .ls-file-hint { color: #6b5b46 !important; }
