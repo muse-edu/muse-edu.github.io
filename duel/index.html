@@ -135,15 +135,6 @@ canvas#fx.on{display:block}
 .wq .tg{margin-top:6px;font-size:12px;color:var(--mut)}
 .wq .tg a.gotoch{color:var(--acc2);font-weight:700;text-decoration:underline;white-space:nowrap}
 .wq .sk{font-size:12.5px;color:var(--mut);margin-top:4px}
-.lobbyesc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.lobbyesc .btn{font-size:14.5px;padding:12px 8px}
-@media(max-width:380px){.lobbyesc{grid-template-columns:1fr}}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
-.modes .mode{display:block;text-align:right;padding:13px 12px;border-radius:var(--rad);border:1.5px solid var(--line);background:linear-gradient(160deg,var(--card2),transparent);cursor:pointer;font:inherit;color:var(--txt);transition:border-color .15s,background .15s}
-.modes .mode b{display:block;font-size:17px;color:var(--acc2);margin-bottom:4px}
-.modes .mode span{display:block;font-size:12.5px;color:var(--mut);line-height:1.65}
-.modes .mode.on{border-color:var(--acc);background:linear-gradient(160deg,rgba(159,214,107,.12),transparent)}
-@media(max-width:520px){.modes{grid-template-columns:1fr}}
 .certpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .certpick .cv{display:block;padding:6px;border-radius:var(--radS);border:2px solid var(--line);background:var(--card2);cursor:pointer}
 .certpick .cv img{display:block;width:100%;height:auto;border-radius:6px;background:#fffdf6}
@@ -349,10 +340,6 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   <section id="s-pick">
     <h1 class="title">أرينا التحدي</h1>
     <p class="sub">كلكم على نفس السؤال في نفس اللحظة، من نص الكتاب نفسه. الغرفة بتشيل لحد ١٠٠ لاعب.</p>
-    <div class="modes" id="modes">
-      <button class="mode on" type="button" data-mode="solo"><b>تحدي نفسك</b><span>العب لوحدك مع الوقت، وفي الآخر تحليل كامل لكل غلطة.</span></button>
-      <button class="mode" type="button" data-mode="bot"><b>تحدي الكمبيوتر</b><span>الكمبيوتر بيجاوب معاك سؤال بسؤال، والنتيجة بتتقارن في الآخر.</span></button>
-    </div>
     <div class="card">
       <label for="pName">اسمك</label>
       <input id="pName" maxlength="20" autocomplete="off" placeholder="اسمك اللي هيظهر للكل">
@@ -368,8 +355,9 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       <div class="seg six" id="pCount"><button type="button" data-n="5" class="on">٥</button><button type="button" data-n="10">١٠</button><button type="button" data-n="15">١٥</button><button type="button" data-n="20">٢٠</button><button type="button" data-n="30">٣٠</button><button type="button" data-n="50">٥٠</button></div>
       <label>وقت السؤال</label>
       <div class="seg five" id="pSecs"><button type="button" data-s="10">١٠ث</button><button type="button" data-s="20" class="on">٢٠ث</button><button type="button" data-s="30">٣٠ث</button><button type="button" data-s="45">٤٥ث</button><button type="button" data-s="60">٦٠ث</button></div>
-      <button class="btn" id="bGo" type="button">ابدأ تحدي نفسك</button>
-      <button class="btn ghost" id="bCreate" type="button" style="margin-top:10px">اعمل غرفة لأصحابك</button>
+      <button class="btn" id="bCreate" type="button">اعمل غرفة</button>
+      <button class="btn ghost" id="bSolo" type="button" style="margin-top:10px">العب لوحدي</button>
+      <p class="hint" style="margin:8px 0 0;font-size:12px;color:var(--mut);text-align:center">لوحدي: تبدأ فورًا من غير كود ولا انتظار حد.</p>
       <div class="err" id="eCreate"></div>
     </div>
     <div class="or">أو</div>
@@ -396,10 +384,6 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       <div class="chips" id="lChips"></div>
     </div>
     <button class="btn" id="bStart" type="button">ابدأ التحدي</button>
-    <div class="lobbyesc hide" id="lobbyEsc">
-      <button class="btn ghost" id="bLobbyBot" type="button">ابدأ مع الكمبيوتر</button>
-      <button class="btn ghost" id="bLobbySolo" type="button">ابدأ لوحدي</button>
-    </div>
     <p class="wait" id="lWait"></p>
     <div class="err" id="eLobby"></div>
   </section>
@@ -422,11 +406,6 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   <!-- 4: نتيجة -->
   <section id="s-res" class="hide">
     <div class="arena"><div class="pod" id="pod"></div></div>
-    <div class="card hide" id="tieCard">
-      <b style="color:var(--gold2)">تعادل</b>
-      <p class="s" id="tieTxt">النتيجة متساوية، فمفيش فايز واحد في المباراة دي، ومفيش شهادة.</p>
-    </div>
-    <p class="hint hide" id="certNote">تعذّر تجهيز الشهادة دلوقتي. حدّث الصفحة وجرّب تاني.</p>
     <div class="card an hide" id="anCard">
       <h2>تحليل أدائك</h2>
       <p class="s" id="anSum"></p>
@@ -524,35 +503,13 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.code && !(S.st && S.st.status === 'done')) { lastPoll = Date.now(); poll(); } });
   function gone(msg) { clear(); S.code = ''; S.version = 0; S.st = null; $('net').classList.remove('on'); show('pick'); setErr('eJoin', msg); }
 
-  /* ---------- خصم الكمبيوتر ---------- */
-  var BOT_NAME = 'الكمبيوتر';
-  function botChoice(q) {
-    var ch = (q && q.choices) || []; if (!ch.length) return 0;
-    var longest = 0;
-    for (var i = 1; i < ch.length; i++) { if (String(ch[i]).length > String(ch[longest]).length) longest = i; }
-    if (Math.random() < 0.62) return longest;
-    var others = [];
-    for (var k = 0; k < ch.length; k++) { if (k !== longest) others.push(k); }
-    return others.length ? others[Math.floor(Math.random() * others.length)] : longest;
-  }
-  function botTick(j) {
-    if (!S.bot || !j || j.status !== 'running' || j.index == null || !j.question) return;
-    if (S.botIdx === j.index) return;
-    S.botIdx = j.index;
-    var idx = j.index, choice = botChoice(j.question);
-    setTimeout(function () {
-      if (!S.bot || !S.code) return;
-      post('answer', { code: S.code, name: BOT_NAME, index: idx, choice: choice }).catch(function () {});
-    }, 1800 + Math.random() * 3800);
-  }
-
   /* ---------- تطبيق الحالة (تحديث الجزء اللي اتغير بس) ---------- */
   function apply(j) {
     var prev = S.st;
     S.st = j; S.version = j.version || S.version;
     notifyLeft(prev, j);
     if (j.status === 'waiting') { if (S.screen !== 'lobby') show('lobby'); renderLobby(j); }
-    else if (j.status === 'running') { if (S.screen !== 'q') show('q'); renderQ(j); botTick(j); }
+    else if (j.status === 'running') { if (S.screen !== 'q') show('q'); renderQ(j); }
     else if (j.status === 'done') { if (S.screen !== 'res') { show('res'); renderRes(j); } }
   }
   function notifyLeft(prev, j) {
@@ -582,8 +539,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     var can = S.owner && j.players.length >= 2;
     $('bStart').classList.toggle('hide', !S.owner);
     $('bStart').disabled = !can;
-    $('lobbyEsc').classList.toggle('hide', !S.owner);
-    $('lWait').textContent = S.owner ? (can ? '' : 'مستني زمايلك؟ تقدر تبدأ على طول مع الكمبيوتر أو لوحدك.') : 'مستني صاحب الغرفة يبدأ التحدي…';
+    $('lWait').textContent = S.owner ? (can ? '' : 'محتاج لاعب تاني على الأقل عشان تبدأ.') : 'مستني صاحب الغرفة يبدأ التحدي…';
   }
 
   /* سؤال */
@@ -687,14 +643,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     S.finalTotal = +j.total || 0;
     sc.forEach(function (x) { if (x.name === S.name) S.finalScore = +x.score || 0; });
     var cert = r.certificate || null; S.cert = cert;
-    var tie = !!r.tie;
-    $('tieCard').classList.toggle('hide', !tie);
-    if (tie) {
-      var names = win.length ? win.join(' و ') : '';
-      $('tieTxt').textContent = 'النتيجة متساوية' + (names ? ' بين ' + names : '') + '، فمفيش فايز واحد في المباراة دي، ومفيش شهادة.';
-    }
-    $('certCard').classList.toggle('hide', !(mine && cert && !tie));
-    $('certNote').classList.toggle('hide', !(mine && !cert && !tie));
+    $('certCard').classList.toggle('hide', !(mine && cert));
     if (mine && cert) { $('certTitle').textContent = 'مبروك الفوز، شهادتك جاهزة'; loadCert(cert); }
     S.code0 = S.code; if (j.review || (r.per_player && r.per_player.length)) renderAnalysis(j); else fetchAnalysis(4);
     clear();
@@ -1032,19 +981,18 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
       }).catch(function () {});
   }
 
-  function startCreate(mode) {
-    if (mode === true) mode = 'solo'; else if (mode === false) mode = 'room';
+  function startCreate(solo) {
     setErr('eCreate', ''); var name = myName('eCreate'); if (!name) return;
-    var b0 = mode === 'room' ? $('bCreate') : $('bGo'); if (b0.disabled) return;
+    var b0 = solo ? $('bSolo') : $('bCreate'); if (b0.disabled) return;
     b0.disabled = true;
     claimName(name, 'eCreate').then(function (ok) {
       b0.disabled = false;
       if (!ok) return;
-      startCreateGo(mode, ok);
+      startCreateGo(solo, ok);
     });
   }
-  function startCreateGo(mode, name) {
-    var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = mode === 'room' ? $('bCreate') : $('bGo'), idle = mode === 'room' ? 'اعمل غرفة لأصحابك' : (mode === 'bot' ? 'ابدأ تحدي الكمبيوتر' : 'ابدأ تحدي نفسك');
+  function startCreateGo(solo, name) {
+    var chList = CHAPTERS[subSel.value].c, ch = chList[(+chSel.value >= 0 ? +chSel.value : 0)], btn = solo ? $('bSolo') : $('bCreate'), idle = solo ? 'العب لوحدي' : 'اعمل غرفة';
     var subj = CHAPTERS[subSel.value], startAt = +chSel.value, whole = startAt < 0;
     btn.disabled = true; btn.textContent = (S.count > 25 || whole) ? 'بيجهّز الأسئلة من الكتاب… ممكن ياخد ١٠ ثواني' : 'بيجهّز الأسئلة من الكتاب…';
     var picks;
@@ -1073,36 +1021,19 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
         btn.disabled = false; btn.textContent = idle;
         if (whole && S.spanChapters) toast('أسئلة من ' + ar(S.spanChapters) + ' فصل');
         if (!j.ok) { setErr('eCreate', errText(j, j._status)); return; }
-        S.code = j.code; S.name = name; S.owner = true; S.solo = (mode === 'solo'); S.bot = (mode === 'bot'); S.botIdx = -1; S.chapterTitle = whole ? (CHAPTERS[subSel.value].n + ' — كل الفصول') : ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
+        S.code = j.code; S.name = name; S.owner = true; S.solo = !!solo; S.chapterTitle = whole ? (CHAPTERS[subSel.value].n + ' — كل الفصول') : ch.t; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; save();
         if (j && j.total != null && j.requested != null && j.total < j.requested) toast('الغرفة فيها ' + ar(j.total) + ' سؤال من ' + ar(j.requested));
-        if (mode === 'room') { apply(j); return; }
-        /* فردي أو كمبيوتر: نبدأ على طول من غير لوبي ولا كود */
-        var prep = (mode === 'bot')
-          ? post('join', { code: S.code, name: BOT_NAME }).then(function (jj) {
-              if (jj.ok === false) { setErr('eCreate', errText(jj, jj._status)); return null; }
-              return true;
-            })
-          : Promise.resolve(true);
-        prep.then(function (ready) {
-          if (!ready) { btn.disabled = false; btn.textContent = idle; return; }
-          return post('start', { code: S.code, name: S.name }).then(function (r) {
-            if (r.ok === false) { setErr('eCreate', errText(r, r._status)); btn.disabled = false; btn.textContent = idle; return; }
-            if (r.status) apply(r);
-            poll();
-          });
-        }).catch(function () { btn.disabled = false; btn.textContent = idle; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
+        if (!solo) { apply(j); return; }
+        /* وضع الفردي: نبدأ على طول من غير لوبي ولا كود */
+        post('start', { code: S.code, name: S.name }).then(function (r) {
+          if (!r.ok) { setErr('eCreate', errText(r, r._status)); return; }
+          if (r.status) apply(r);
+          poll();
+        }).catch(function () { setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
       }).catch(function () { btn.disabled = false; btn.textContent = idle; setErr('eCreate', 'مفيش اتصال بالسيرفر، جرّب تاني.'); });
   }
-  var MODE = 'solo';
-  $('modes').addEventListener('click', function (e) {
-    var b = e.target.closest('.mode'); if (!b) return;
-    MODE = b.getAttribute('data-mode');
-    Array.prototype.forEach.call($('modes').children, function (x) { x.classList.toggle('on', x === b); });
-    $('bGo').textContent = MODE === 'bot' ? 'ابدأ تحدي الكمبيوتر' : 'ابدأ تحدي نفسك';
-    sfx('sel');
-  });
-  $('bGo').addEventListener('click', function () { startCreate(MODE); });
-  $('bCreate').addEventListener('click', function () { startCreate('room'); });
+  $('bCreate').addEventListener('click', function () { startCreate(false); });
+  $('bSolo').addEventListener('click', function () { startCreate(true); });
   function joinCode(code, name) {
     return post('join', { code: code, name: name }).then(function (j) {
       if (!j.ok) { setErr('eJoin', errText(j, j._status)); return; }
@@ -1120,28 +1051,6 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     setErr('eLobby', ''); var b = $('bStart'); b.disabled = true;
     sfx('start'); post('start', { code: S.code, name: S.name }).then(function (j) { if (!j.ok) { setErr('eLobby', errText(j, j._status)); b.disabled = false; } else if (j.status) apply(j); poll(); });
   });
-  function lobbyStart(withBot) {
-    if (!S.owner) return;
-    setErr('eLobby', '');
-    var btns = [$('bLobbyBot'), $('bLobbySolo'), $('bStart')];
-    btns.forEach(function (b) { if (b) b.disabled = true; });
-    var prep = withBot
-      ? post('join', { code: S.code, name: BOT_NAME }).then(function (jj) {
-          if (jj.ok === false) { setErr('eLobby', errText(jj, jj._status)); throw 0; }
-          return true;
-        })
-      : Promise.resolve(true);
-    prep.then(function () {
-      S.bot = !!withBot; S.botIdx = -1; S.solo = !withBot;
-      return post('start', { code: S.code, name: S.name });
-    }).then(function (j) {
-      if (j && j.ok === false) { setErr('eLobby', errText(j, j._status)); }
-      else if (j && j.status) apply(j);
-      poll();
-    }).catch(function () {}).then(function () { btns.forEach(function (b) { if (b) b.disabled = false; }); });
-  }
-  $('bLobbyBot').addEventListener('click', function () { sfx('start'); lobbyStart(true); });
-  $('bLobbySolo').addEventListener('click', function () { sfx('start'); lobbyStart(false); });
   $('bCopy').addEventListener('click', function () {
     var done = function () { toast('الكود اتنسخ'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.code).then(done, function () { toast(S.code); }); else toast(S.code);
@@ -1150,7 +1059,7 @@ html[data-arena="minimal"] .src{border-inline-start-width:3px;border-color:#111}
     var link = location.origin + '/duel/?c=' + S.code;
     window.open('https://wa.me/?text=' + encodeURIComponent('تعالى نتحدى بعض على Muse. كود الغرفة: ' + S.code + '\n' + link), '_blank', 'noopener');
   });
-  $('bAgain').addEventListener('click', function () { S.code = ''; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; S.bot = false; S.botIdx = -1; $('lChips').innerHTML = ''; clear(); show('pick'); });
+  $('bAgain').addEventListener('click', function () { S.code = ''; S.version = 0; S.st = null; S.qIndex = -1; S.answeredIdx = -1; $('lChips').innerHTML = ''; clear(); show('pick'); });
 
   /* ---------- رابط الدعوة + استكمال جلسة ---------- */
   var qs = new URLSearchParams(location.search), inv = (qs.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
