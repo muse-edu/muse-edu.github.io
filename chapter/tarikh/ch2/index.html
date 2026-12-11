@@ -2389,9 +2389,35 @@ function showInAppHint() {
         box.id = 'ls-inapp';
         box.className = 'ls-auth-note is-on';
         box.setAttribute('role', 'alertdialog');
+        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
         const link = chromeIntent();
-        box.innerHTML = '<div style="max-width:32ch;line-height:1.8;text-align:center">جوجل مش بيسمح بتسجيل الدخول من المتصفح اللي جوه واتساب.<br>افتح الموقع في كروم أو سفاري، وبعدها سجّل دخول.</div>' + (link ? '<a class="ls-auth-btn" style="margin-top:10px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="' + link + '">افتح في كروم</a>' : '') + '<button type="button" class="ls-auth-btn" style="margin-top:8px;background:transparent;border:0;opacity:.7">تمام</button>';
-        const close = box.querySelector('button');
+        const openHref = ios ? ('x-safari-' + location.href) : (link || location.href);
+        const where = ios ? 'سفاري' : 'كروم';
+        box.innerHTML = '<div style="max-width:34ch;line-height:1.8;text-align:center">جوجل مش بيسمح بتسجيل الدخول من المتصفح اللي جوه واتساب.<br>افتح الصفحة دي في ' + where + '، وبعدها سجّل دخول عادي.</div>'
+            + '<a class="ls-auth-btn" data-inapp-open style="margin:10px auto 0;display:flex;align-items:center;justify-content:center;text-decoration:none;width:min(240px,80%)" href="' + openHref + '">افتح في ' + where + '</a>'
+            + '<button type="button" class="ls-auth-btn" data-inapp-copy style="margin:8px auto 0;display:flex;align-items:center;justify-content:center;width:min(240px,80%);background:transparent;border:1px solid currentColor;opacity:.9">انسخ العنوان</button>'
+            + '<div data-inapp-msg style="margin-top:6px;font-size:12px;opacity:.75;max-width:34ch;line-height:1.7">لو الزرار مفتحش، اضغط «انسخ العنوان» وافتحه في ' + where + '.</div>'
+            + '<button type="button" class="ls-auth-btn" data-inapp-close style="margin-top:8px;background:transparent;border:0;opacity:.7">تمام</button>';
+        const copyBtn = box.querySelector('[data-inapp-copy]');
+        const msg = box.querySelector('[data-inapp-msg]');
+        if (copyBtn) copyBtn.addEventListener('click', async () => {
+            const url = location.href;
+            let ok = false;
+            try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
+            if (!ok) {
+                try {
+                    const t = document.createElement('textarea');
+                    t.value = url; t.setAttribute('readonly', '');
+                    t.style.position = 'fixed'; t.style.opacity = '0';
+                    document.body.appendChild(t); t.select();
+                    ok = document.execCommand('copy'); t.remove();
+                } catch (e2) { ok = false; }
+            }
+            if (msg) msg.textContent = ok
+                ? ('اتنسخ العنوان. افتحه في ' + where + '.')
+                : ('مقدرتش أنسخ تلقائيًا. اضغط مطوّل على العنوان في المتصفح وانسخه، وبعدين افتحه في ' + where + '.');
+        });
+        const close = box.querySelector('[data-inapp-close]');
         if (close) close.addEventListener('click', () => box.remove());
         document.body.appendChild(box);
     }
