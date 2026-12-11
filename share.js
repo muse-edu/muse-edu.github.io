@@ -193,7 +193,7 @@
     { t: 'الموقع', items: [
       { href: '/settings/', label: 'الإعدادات', icon: 'sliders' },
       { href: '/about/', label: 'عن الموقع', icon: 'info' },
-      { href: '/about/#contact', label: 'تواصل مع المطور', icon: 'mail' }
+      { href: '/dev/', label: 'تواصل مع المطور', icon: 'mail' }
     ] }
   ];
 
