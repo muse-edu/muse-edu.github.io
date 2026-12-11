@@ -118,3 +118,6 @@ html[data-theme="light"] body .nb-sec span { color: #5f5140 !important; }
 
 html[data-theme="light"] body .wk-strip b { color: #8a6320 !important; }
 
+/* owner dashboard: hint + tag */
+html[data-theme="light"] p.hint { color: #6b5b46 !important; }
+html[data-theme="light"] .tag { color: #7a5518 !important; }

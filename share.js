@@ -284,7 +284,7 @@
         'html[data-theme="light"] .muse-drawer-head{border-bottom-color:rgba(150,116,60,.18);background:radial-gradient(120% 100% at 100% 0%,rgba(217,178,100,.22),transparent 62%)}',
         'html[data-theme="light"] .md-id b{color:#8a6320}',
         'html[data-theme="light"] .md-id small{color:#8c7c66}',
-        'html[data-theme="light"] .md-sec{color:#a08f74}',
+        'html[data-theme="light"] .md-sec{color:#6f5f49}',
         'html[data-theme="light"] .muse-nav a{color:#4a3d2c}',
         'html[data-theme="light"] .md-ic{color:#9a8a72}',
         'html[data-theme="light"] .muse-nav a:hover{background:rgba(217,178,100,.16);color:#7a5518}',
