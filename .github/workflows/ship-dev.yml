@@ -1,0 +1,142 @@
+name: ship-dev
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-dev
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: remove owner-check
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          rm -rf owner-check
+          git add -A
+          git commit -m "remove temporary owner-check page" || echo "nothing to remove"
+          git push origin main || (git pull --rebase --autostash origin main && git push origin main)
+      - name: add dev page
+        run: |
+          mkdir -p dev
+          cat > dev/index.html <<'PAGEEOF'
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>التواصل مع المطور — Muse</title>
+          <meta name="description" content="تواصل مع مطور موقع Muse: واتساب أو جيميل.">
+          <link rel="stylesheet" href="/theme.css">
+          <link rel="stylesheet" href="/light-fix.css">
+          <link rel="stylesheet" href="/muse-ui.css">
+          <style>
+          :root{--amber:#b8860b;--cream:#fffdf8;--cream2:#fdf6e6;--ink:#2a2118;--ink2:#4a3f2a;--ink3:#6b5a35}
+          *{box-sizing:border-box}
+          body{margin:0;background:var(--cream);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif}
+          .top{display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:0 auto;padding:16px}
+          .top a{color:var(--amber);text-decoration:none;font-weight:700;font-size:15px}
+          .top .brand{font-size:20px;letter-spacing:.5px}
+          main{max-width:760px;margin:0 auto;padding:0 16px 60px}
+          .dev{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;margin:26px auto 0;max-width:430px;padding:22px 20px 24px;border-radius:22px;border:1px solid rgba(184,134,11,.28);background:linear-gradient(180deg,#fffdf8,#fdf3de);box-shadow:0 18px 44px rgba(184,134,11,.14)}
+          .dev-head{width:100%;text-align:start;padding:0 2px}
+          .dev-eyebrow{margin:0 0 6px;font-size:12px;color:var(--amber);opacity:.9}
+          .dev-title{display:inline-block;margin:0;padding:0 0 8px;border-bottom:2px solid var(--amber);font-size:21px;font-weight:700;line-height:1.35;color:#8a6414}
+          .dev-logo{margin:18px 0 10px}
+          .dev-logo svg{display:block;width:84px;height:auto}
+          .dev-name{margin:2px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:700;color:#8a6414}
+          .dev-role{margin:4px 0 0;font-size:13px;color:var(--ink3)}
+          .dev-line{margin:12px 0 16px;font-size:14.5px;color:var(--ink2)}
+          .dev-actions{display:flex;gap:10px;width:100%}
+          .dev-actions a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px}
+          .dev-actions svg{width:19px;height:19px;flex:0 0 auto}
+          .btn-wa{background:#e7f8ee;border:1.5px solid #25d366;color:#0f7a3d}
+          .btn-wa:hover{background:#d6f3e2}
+          .btn-mail{background:linear-gradient(160deg,#f7e6b4,#e0bd75);border:1.5px solid #c99f4e;color:#4a3510}
+          .btn-mail:hover{filter:brightness(1.03)}
+          .note{margin:18px auto 0;max-width:430px;text-align:center;font-size:13px;color:var(--ink3);line-height:1.9}
+          @media (max-width:420px){.dev-actions{flex-direction:column}}
+          </style>
+          </head>
+          <body>
+          <div class="top"><a class="brand" href="/">Muse</a><a href="/">رجوع</a></div>
+          <main>
+          <section class="dev" aria-labelledby="dev-t">
+            <div class="dev-head">
+              <p class="dev-eyebrow">التواصل</p>
+              <h2 class="dev-title" id="dev-t">التواصل مع المطور</h2>
+            </div>
+            <div class="dev-logo">
+              <svg viewBox="0 0 96 112" role="img" aria-label="AH">
+                <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeec4"/><stop offset=".45" stop-color="#e0bd75"/><stop offset="1" stop-color="#b98f3f"/></linearGradient></defs>
+                <path d="M48 3 91 19v39c0 24-18 40-43 51C23 98 5 82 5 58V19Z" fill="#fffdf8" stroke="url(#ng)" stroke-width="3.5"/>
+                <text x="48" y="66" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="33" font-weight="700" letter-spacing="1" fill="#b8860b">AH</text>
+              </svg>
+            </div>
+            <p class="dev-name">Ahmed hassan</p>
+            <p class="dev-role">مطور الموقع</p>
+            <p class="dev-line">عندك اقتراح أو لقيت مشكلة؟ ابعتيلي رسالة.</p>
+            <div class="dev-actions">
+              <a class="btn-wa" href="https://wa.me/201115740975" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.4 1.9.8 2.6.9 3.5.8.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .9.9-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
+                <span>WhatsApp</span>
+              </a>
+              <a class="btn-mail" href="mailto:ahassangad205@gmail.com">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.4 6.6 8.6 6 8.6-6"/></svg>
+                <span>Gmail</span>
+              </a>
+            </div>
+          </section>
+          <p class="note">الصفحة ثابتة: مفيش ذكاء اصطناعي ولا رفع صور. الصوت مولّد من المتصفح.</p>
+          </main>
+          </body>
+          </html>
+          PAGEEOF
+          python3 - <<'PYEOF'
+          import io
+          # menu link -> /dev/
+          p = 'share.js'
+          s = io.open(p, encoding='utf-8').read()
+          if "/dev/" not in s:
+              s = s.replace("{ href: '/about/#contact', label: '\u062a\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0645\u0637\u0648\u0631', icon: 'mail' }",
+                            "{ href: '/dev/', label: '\u062a\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0645\u0637\u0648\u0631', icon: 'mail' }")
+              io.open(p, 'w', encoding='utf-8').write(s)
+              print('share.js menu ->', '/dev/' in io.open(p, encoding='utf-8').read())
+          # about page: replace contact block with a link to /dev/
+          p2 = 'about/index.html'
+          a = io.open(p2, encoding='utf-8').read()
+          if 'href="/dev/"' not in a:
+              start = a.find('<h2 id="contact">')
+              end = a.find('<a class="back"', start)
+              if start > -1 and end > start:
+                  new = ('<h2 id="contact">\u062a\u0648\u0627\u0635\u0644</h2>\n'
+                         '<p>\u0639\u0646\u062f\u0643 \u0627\u0642\u062a\u0631\u0627\u062d \u0623\u0648 \u0644\u0642\u064a\u062a \u0645\u0634\u0643\u0644\u0629\u061f \u0627\u0644\u062a\u0648\u0627\u0635\u0644 \u0628\u0642\u0649 \u0641\u064a \u0635\u0641\u062d\u0629 \u0644\u0648\u062d\u062f\u0647.</p>\n'
+                         '<div class="actions"><a class="btn" href="/dev/"><span>\u0627\u0644\u062a\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0645\u0637\u0648\u0631</span></a></div>\n\n')
+                  a = a[:start] + new + a[end:]
+                  io.open(p2, 'w', encoding='utf-8').write(a)
+                  print('about: contact block replaced with link')
+              else:
+                  print('about: anchors not found', start, end)
+          PYEOF
+          sed -i 's/muse-v72/muse-v73/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit dev page
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "contact: developer page with theme colors, menu link, about link"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
