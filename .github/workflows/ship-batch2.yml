@@ -1,0 +1,208 @@
+name: ship-batch2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-batch2
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: owner cache
+        run: |
+          python3 - <<'PYEOF'
+          import io, glob, re
+          OLD = re.compile(r"function museOwnerCheck\(user\) \{.*?\n\}\n", re.S)
+          NEW = """function museOwnerCheck(user) {
+              if (!user || typeof user.getIdToken !== 'function') return;
+              var uid = user.uid || user.email || 'u';
+              var CK = 'muse-role-cache';
+              try {
+                  var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
+                  if (c && c.uid === uid && c.exp > Date.now()) {
+                      if (c.role === 'owner') {
+                          try { localStorage.setItem('muse-role', 'owner'); } catch (e0) {  }
+                          document.documentElement.setAttribute('data-muse-role', 'owner');
+                      } else { museOwnerReset(); }
+                      return;
+                  }
+              } catch (e1) {  }
+              user.getIdToken().then(function (tk) {
+                  return fetch('https://muse-assistant.muse-edu.workers.dev/api/admin/login-google', {
+                      method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ idToken: tk })
+                  });
+              }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+                  var owner = !!(j && j.ok === true && j.role === 'owner' && j.token);
+                  museApplyRole(owner ? 'owner' : 'student', j && j.token, j && j.expires_at);
+                  try { sessionStorage.setItem(CK, JSON.stringify({ uid: uid, role: owner ? 'owner' : 'student', exp: Date.now() + 1800000 })); } catch (e2) {  }
+              }).catch(function () { museApplyRole('student', null, 0); });
+          }
+          """
+          n = 0
+          for p in sorted(glob.glob('**/*.html', recursive=True)):
+              s = io.open(p, encoding='utf-8').read()
+              if 'function museOwnerCheck(user)' not in s:
+                  continue
+              s2 = OLD.sub(NEW, s, count=1)
+              if s2 != s:
+                  io.open(p, 'w', encoding='utf-8').write(s2)
+                  n += 1
+          print('owner cache patched:', n)
+          PYEOF
+          sed -i 's/muse-v73/muse-v74/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit owner cache
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "owner: cache role decision in sessionStorage for 30 minutes"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
+      - name: digits nabs
+        run: |
+python3 - <<'PYEOF'
+          import io, sys, re
+
+          def rd(p): return io.open(p, encoding='utf-8').read()
+          def wr(p, s): io.open(p, 'w', encoding='utf-8').write(s)
+
+          # 1) index.html: Arabic-Indic digits for visible counts
+          h = rd('index.html')
+          if 'function arD(' in h:
+              print('index already has arD')
+          else:
+              anchor = 'function arN(s) {'
+              if anchor not in h:
+                  print('arN anchor missing'); sys.exit(1)
+              helper = "function arD(n) { return String(n).replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]; }); }\n"
+              h = h.replace(anchor, helper + anchor, 1)
+
+              reps = [
+                ("' + subjects.length + ' \u0645\u0648\u0627\u062f \u00b7 ' + chapterCount + ' \u0641\u0635\u0644<",
+                 "' + arD(subjects.length) + ' \u0645\u0648\u0627\u062f \u00b7 ' + arD(chapterCount) + ' \u0641\u0635\u0644<"),
+                ("subject.chapters.length + ' \u0641\u0635\u0648\u0644",
+                 "arD(subject.chapters.length) + ' \u0641\u0635\u0648\u0644"),
+                ("const fact = subject.chapters.length + ' \u0641\u0635\u0648\u0644' + (pages ? ' \u00b7 ' + pages + ' \u0635\u0641\u062d\u0629' : '');",
+                 "const fact = arD(subject.chapters.length) + ' \u0641\u0635\u0648\u0644' + (pages ? ' \u00b7 ' + arD(pages) + ' \u0635\u0641\u062d\u0629' : '');"),
+              ]
+              for a, b in reps:
+                  if a not in h:
+                      print('index missing:', a[:50]); sys.exit(1)
+                  h = h.replace(a, b)
+
+              # acc-stats numbers
+              old_stats = ("'<div class=\"acc-stats\"><div class=\"acc-stat\"><b>' + st.done + '</b><span>\u0641\u0635\u0648\u0644 \u062e\u0644\u0635\u062a\u0647\u0627</span></div><div class=\"acc-stat\"><b>' + st.started + '</b><span>\u0641\u0635\u0648\u0644 \u0628\u062f\u0623\u062a\u0647\u0627</span></div><div class=\"acc-stat\"><b>' + st.notStarted + '</b><span>\u0641\u0635\u0648\u0644 \u0644\u0633\u0647</span></div><div class=\"acc-stat\"><b>' + st.withVideo + '</b><span>\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0645\u062a\u0627\u062d\u0629</span></div><div class=\"acc-stat\"><b>' + st.videoDone + '</b><span>\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u062e\u0644\u0635\u062a\u0647\u0627</span></div><div class=\"acc-stat\"><b>' + st.videoLeft + '</b><span>\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0644\u0633\u0647</span></div></div>'")
+              if old_stats in h:
+                  new_stats = old_stats
+                  for k in ['st.done','st.started','st.notStarted','st.withVideo','st.videoDone','st.videoLeft']:
+                      new_stats = new_stats.replace("<b>' + " + k + " + '</b>", "<b>' + arD(" + k + ") + '</b>")
+                  h = h.replace(old_stats, new_stats, 1)
+                  print('index: acc stats digits')
+              else:
+                  print('index: acc stats line not matched (skipped)')
+              wr('index.html', h)
+              print('index: digits patched')
+
+          # 2) me/index.html progress line
+          m = rd('me/index.html')
+          old = "      + '<em>' + done + ' \u0645\u0646 ' + chs.length + ' \u00b7 ' + pct + '%</em></div>'"
+          new = "      + '<em>' + ar(done) + ' \u0645\u0646 ' + ar(chs.length) + ' \u00b7 ' + ar(pct) + '%</em></div>'"
+          if old in m:
+              m = m.replace(old, new, 1); wr('me/index.html', m); print('me: progress digits')
+          elif new in m:
+              print('me: already')
+          else:
+              print('me: progress line MISSING')
+
+          # 3) certificate preview size
+          c = rd('certificate/index.html')
+          oldc = "status').textContent = '\u0627\u0644\u0645\u0639\u0627\u064a\u0646\u0629 \u062c\u0627\u0647\u0632\u0629 \u2014 ' + W + '\u00d7' + H"
+          newc = "status').textContent = '\u0627\u0644\u0645\u0639\u0627\u064a\u0646\u0629 \u062c\u0627\u0647\u0632\u0629 \u2014 ' + arD(W) + '\u00d7' + arD(H)"
+          if oldc in c:
+              if 'function arD(' not in c:
+                  c = c.replace('<script>', "<script>\nfunction arD(n){return String(n).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d];});}", 1)
+              c = c.replace(oldc, newc, 1); wr('certificate/index.html', c); print('certificate: size digits')
+          else:
+              print('certificate: status line MISSING')
+
+          # 4) nabs noindex + robots
+          n = rd('nabs/index.html')
+          if 'noindex' in n:
+              print('nabs: already noindex')
+          else:
+              if '<meta name="robots"' in n:
+                  print('nabs: robots tag exists')
+              else:
+                  n = n.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow" />', 1)
+                  wr('nabs/index.html', n); print('nabs: noindex added')
+
+          rb = rd('robots.txt')
+          if '/nabs/' in rb:
+              print('robots: already')
+          else:
+              rb = rb.replace('Disallow: /admin/', 'Disallow: /admin/\nDisallow: /nabs/', 1)
+              wr('robots.txt', rb); print('robots: nabs disallowed')
+                    sed -i 's/muse-v74/muse-v75/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit digits nabs
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "polish: arabic digits in counts, nabs noindex and robots"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
+      - name: dev dark
+        run: |
+          python3 - <<'PYEOF'
+          import io
+          p = 'dev/index.html'
+          s = io.open(p, encoding='utf-8').read()
+          if 'data-theme="dark"' not in s:
+              add = ('html[data-theme="dark"] .dev{background:linear-gradient(180deg,#1c1424,#140d19);'
+                     'border-color:rgba(246,198,103,.28);box-shadow:0 18px 44px rgba(0,0,0,.5)}\n'
+                     'html[data-theme="dark"] .dev-title,html[data-theme="dark"] .dev-name{color:#f3d38f}\n'
+                     'html[data-theme="dark"] .dev-role{color:#c9b58a}\n'
+                     'html[data-theme="dark"] .dev-line{color:#e8dcc0}\n'
+                     'html[data-theme="dark"] .note{color:#c9b58a}\n'
+                     'html[data-theme="dark"] .dev-logo path{fill:#120b1a}\n'
+                     'html[data-theme="dark"] .dev-logo text{fill:#f3d38f}\n')
+              s = s.replace('@media (max-width:420px)', add + '@media (max-width:420px)', 1)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              print('dev: dark theme rules added')
+          PYEOF
+          sed -i 's/muse-v75/muse-v76/g' sw.js
+          grep -o 'muse-v7[0-9]*' sw.js | head -1
+      - name: commit dev dark
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "dev page: dark theme colors"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
