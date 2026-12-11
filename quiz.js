@@ -64,59 +64,120 @@
     return b;
   }
 
+  /* ---------- بنك الأسئلة المحلي: الاختبار من غير أي نداء موديل ---------- */
+  var QZ = { on: false, cards: [], i: 0, score: 0, key: '', title: '' };
+  var BANK = null;
+
+  function arNum(n) {
+    var d = '٠١٢٣٤٥٦٧٨٩';
+    return String(n).split('').map(function (c) { return /[0-9]/.test(c) ? d[+c] : c; }).join('');
+  }
+  function parsePick(raw) {
+    var t = String(raw || '').trim();
+    if (!t) return 0;
+    var ar = '٠١٢٣٤٥٦٧٨٩';
+    var out = '';
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i], a = ar.indexOf(ch);
+      if (a >= 0) out += String(a);
+      else if (/[0-9]/.test(ch)) out += ch;
+      else if (out) break;
+    }
+    var n = parseInt(out, 10);
+    return isFinite(n) ? n : 0;
+  }
+  function loadBank(cb) {
+    if (BANK) { cb(BANK); return; }
+    fetch('/data/review.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : { cards: [] }; })
+      .then(function (d) { BANK = (d && d.cards) || []; cb(BANK); })
+      .catch(function () { BANK = []; cb(BANK); });
+  }
+  function chapterKey() {
+    var sheet = document.getElementById('aiSheet');
+    var k = sheet && sheet.getAttribute('data-key');
+    if (k) return k;
+    var m = location.pathname.match(/^\/chapter\/([^\/]+)\/([^\/]+)/);
+    return m ? (m[1] + '/' + m[2]) : '';
+  }
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function askCurrent() {
+    var c = QZ.cards[QZ.i];
+    if (!c) return;
+    var opts = (c.options || []).map(function (o, n) { return arNum(n + 1) + ') ' + o; }).join('\n');
+    bubble('bot', 'سؤال ' + arNum(QZ.i + 1) + ' من ' + arNum(QZ.cards.length) + ':\n«' + c.q + '»\n' + opts
+      + '\n\nاكتب رقم الإجابة (من ' + arNum(1) + ' لـ ' + arNum(c.options.length) + ').');
+  }
+  function finish() {
+    var total = QZ.cards.length, score = QZ.score;
+    var line = score === total ? 'ممتاز! كل الإجابات صح.' : (score === 0 ? 'كلها غلط — راجع الفصل تاني.' : 'كمّل كويس.');
+    bubble('bot', 'خلصت: ' + arNum(score) + ' صح من ' + arNum(total) + '. ' + line);
+    QZ.on = false;
+  }
+  function answerLocal(raw) {
+    var c = QZ.cards[QZ.i];
+    if (!c) { QZ.on = false; return; }
+    var pick = parsePick(raw);
+    var n = (c.options || []).length || 4;
+    if (!pick || pick < 1 || pick > n) {
+      bubble('bot', 'اختار رقم من ' + arNum(1) + ' لـ ' + arNum(n) + ' زي ما مكتوب في الخيارات.');
+      return;
+    }
+    var chosen = c.options[pick - 1];
+    var right = c.a;
+    var ok = String(chosen).trim() === String(right).trim();
+    if (ok) QZ.score++;
+    bubble('bot', (ok ? 'صح ✓' : 'غلط ✗') + '\n' + (ok
+      ? 'الإجابة الصحيحة: ' + right + '.'
+      : 'اللي اخترته: ' + chosen + '. الصح: ' + right + '.') + '\nمن نص الفصل: ' + (c.title || ''));
+    QZ.i++;
+    if (QZ.i >= QZ.cards.length) { finish(); return; }
+    setTimeout(askCurrent, 350);
+  }
+
   function run() {
     var btn = document.getElementById('qzBtn');
-    if (!btn) return;
-    btn.classList.add('qz-wait');
-    var video = document.querySelector('video');
-    var at = video ? (video.currentTime || 0) : 0;
-    cues(function (list) {
-      var segment = segAt(list, at);
-      var chapterText = list.map(function (c) { return c.t; }).join('\n').slice(0, 80000);
-      var fab = document.getElementById('aiFab');
-      var sheet = document.getElementById('aiSheet');
-      if (sheet && sheet.hidden && fab) fab.click();
-      setTimeout(function () {
-        var titleEl = document.querySelector('h1.file-title');
-        var title = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) : 'الفصل';
-        bubble('me', 'اختبرني في الجزء اللي واقف فيه');
-        var out = bubble('bot', '');
-        out.innerHTML = '<i></i>';
-        var res = null;
-        var did = (typeof window.getDid === 'function') ? window.getDid() : '';
-        var payload = {
-          messages: [
-            { role: 'system', content: 'الفصل: ' + title },
-            { role: 'user', content: 'اختبرني في الجزء ده بسؤال واحد قصير' }
-          ],
-          uid: did, did: did, chapter: chapterText, stream: true, mode: 'quiz', segment: segment
-        };
-        fetch(WORKER, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'accept': 'text/event-stream' },
-          body: JSON.stringify(payload)
-        }).then(function (r) {
-          res = r;
-          var ct = ((r.headers && r.headers.get && r.headers.get('content-type')) || '').toLowerCase();
-          if (r.ok && r.body && ct.indexOf('event-stream') > -1 && window.MUSE_STREAM) {
-            return window.MUSE_STREAM.consume(r, out).then(function (text) {
-              if (!text) throw new Error('empty');
-              out.textContent = text;
-            });
-          }
-          return r.json().then(function (d) {
-            out.textContent = (d && (d.reply || d.answer || d.text)) || 'مش قادر أجهّز سؤال دلوقتي.';
-          });
-        }).catch(function () {
-          out.textContent = 'مش قادر أجهّز سؤال دلوقتي. جرّب تاني بعد شوية.';
-        }).then(function () {
-          btn.classList.remove('qz-wait');
-          var log = document.getElementById('aiLog');
-          if (log) log.scrollTop = log.scrollHeight;
-        });
-      }, 500);
+    if (btn) btn.classList.add('qz-wait');
+    var fab = document.getElementById('aiFab');
+    var sheet = document.getElementById('aiSheet');
+    if (sheet && sheet.hidden && fab) fab.click();
+    var key = chapterKey();
+    loadBank(function (cards) {
+      var mine = cards.filter(function (c) { return c && c.k === key; });
+      if (!mine.length) {
+        bubble('bot', 'مفيش أسئلة جاهزة للفصل ده لسه. اسألني في أي حاجة من الشرح وأنا أجاوبك.');
+        if (btn) btn.classList.remove('qz-wait');
+        return;
+      }
+      QZ.cards = shuffled(mine).slice(0, Math.min(3, mine.length));
+      QZ.i = 0; QZ.score = 0; QZ.key = key; QZ.on = true;
+      bubble('me', 'اختبرني في الفصل ده');
+      askCurrent();
+      if (btn) btn.classList.remove('qz-wait');
     });
   }
+
+  /* الاختبار بيجاوب محليًا — بنوقف الفورم بتاع فهيم قبل ما يبعت للموديل */
+  document.addEventListener('submit', function (e) {
+    if (!QZ.on) return;
+    var f = e.target;
+    if (!f || f.id !== 'aiForm') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var inp = document.getElementById('aiInput');
+    var v = inp ? inp.value : '';
+    if (inp) inp.value = '';
+    bubble('me', v);
+    answerLocal(v);
+  }, true);
 
   function mount() {
     if (!isChapter()) return;
