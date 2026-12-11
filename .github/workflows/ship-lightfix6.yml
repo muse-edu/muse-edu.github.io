@@ -1,0 +1,52 @@
+name: ship-lightfix6
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ship-lightfix6
+  cancel-in-progress: false
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: edits
+        run: |
+          cat > chapter-light.css <<'CSSEOF'
+          /* Muse — تباين النصوص في ثيم فاتح لصفحات الفصول */
+          html[data-theme="light"] .ls-back { color: #8a6320 !important; }
+          html[data-theme="light"] .mpn-empty { color: #5f5140 !important; }
+          CSSEOF
+          python3 - <<'PYEOF'
+          import glob, io
+          n = 0
+          for p in sorted(glob.glob('chapter/*/*/index.html')):
+              s = io.open(p, encoding='utf-8').read()
+              if 'chapter-light.css' in s:
+                  continue
+              if '</head>' not in s:
+                  print('no head', p); continue
+              s = s.replace('</head>', '<link rel="stylesheet" href="/chapter-light.css">\n</head>', 1)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              n += 1
+          print('linked', n)
+          PYEOF
+          sed -i 's/muse-v59/muse-v60/g' sw.js
+          grep -o 'muse-v6[0-9]*' sw.js | head -1
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "muse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "light theme: chapter page nav link and notes empty state"; fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git push origin main; then ok=1; break; fi
+            git pull --rebase --autostash origin main || true
+            sleep 4
+          done
+          test "$ok" = "1"
