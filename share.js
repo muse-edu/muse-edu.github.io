@@ -173,6 +173,7 @@
     review: '<rect x="3.2" y="7" width="11.6" height="13.6" rx="2.6"/><path d="M8 4.6h9.4A2.6 2.6 0 0 1 20 7.2v8.4"/><path d="M6.6 12.6h4.8M6.6 16.2h3.2"/>',
     trophy: '<path d="M8 3.8h8v4.4a4 4 0 0 1-8 0z"/><path d="M8 5H5.4a2.6 2.6 0 0 0 2.6 4.6M16 5h2.6A2.6 2.6 0 0 1 16 9.6"/><path d="M12 12.2v3.6M8.8 20h6.4M10.2 20l.6-4.2h2.4l.6 4.2"/>',
     chart: '<path d="M4 20h16"/><rect x="5.8" y="11" width="3.1" height="6" rx="1.1"/><rect x="10.5" y="6.6" width="3.1" height="10.4" rx="1.1"/><rect x="15.2" y="13" width="3.1" height="4" rx="1.1"/>',
+    admin: '<path d="M12 3 4.6 5.8v5.1c0 4.3 3 8 7.4 9.6 4.4-1.6 7.4-5.3 7.4-9.6V5.8L12 3Z"/><path d="M9.3 12.1l1.9 1.9 3.5-3.7"/>',
     sliders: '<path d="M4 7.2h8.4M17.2 7.2H20M4 16.8h2.8M11.6 16.8H20"/><circle cx="14.8" cy="7.2" r="2.4"/><circle cx="9.2" cy="16.8" r="2.4"/>',
     info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v.1"/>',
     mail: '<rect x="3" y="5.6" width="18" height="12.8" rx="2.8"/><path d="m4.2 7.4 7.8 5.6 7.8-5.6"/>',
@@ -193,7 +194,8 @@
     { t: 'الموقع', items: [
       { href: '/settings/', label: 'الإعدادات', icon: 'sliders' },
       { href: '/about/', label: 'عن الموقع', icon: 'info' },
-      { href: '/dev/', label: 'تواصل مع المطور', icon: 'mail' }
+      { href: '/dev/', label: 'تواصل مع المطور', icon: 'mail' },
+      { href: '/admin/', label: 'لوحة التحكم', icon: 'admin', owner: true }
     ] }
   ];
 
@@ -312,7 +314,7 @@
     var navHtml = SECTIONS.map(function (sec) {
       var links = sec.items.map(function (n) {
         var cur = n.href === now ? ' aria-current="page"' : '';
-        return '<a href="' + n.href + '"' + cur + '>'
+        return '<a href="' + n.href + '"' + cur + (n.owner ? ' data-owner-only' : '') + '>'
           + mdSvg(n.icon) + '<span>' + n.label + '</span></a>';
       }).join('');
       return '<div class="md-sec">' + sec.t + '</div>' + links;
